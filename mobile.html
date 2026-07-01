@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ESP32 Agent · Mobile</title>
+<style>
+  :root{--bg:#0a0a0f;--panel:#111118;--border:#1e1e2e;--text:#cdd6f4;--muted:#6c7086;--accent:#cba6f7;--green:#a6e3a1;--red:#f38ba8;--yellow:#f9e2af;--blue:#89b4fa;--radius:10px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;min-height:100vh;padding:12px;-webkit-tap-highlight-color:transparent}
+  .header{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+  .header .dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s infinite}
+  .dot.on{background:var(--green)}.dot.off{background:var(--red)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .header h1{font-size:18px;font-weight:800;color:var(--accent)}
+  .header .status{font-size:11px;margin-left:auto;padding:3px 8px;border-radius:8px}
+  .status.on{background:rgba(166,227,161,.15);color:var(--green)}
+  .status.off{background:rgba(248,56,73,.15);color:var(--red)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+  .card .v{font-size:24px;font-weight:800;font-family:monospace;margin:4px 0}
+  .card .l{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px}
+  .v-b{color:var(--accent)}.v-v{color:var(--green)}.v-a{color:var(--orange)}.v-ok{color:var(--green)}.v-err{color:var(--red)}
+
+  .actions{display:flex;gap:8px;margin-bottom:12px}
+  .btn{flex:1;padding:12px;border-radius:var(--radius);border:none;font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:all .15s}
+  .btn:active{transform:scale(.97)}
+  .btn-run{background:var(--green);color:#000}
+  .btn-ping{background:var(--blue);color:#000}
+  .btn-stop{background:var(--red);color:#fff}
+
+  .log-box{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px;font-family:monospace;font-size:10px;line-height:1.5;max-height:200px;overflow-y:auto}
+  .log-box .l2{color:var(--muted)}.log-box .lok{color:var(--green)}.log-box .lerr{color:var(--red)}.log-box .lwarn{color:var(--yellow)}
+
+  .refresh-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:10px;color:var(--muted)}
+  .refresh-bar button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:4px 12px;border-radius:6px;font-size:10px;cursor:pointer}
+
+  .quick-cmds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .qcmd{padding:6px 12px;background:var(--panel);border:1px solid var(--border);border-radius:6px;font-size:10px;color:var(--text);cursor:pointer;white-space:nowrap}
+  .qcmd:active{background:var(--accent);color:#000}
+
+  .footer{text-align:center;font-size:9px;color:var(--muted);padding:12px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="dot off" id="esp-dot"></div>
+  <h1>ESP32 Agent</h1>
+  <span class="status off" id="esp-status">離線</span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="l">🧠 Brain</div><div class="v v-b" id="m-brain">0</div></div>
+  <div class="card"><div class="l">👁️ Vision</div><div class="v v-v" id="m-vision">0</div></div>
+  <div class="card"><div class="l">🖱️ Action</div><div class="v v-a" id="m-action">0</div></div>
+  <div class="card"><div class="l">✅ 成功率</div><div class="v v-ok" id="m-rate">--</div></div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-run" onclick="sendCmd('run')">▶ 執行</button>
+  <button class="btn btn-ping" onclick="sendCmd('ping')">📡 PING</button>
+  <button class="btn btn-stop" onclick="sendCmd('stop')">⏹ 停止</button>
+</div>
+
+<div class="quick-cmds">
+  <span class="qcmd" onclick="sendCmd('win_r')">🪟 Win+R</span>
+  <span class="qcmd" onclick="sendCmd('screenshot')">📸 截圖</span>
+  <span class="qcmd" onclick="sendCmd('click')">🖱️ Click</span>
+  <span class="qcmd" onclick="sendCmd('type')">⌨️ Type</span>
+  <span class="qcmd" onclick="sendCmd('combo')">🔗 Ctrl+V</span>
+</div>
+
+<div style="display:flex;gap:6px;margin-bottom:12px">
+  <input id="task-input" type="text" placeholder="自訂任務指令..." style="flex:1;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;outline:none" onkeydown="if(event.key==='Enter')sendTask()">
+  <button class="btn btn-run" style="flex:none;padding:10px 16px" onclick="sendTask()">🚀 發送</button>
+</div>
+
+<div class="refresh-bar">
+  <span id="last-update">最後更新: --</span>
+  <button onclick="refreshAll()">🔄 刷新</button>
+</div>
+
+<div class="log-box" id="log-box">
+  <span class="l2">等待數據...</span>
+</div>
+
+<div class="footer">
+  ESP32 Agent v1.0 · 同一 WiFi 下訪問<br>
+  <span id="conn-info" style="color:var(--accent)"></span>
+</div>
+
+<script>
+const API = '/api';
+
+async function sendCmd(cmd) {
+  try {
+    const r = await fetch(API + '/' + cmd + '?' + Date.now());
+    if (r.ok) { /* SSE 會自動推送結果 */ }
+    else alert('指令失敗');
+  } catch(e) {
+    alert('無法連接 Agent Server');
+  }
+}
+
+async function sendTask() {
+  const input = document.getElementById('task-input');
+  const task = input.value.trim();
+  if (!task) return;
+  input.disabled = true;
+  try {
+    const r = await fetch(API + '/task?cmd=' + encodeURIComponent(task) + '&' + Date.now());
+    if (r.ok) {
+      input.value = '';
+      input.placeholder = '✅ 指令已發送: ' + task;
+      setTimeout(() => { input.placeholder = '自訂任務指令...'; }, 2000);
+      refreshAll();
+    }
+  } catch(e) {
+    alert('發送失敗');
+  }
+  input.disabled = false;
+}
+
+async function refreshAll() {
+  try {
+    // Fetch stats
+    const r = await fetch(API + '/stats?' + Date.now());
+    if (!r.ok) throw new Error('no data');
+    const data = await r.json();
+
+    document.getElementById('m-brain').textContent = data.brain || 0;
+    document.getElementById('m-vision').textContent = data.vision || 0;
+    document.getElementById('m-action').textContent = data.action || 0;
+    const total = (data.ok||0) + (data.err||0);
+    document.getElementById('m-rate').textContent = total ? Math.round(data.ok/total*100)+'%' : '--';
+
+    // ESP status
+    const dot = document.getElementById('esp-dot');
+    const st = document.getElementById('esp-status');
+    if (data.esp_online) {
+      dot.className = 'dot on'; st.textContent = '在線'; st.className = 'status on';
+    } else {
+      dot.className = 'dot off'; st.textContent = '離線'; st.className = 'status off';
+    }
+
+    // Log
+    if (data.log) {
+      const logBox = document.getElementById('log-box');
+      logBox.innerHTML = data.log.slice(-15).map(l => {
+        let cls = 'l2';
+        if (l.includes('✅')) cls = 'lok';
+        else if (l.includes('❌')) cls = 'lerr';
+        else if (l.includes('⚠️')) cls = 'lwarn';
+        return `<span class="${cls}">${l}</span>`;
+      }).join('\n') || '<span class="l2">尚無日誌</span>';
+    }
+
+    document.getElementById('last-update').textContent = '最後更新: ' + new Date().toTimeString().slice(0,8);
+  } catch(e) {
+    console.log('Server not available:', e.message);
+  }
+}
+
+// ============ SSE EVENT-DRIVEN (節點驅動，取代 setInterval) ============
+let eventSource = null;
+
+function connectMobileSSE() {
+  if (eventSource) eventSource.close();
+  eventSource = new EventSource('/api/events');
+
+  eventSource.onmessage = function(e) {
+    try {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'node_executed' || msg.type === 'workflow_complete' || msg.type === 'connected') {
+        refreshAll();
+      }
+      if (msg.type === 'hardware_change') {
+        updateESPStatus(msg.data.esp_online);
+      }
+    } catch(err) {}
+  };
+}
+
+function updateESPStatus(online) {
+  const dot = document.getElementById('esp-dot');
+  const st = document.getElementById('esp-status');
+  if (online) {
+    dot.className = 'dot on'; st.textContent = '在線'; st.className = 'status on';
+  } else {
+    dot.className = 'dot off'; st.textContent = '離線'; st.className = 'status off';
+  }
+}
+
+// Init
+connectMobileSSE();
+refreshAll();
+// 刪除: setInterval(refreshAll, 8000);
+
+// Connection info
+document.getElementById('conn-info').textContent = 
+  'http://' + location.host + '/mobile.html';
+</script>
+</body>
+</html>

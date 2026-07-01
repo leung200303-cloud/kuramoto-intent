@@ -1,0 +1,225 @@
+{
+  "generated_by": "ESP32 Agent · YouTube→Workflow Engine",
+  "generated_at": "2026-07-01T09:54:14.396617",
+  "source": "模擬 Codex 教學片 (demo)",
+  "total_frames_analyzed": 80,
+  "total_actions_detected": 10,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "trigger-command",
+      "label": "📨 YouTube→Workflow",
+      "x": 20,
+      "y": 30,
+      "w": 150
+    },
+    {
+      "id": "n2",
+      "type": "sec-gateway",
+      "label": "🚪 安全閘門",
+      "x": 240,
+      "y": 30,
+      "w": 170
+    },
+    {
+      "id": "n3",
+      "type": "action-wait-ui",
+      "label": "⏳ Codex App 啟動畫面",
+      "x": 430,
+      "y": 30,
+      "w": 170,
+      "metadata": {
+        "timestamp": "00:10",
+        "diff_px": 45230,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "action-click",
+      "label": "🖱️ 點擊「新建項目」按鈕",
+      "x": 430,
+      "y": 140,
+      "w": 170,
+      "metadata": {
+        "timestamp": "00:24",
+        "diff_px": 3840,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "action-wait-ui",
+      "label": "⏳ 新項目面板彈出",
+      "x": 430,
+      "y": 250,
+      "w": 170,
+      "metadata": {
+        "timestamp": "00:30",
+        "diff_px": 28100,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "action-type",
+      "label": "⌨️ 輸入: 寫一個登入小程序後台",
+      "x": 640,
+      "y": 30,
+      "w": 170,
+      "metadata": {
+        "timestamp": "00:40",
+        "diff_px": 890,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "action-click",
+      "label": "🖱️ 點擊「執行/生成」按鈕",
+      "x": 640,
+      "y": 140,
+      "w": 170,
+      "metadata": {
+        "timestamp": "00:56",
+        "diff_px": 5200,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "action-wait-ui",
+      "label": "⏳ Codex 開始生成代碼 (進度條)",
+      "x": 640,
+      "y": 250,
+      "w": 170,
+      "metadata": {
+        "timestamp": "01:00",
+        "diff_px": 42000,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "action-wait-ui",
+      "label": "⏳ 生成完成 → 代碼預覽面板",
+      "x": 850,
+      "y": 30,
+      "w": 170,
+      "metadata": {
+        "timestamp": "02:00",
+        "diff_px": 18000,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "action-click",
+      "label": "🖱️ 點擊「複製代碼」",
+      "x": 850,
+      "y": 140,
+      "w": 170,
+      "metadata": {
+        "timestamp": "02:10",
+        "diff_px": 6100,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "action-click",
+      "label": "🖱️ 點擊「打開文件夾」",
+      "x": 850,
+      "y": 250,
+      "w": 170,
+      "metadata": {
+        "timestamp": "02:20",
+        "diff_px": 3400,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "action-wait-ui",
+      "label": "⏳ 文件總管彈出 → 任務完成",
+      "x": 1060,
+      "y": 30,
+      "w": 170,
+      "metadata": {
+        "timestamp": "02:30",
+        "diff_px": 35000,
+        "source": "YouTube→Workflow"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "output-log",
+      "label": "📝 日誌記錄",
+      "x": 1480,
+      "y": 30,
+      "w": 140
+    },
+    {
+      "id": "n14",
+      "type": "output-stats",
+      "label": "📊 統計埋點",
+      "x": 1480,
+      "y": 150,
+      "w": 140
+    }
+  ],
+  "connections": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n7"
+    },
+    {
+      "from": "n7",
+      "to": "n8"
+    },
+    {
+      "from": "n8",
+      "to": "n9"
+    },
+    {
+      "from": "n9",
+      "to": "n10"
+    },
+    {
+      "from": "n10",
+      "to": "n11"
+    },
+    {
+      "from": "n11",
+      "to": "n12"
+    },
+    {
+      "from": "n12",
+      "to": "n13"
+    },
+    {
+      "from": "n13",
+      "to": "n14"
+    }
+  ]
+}

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · Visual Workflow Builder</title>
+<style>
+  :root {
+    --bg:#0a0a0f; --panel:#111118; --border:#1e1e2e; --text:#cdd6f4;
+    --muted:#6c7086; --accent:#cba6f7; --green:#a6e3a1; --red:#f38ba8;
+    --yellow:#f9e2af; --blue:#89b4fa; --teal:#94e2d5; --orange:#fab387;
+    --node-trigger:#89b4fa; --node-brain:#cba6f7; --node-vision:#a6e3a1;
+    --node-action:#fab387; --node-control:#f38ba8; --node-output:#94e2d5;
+    --radius:8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;height:100vh;display:flex;user-select:none;overflow:hidden}
+
+  /* === LEFT PALETTE === */
+  #palette{width:200px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+  #palette h3{padding:10px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border)}
+  .palette-group{margin:6px 0}
+  .palette-node{padding:8px 12px;margin:3px 8px;border-radius:6px;cursor:grab;font-size:11px;display:flex;align-items:center;gap:8px;transition:all .15s;border:1px solid transparent}
+  .palette-node:hover{border-color:var(--accent);filter:brightness(1.2)}
+  .palette-node:active{cursor:grabbing}
+  .pn-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .pn-trigger{background:var(--node-trigger)}.pn-brain{background:var(--node-brain)}
+  .pn-vision{background:var(--node-vision)}.pn-action{background:var(--node-action)}
+  .pn-control{background:var(--node-control)}.pn-output{background:var(--node-output)}
+
+  /* === MAIN CANVAS === */
+  #canvas-wrap{flex:1;position:relative;overflow:hidden}
+  #canvas-svg{position:absolute;inset:0;pointer-events:none;z-index:0}
+  #canvas-html{position:absolute;inset:0;z-index:1}
+  #canvas-bg{position:absolute;inset:0;z-index:0;background-image:radial-gradient(circle,rgba(255,255,255,.03) 1px,transparent 1px);background-size:20px 20px}
+  
+  /* === TOOLBAR === */
+  #toolbar{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:20}
+  .tb-btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-size:11px;font-weight:600;transition:all .15s}
+  .tb-btn:hover{border-color:var(--accent)}
+  .tb-btn.run{background:var(--green);color:#000;border-color:var(--green)}
+  .tb-btn.run:hover{filter:brightness(1.1)}
+  .tb-btn.stop{background:var(--red);color:#fff;border-color:var(--red)}
+  .tb-btn.export{background:var(--accent);color:#000;border-color:var(--accent)}
+
+  /* === NODE ON CANVAS === */
+  .wf-node{position:absolute;min-width:140px;background:var(--panel);border:2px solid var(--border);border-radius:var(--radius);z-index:5;cursor:move;transition:box-shadow .2s}
+  .wf-node:hover{box-shadow:0 0 0 1px var(--accent)}
+  .wf-node.selected{box-shadow:0 0 0 2px var(--accent)!important;z-index:10}
+  .wf-node.running{box-shadow:0 0 12px var(--green)!important;animation:pulse-node .8s infinite}
+  .wf-node.error{border-color:var(--red)!important;box-shadow:0 0 8px var(--red)!important}
+  @keyframes pulse-node{0%,100%{box-shadow:0 0 12px var(--green)}50%{box-shadow:0 0 24px var(--green)}}
+  .node-header{padding:6px 10px;border-radius:6px 6px 0 0;font-size:10px;font-weight:700;display:flex;align-items:center;gap:6px;color:#000}
+  .node-body{padding:8px 10px;font-size:11px;line-height:1.5}
+  .node-body input,.node-body select{width:100%;padding:4px 6px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:10px;margin:2px 0}
+  .node-body input:focus,.node-body select:focus{outline:none;border-color:var(--accent)}
+
+  /* Port dots */
+  .port{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid var(--border);background:var(--bg);z-index:10;cursor:crosshair;transition:all .15s}
+  .port:hover{background:var(--accent);border-color:var(--accent);transform:scale(1.3)}
+  .port.connected{background:var(--accent);border-color:var(--accent)}
+  .port.in{left:-7px;top:50%;transform:translateY(-50%)}
+  .port.in:hover,.port.in.connected{transform:translateY(-50%) scale(1.3)}
+  .port.out{right:-7px;top:50%;transform:translateY(-50%)}
+  .port.out:hover,.port.out.connected{transform:translateY(-50%) scale(1.3)}
+
+  /* Connection line being drawn */
+  .temp-line{position:fixed;pointer-events:none;z-index:50;height:2px;background:var(--accent);transform-origin:left center;top:0;left:0}
+
+  /* === RIGHT PANEL === */
+  #props-panel{width:240px;background:var(--panel);border-left:1px solid var(--border);padding:12px;overflow-y:auto;display:none;flex-shrink:0}
+  #props-panel h3{font-size:10px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  #props-panel label{font-size:10px;color:var(--muted);display:block;margin-top:8px}
+
+  /* === EXECUTION LOG === */
+  #exec-log{position:absolute;bottom:8px;right:8px;width:300px;max-height:180px;background:rgba(0,0,0,.9);border:1px solid var(--border);border-radius:var(--radius);padding:8px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:9px;z-index:20;display:none}
+  #exec-log.show{display:block}
+  .elog{opacity:0;animation:fadeIn .3s forwards;padding:1px 0}
+  .elog.info{color:var(--muted)}.elog.ok{color:var(--green)}.elog.warn{color:var(--yellow)}.elog.err{color:var(--red)}
+  @keyframes fadeIn{to{opacity:1}}
+
+  /* === STATS === */
+  #stats-bar{position:absolute;bottom:8px;left:8px;display:flex;gap:12px;z-index:15}
+  .stat-item{background:rgba(0,0,0,.8);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:10px;display:flex;align-items:center;gap:6px}
+  .stat-val{font-weight:700;font-family:monospace}
+  .stat-val.ok{color:var(--green)}.stat-val.err{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- LEFT: Node Palette -->
+<div id="palette">
+  <h3>🔵 Triggers 觸發</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="trigger-command"><span class="pn-dot pn-trigger"></span>📨 用戶指令</div>
+    <div class="palette-node" draggable="true" data-type="trigger-cron"><span class="pn-dot pn-trigger"></span>⏰ 定時觸發</div>
+  </div>
+  <h3>🟣 Brain 主模型</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="brain-decompose"><span class="pn-dot pn-brain"></span>🧠 任務拆解</div>
+    <div class="palette-node" draggable="true" data-type="brain-route"><span class="pn-dot pn-brain"></span>🔀 ABCD 路由</div>
+    <div class="palette-node" draggable="true" data-type="brain-decide"><span class="pn-dot pn-brain"></span>⚖️ 決策判斷</div>
+  </div>
+  <h3>🟢 Vision 本地視覺</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="vision-uia"><span class="pn-dot pn-vision"></span>👁️ UIA 讀取</div>
+    <div class="palette-node" draggable="true" data-type="vision-screenshot"><span class="pn-dot pn-vision"></span>📸 截圖分析</div>
+    <div class="palette-node" draggable="true" data-type="vision-detect"><span class="pn-dot pn-vision"></span>🔍 元素檢測</div>
+    <div class="palette-node" draggable="true" data-type="vision-parse"><span class="pn-dot pn-vision"></span>🧩 畫面解析</div>
+    <div class="palette-node" draggable="true" data-type="vision-verify"><span class="pn-dot pn-vision"></span>🎯 雙重校驗</div>
+    <div class="palette-node" draggable="true" data-type="action-wait-ui"><span class="pn-dot pn-action"></span>⏳ 等界面變化</div>
+  </div>
+  <h3>🟡 Action ESP32 執行</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="action-click"><span class="pn-dot pn-action"></span>🖱️ 滑鼠點擊</div>
+    <div class="palette-node" draggable="true" data-type="action-type"><span class="pn-dot pn-action"></span>⌨️ 鍵盤輸入</div>
+    <div class="palette-node" draggable="true" data-type="action-combo"><span class="pn-dot pn-action"></span>🔗 組合鍵</div>
+    <div class="palette-node" draggable="true" data-type="action-move"><span class="pn-dot pn-action"></span>↗️ 鼠標移動</div>
+    <div class="palette-node" draggable="true" data-type="action-wait"><span class="pn-dot pn-action"></span>⏳ 等待延遲</div>
+  </div>
+  <h3>🔴 Control 流程控制</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="control-condition"><span class="pn-dot pn-control"></span>🔀 條件分支</div>
+    <div class="palette-node" draggable="true" data-type="control-loop"><span class="pn-dot pn-control"></span>🔄 重試循環</div>
+  </div>
+  <h3>🛡️ Security 安全防護</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="sec-gateway"><span class="pn-dot" style="background:#f5c2e7"></span>🚪 安全閘門</div>
+    <div class="palette-node" draggable="true" data-type="sec-ratelimit"><span class="pn-dot" style="background:#f5c2e7"></span>⏱️ 流量限制</div>
+    <div class="palette-node" draggable="true" data-type="sec-sanitize"><span class="pn-dot" style="background:#f5c2e7"></span>🧹 輸入清洗</div>
+    <div class="palette-node" draggable="true" data-type="sec-audit"><span class="pn-dot" style="background:#f5c2e7"></span>📋 審計記錄</div>
+    <div class="palette-node" draggable="true" data-type="sec-permcheck"><span class="pn-dot" style="background:#f5c2e7"></span>🔐 權限校驗</div>
+  </div>
+  <h3>⚪ Output 輸出</h3>
+  <div class="palette-group">
+    <div class="palette-node" draggable="true" data-type="output-log"><span class="pn-dot pn-output"></span>📝 日誌記錄</div>
+    <div class="palette-node" draggable="true" data-type="output-stats"><span class="pn-dot pn-output"></span>📊 統計埋點</div>
+    <div class="palette-node" draggable="true" data-type="output-notify"><span class="pn-dot pn-output"></span>🔔 通知推送</div>
+  </div>
+</div>
+
+<!-- CENTER: Canvas -->
+<div id="canvas-wrap">
+  <div id="canvas-bg"></div>
+  <svg id="canvas-svg"></svg>
+  <div id="canvas-html"></div>
+
+  <div id="toolbar">
+    <button class="tb-btn run" onclick="runWorkflow()">▶ 執行流程</button>
+    <button class="tb-btn" onclick="loadCodexDemo()">🤖 Codex Demo</button>
+    <button class="tb-btn" onclick="stopWorkflow()">⏹ 停止</button>
+    <button class="tb-btn" onclick="clearCanvas()">🗑 清空</button>
+    <button class="tb-btn export" onclick="exportWorkflow()">📥 Export JSON</button>
+    <button class="tb-btn" onclick="genPython()">🐍 Gen Python</button>
+  </div>
+
+  <div id="exec-log"></div>
+  <div id="sec-panel" style="position:absolute;top:40px;right:8px;width:280px;max-height:200px;background:rgba(30,10,30,.95);border:1px solid #f5c2e7;border-radius:var(--radius);padding:8px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:9px;z-index:20;display:none">
+    <div style="color:#f5c2e7;font-weight:700;font-size:10px;margin-bottom:4px">🛡️ Security Audit Trail</div>
+    <div id="sec-log"></div>
+  </div>
+
+  <div id="stats-bar">
+    <div class="stat-item">✅ <span class="stat-val ok" id="stat-ok">0</span></div>
+    <div class="stat-item">❌ <span class="stat-val err" id="stat-err">0</span></div>
+    <div class="stat-item">⏱ <span class="stat-val" id="stat-total">0ms</span></div>
+    <div class="stat-item" id="stat-arch" style="display:none">
+      🧠:<span style="color:var(--node-brain)" id="stat-brain">0</span>
+      👁️:<span style="color:var(--node-vision)" id="stat-vision">0</span>
+      🖱️:<span style="color:var(--node-action)" id="stat-action">0</span>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: Properties -->
+<div id="props-panel">
+  <h3>⚙️ 節點屬性</h3>
+  <div id="props-content"></div>
+  <button onclick="deleteNode()" style="margin-top:16px;padding:6px;width:100%;background:var(--red);color:#fff;border:none;border-radius:4px;cursor:pointer">🗑 刪除節點</button>
+</div>
+
+<script>
+// ============ STATE ============
+let nodes = [];
+let connections = [];
+let nodeIdCounter = 0;
+let selectedNodeId = null;
+let isDragging = false;
+let dragNodeId = null;
+let dragOffset = {x:0,y:0};
+let connectingFrom = null; // {nodeId, port:'out'}
+let running = false;
+let runTimer = null;
+let stats = {ok:0,err:0,total:0,brain:0,vision:0,action:0};
+
+// ============ NODE DEFINITIONS ============
+const NODE_TYPES = {
+  'trigger-command': {label:'📨 用戶指令',color:'#89b4fa',cat:'trigger',w:150,h:65,bg:'#1a2332',
+    ports:{in:false,out:true},
+    body:'<div style="font-size:11px">接收用戶自然語言指令</div>'
+  },
+  'trigger-cron': {label:'⏰ 定時觸發',color:'#89b4fa',cat:'trigger',w:150,h:85,bg:'#1a2332',
+    ports:{in:false,out:true},
+    body:'<div style="font-size:11px">定時自動觸發</div><input placeholder="cron: */5 * * * *" style="margin-top:4px">'
+  },
+  'brain-decompose': {label:'🧠 任務拆解',color:'#cba6f7',cat:'brain',w:160,h:80,bg:'#1e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">將任務拆解為可執行步驟</div><select style="margin-top:4px"><option>deepseek-v4-pro</option><option>qwen-max</option></select>'
+  },
+  'brain-route': {label:'🔀 ABCD 路由',color:'#cba6f7',cat:'brain',w:160,h:80,bg:'#1e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">選擇執行路徑 A/B/C/D</div><select style="margin-top:4px"><option>自動選擇</option><option>A:常規</option><option>B:加速</option><option>C:省流</option><option>D:兜底</option></select>'
+  },
+  'brain-decide': {label:'⚖️ 決策判斷',color:'#cba6f7',cat:'brain',w:150,h:80,bg:'#1e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">條件分支決策</div><input placeholder="條件表達式" style="margin-top:4px">'
+  },
+  'vision-uia': {label:'👁️ UIA 讀取',color:'#a6e3a1',cat:'vision',w:150,h:75,bg:'#1a2e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">Holo 3.1 讀取桌面 UIA 樹</div><div style="font-size:9px;color:var(--muted)">port 1234 · llama.cpp</div>'
+  },
+  'vision-screenshot': {label:'📸 截圖分析',color:'#a6e3a1',cat:'vision',w:150,h:75,bg:'#1a2e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">擷取畫面 → Holo VLM 分析</div><div style="font-size:9px;color:var(--muted)">diff >5000px trigger</div>'
+  },
+  'vision-detect': {label:'🔍 元素檢測',color:'#a6e3a1',cat:'vision',w:150,h:75,bg:'#1a2e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">檢測特定 UI 元素存在</div><input placeholder="目標元素描述" style="margin-top:2px">'
+  },
+  'vision-parse': {label:'🧩 畫面解析',color:'#a6e3a1',cat:'vision',w:180,h:110,bg:'#1a2e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">OmniParser 風格 — Screenshot → 結構化元素</div><div style="font-size:9px;color:var(--accent);margin-top:2px">📦 輸出: [{type,bbox,text,confidence}]</div><div style="font-size:9px;color:var(--accent)">🔍 識別: icon/button/input/text</div><div style="font-size:9px;color:var(--muted)">🎯 含 confidence score 排序</div>',
+    parse: function(screenshot) {
+      return [
+        {type:'button',bbox:{x:120,y:45,w:80,h:28},text:'新建項目',confidence:0.97},
+        {type:'icon',bbox:{x:320,y:50,w:24,h:24},text:'',confidence:0.89},
+        {type:'input',bbox:{x:60,y:120,w:300,h:32},text:'',confidence:0.99},
+        {type:'button',bbox:{x:380,y:200,w:90,h:32},text:'執行',confidence:0.95},
+      ];
+    }
+  },
+  'vision-verify': {label:'🎯 雙重校驗',color:'#a6e3a1',cat:'vision',w:170,h:95,bg:'#1a2e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">OCR文字 + 視覺邊框 雙重確認</div><div style="font-size:9px;color:var(--accent);margin-top:2px">🔤 OCR: 匹配目標文字</div><div style="font-size:9px;color:var(--accent)">📐 Bounds: ±15px 容錯偏移</div><div style="font-size:9px;color:var(--muted)">🔍 三層: UIA優先→模板匹配→VLM兜底</div><div style="font-size:9px;color:var(--green)">🧠 自愈記憶: 新圖標自動存庫</div>',
+    verify: function(targetText, screenData) {
+      var ocrMatch = screenData && screenData.text && screenData.text.indexOf(targetText) >= 0;
+      var boundsOk = screenData && screenData.bounds && Math.abs(screenData.bounds.x) <= 15;
+      return {ok: ocrMatch && boundsOk, ocr: ocrMatch, bounds: boundsOk};
+    }
+  },
+  'action-wait-ui': {label:'⏳ 等界面變化',color:'#fab387',cat:'action',w:170,h:95,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">偵測加載/進度條/完成提示</div><input type="number" placeholder="最長等待(秒)" value="30" style="margin-top:2px"><input placeholder="目標文字 (如:完成/Ready)" style="margin-top:2px"><div style="font-size:9px;color:var(--muted);margin-top:2px">SSE 實時推送等待狀態</div>',
+    detect: function(targetText, maxSec) {
+      var waited = 0;
+      var check = function() { waited += 0.5; return waited < (maxSec||30); };
+      return {wait: check, maxSec: maxSec||30, target: targetText||'完成'};
+    }
+  },
+  'action-click': {label:'🖱️ 滑鼠點擊',color:'#fab387',cat:'action',w:150,h:80,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">ESP32 HID 點擊</div><select style="margin-top:2px"><option>left</option><option>right</option><option>middle</option></select><input placeholder="座標 x,y 或元素描述" style="margin-top:2px">'
+  },
+  'action-type': {label:'⌨️ 鍵盤輸入',color:'#fab387',cat:'action',w:150,h:75,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">ESP32 STR: 文字輸入</div><input placeholder="輸入文字內容" style="margin-top:2px">'
+  },
+  'action-combo': {label:'🔗 組合鍵',color:'#fab387',cat:'action',w:140,h:75,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">ESP32 C: 組合鍵</div><select style="margin-top:2px"><option>ctrl+c</option><option>ctrl+v</option><option>win+r</option><option>alt+tab</option><option>ctrl+l</option></select>'
+  },
+  'action-move': {label:'↗️ 鼠標移動',color:'#fab387',cat:'action',w:150,h:75,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">ESP32 M: 移動鼠標</div><input placeholder="dx,dy 像素位移" style="margin-top:2px">'
+  },
+  'action-wait': {label:'⏳ 等待延遲',color:'#fab387',cat:'action',w:140,h:75,bg:'#2e1e1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">ESP32 WAIT: 延遲</div><input type="number" placeholder="毫秒" value="500" style="margin-top:2px">'
+  },
+  'control-condition': {label:'🔀 條件分支',color:'#f38ba8',cat:'control',w:160,h:85,bg:'#2e1a1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">If / Else 分支</div><input placeholder="條件: success / error" style="margin-top:2px"><div style="display:flex;gap:4px;margin-top:4px"><span style="font-size:9px;color:var(--green)">✅ True →</span><span style="font-size:9px;color:var(--red);margin-left:auto">❌ False →</span></div>'
+  },
+  'control-loop': {label:'🔄 重試循環',color:'#f38ba8',cat:'control',w:150,h:85,bg:'#2e1a1a',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">失敗自動重試</div><input type="number" placeholder="最大重試次數" value="3" style="margin-top:2px"><div style="font-size:9px;color:var(--muted);margin-top:2px">出口: ✅ 成功 / ❌ 耗盡</div>'
+  },
+  // 🛡️ Security nodes
+  'sec-gateway': {label:'🚪 安全閘門',color:'#f5c2e7',cat:'security',w:170,h:95,bg:'#2e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">統一入口安全校驗</div><div style="font-size:9px;color:var(--accent);margin-top:2px">🔒 API Key 驗證</div><div style="font-size:9px;color:var(--accent)">🛡️ 來源 IP 白名單</div><div style="font-size:9px;color:var(--accent)">📏 請求頻率檢查</div>',
+    validate: (input) => {
+      if (!input.apiKey || input.apiKey.length < 16) return {ok:false, reason:'API Key 無效 (需 ≥16 chars)'};
+      if (input.payload && input.payload.length > 10000) return {ok:false, reason:'Payload 超限 (>10KB)'};
+      return {ok:true};
+    }
+  },
+  'sec-ratelimit': {label:'⏱️ 流量限制',color:'#f5c2e7',cat:'security',w:160,h:90,bg:'#2e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">請求頻率管控</div><input type="number" placeholder="每分鐘最大請求" value="60" style="margin-top:2px"><div style="font-size:9px;color:var(--muted);margin-top:2px">超出 → 429 拒絕</div>',
+    validate: (input, state) => {
+      const max = parseInt(input.maxRate) || 60;
+      if ((state?.callCount||0) >= max) return {ok:false, reason:`速率超限 (${max}/min)`};
+      return {ok:true};
+    }
+  },
+  'sec-sanitize': {label:'🧹 輸入清洗',color:'#f5c2e7',cat:'security',w:160,h:95,bg:'#2e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">SQL注入/XSS 防護</div><div style="font-size:9px;color:var(--green);margin-top:2px">✅ 特殊字符轉義</div><div style="font-size:9px;color:var(--green)">✅ HTML 標籤過濾</div><div style="font-size:9px;color:var(--green)">✅ 長度限制</div>',
+    sanitize: function(input) {
+      var text = String(input || '');
+      text = text.replace(/[<>]/g, function(c) { return c === '<' ? '&lt;' : '&gt;'; });
+      text = text.replace(/"/g, '&quot;');
+      text = text.replace(/'/g, '&#39;');
+      return text.slice(0, 5000);
+    }
+  },
+  'sec-audit': {label:'📋 審計記錄',color:'#f5c2e7',cat:'security',w:160,h:80,bg:'#2e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">完整操作審計追蹤</div><div style="font-size:9px;color:var(--muted);margin-top:2px">📝 誰、何時、做咗咩</div><div style="font-size:9px;color:var(--muted)">🔍 不可篡改記錄</div>'
+  },
+  'sec-permcheck': {label:'🔐 權限校驗',color:'#f5c2e7',cat:'security',w:160,h:85,bg:'#2e1a2e',
+    ports:{in:true,out:true},
+    body:'<div style="font-size:11px">角色權限驗證</div><select style="margin-top:2px"><option>admin</option><option>operator</option><option>viewer</option></select><div style="font-size:9px;color:var(--muted);margin-top:2px">最小權限原則</div>',
+    validate: (input) => {
+      const allowed = ['admin','operator'];
+      if (!allowed.includes(input.role)) return {ok:false, reason:`角色 ${input.role} 權限不足`};
+      return {ok:true};
+    }
+  },
+  'output-log': {label:'📝 日誌記錄',color:'#94e2d5',cat:'output',w:140,h:65,bg:'#1a2e2a',
+    ports:{in:true,out:false},
+    body:'<div style="font-size:11px">寫入運行日誌</div>'
+  },
+  'output-stats': {label:'📊 統計埋點',color:'#94e2d5',cat:'output',w:140,h:65,bg:'#1a2e2a',
+    ports:{in:true,out:false},
+    body:'<div style="font-size:11px">統計 → SQLite</div>'
+  },
+  'output-notify': {label:'🔔 通知推送',color:'#94e2d5',cat:'output',w:140,h:65,bg:'#1a2e2a',
+    ports:{in:true,out:false},
+    body:'<div style="font-size:11px">Telegram/Discord 通知</div>'
+  },
+};
+
+// ============ ADD NODE ============
+function addNode(type, x, y) {
+  const def = NODE_TYPES[type];
+  if (!def) return null;
+  const id = 'n' + (++nodeIdCounter);
+  nodes.push({id,type,x,y,w:def.w,h:def.h||80});
+
+  const el = document.createElement('div');
+  el.className = 'wf-node';
+  el.id = id;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.width = def.w + 'px';
+  el.innerHTML = `
+    <div class="node-header" style="background:${def.color}">${def.label}</div>
+    <div class="node-body">${def.body}</div>
+  `;
+
+  // Ports
+  if (def.ports.in) {
+    const portIn = document.createElement('div');
+    portIn.className = 'port in';
+    portIn.onmousedown = (e) => { e.stopPropagation(); startConnect(e, id, 'in'); };
+    el.appendChild(portIn);
+  }
+  if (def.ports.out) {
+    const portOut = document.createElement('div');
+    portOut.className = 'port out';
+    portOut.onmousedown = (e) => { e.stopPropagation(); startConnect(e, id, 'out'); };
+    el.appendChild(portOut);
+  }
+
+  el.addEventListener('mousedown', (e) => {
+    if (e.target.classList.contains('port')) return;
+    startDrag(e, id);
+  });
+  el.addEventListener('click', (e) => {
+    if (e.target.classList.contains('port')) return;
+    selectNode(id);
+  });
+
+  document.getElementById('canvas-html').appendChild(el);
+  selectNode(id);
+  return id;
+}
+
+// ============ SELECT ============
+function selectNode(id) {
+  document.querySelectorAll('.wf-node').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('selected');
+  selectedNodeId = id;
+  showProps(id);
+}
+
+function showProps(id) {
+  const node = nodes.find(n => n.id === id);
+  if (!node) return;
+  const def = NODE_TYPES[node.type];
+  const panel = document.getElementById('props-panel');
+  panel.style.display = 'block';
+  document.getElementById('props-content').innerHTML = `
+    <label>類型</label><div style="color:${def.color};font-weight:600">${def.label}</div>
+    <label>分類</label><div style="color:var(--muted)">${def.cat}</div>
+    <label>位置</label><div style="font-family:monospace">x:${node.x} y:${node.y}</div>
+    <label>ID</label><div style="font-family:monospace;font-size:9px">${node.id}</div>
+  `;
+}
+
+function deleteNode() {
+  if (!selectedNodeId) return;
+  document.getElementById(selectedNodeId)?.remove();
+  nodes = nodes.filter(n => n.id !== selectedNodeId);
+  connections = connections.filter(c => c.from !== selectedNodeId && c.to !== selectedNodeId);
+  selectedNodeId = null;
+  document.getElementById('props-panel').style.display = 'none';
+  drawConnections();
+}
+
+// ============ DRAG ============
+function startDrag(e, id) {
+  if (running) return;
+  e.preventDefault();
+  selectNode(id);
+  const node = nodes.find(n => n.id === id);
+  if (!node) return;
+  dragNodeId = id;
+  isDragging = true;
+  dragOffset.x = e.clientX - node.x;
+  dragOffset.y = e.clientY - node.y;
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('mouseup', onDragEnd);
+}
+
+function onDragMove(e) {
+  if (!isDragging || !dragNodeId) return;
+  const node = nodes.find(n => n.id === dragNodeId);
+  if (!node) return;
+  node.x = Math.max(0, e.clientX - dragOffset.x);
+  node.y = Math.max(0, e.clientY - dragOffset.y);
+  const el = document.getElementById(dragNodeId);
+  if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
+  drawConnections();
+}
+
+function onDragEnd() {
+  isDragging = false; dragNodeId = null;
+  document.removeEventListener('mousemove', onDragMove);
+  document.removeEventListener('mouseup', onDragEnd);
+}
+
+// ============ CONNECTIONS ============
+function startConnect(e, nodeId, port) {
+  if (running) return;
+  e.preventDefault();
+  e.stopPropagation();
+  connectingFrom = {nodeId, port};
+  document.addEventListener('mousemove', onConnectMove);
+  document.addEventListener('mouseup', onConnectEnd);
+}
+
+function onConnectMove(e) {
+  // Visual feedback line
+  const svg = document.getElementById('canvas-svg');
+  let line = document.getElementById('temp-conn');
+  if (!line) {
+    line = document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.id = 'temp-conn';
+    line.setAttribute('stroke', 'var(--accent)');
+    line.setAttribute('stroke-width','2');
+    line.setAttribute('fill','none');
+    line.setAttribute('stroke-dasharray','5,5');
+    svg.appendChild(line);
+  }
+  const fromNode = nodes.find(n => n.id === connectingFrom.nodeId);
+  if (!fromNode) return;
+  const canvas = document.getElementById('canvas-wrap');
+  const rect = canvas.getBoundingClientRect();
+  const sx = connectingFrom.port === 'out' ? fromNode.x + (fromNode.w||150) : fromNode.x;
+  const sy = fromNode.y + (fromNode.h||80)/2;
+  const ex = e.clientX - rect.left;
+  const ey = e.clientY - rect.top;
+  line.setAttribute('d', `M${sx} ${sy} C${sx+60} ${sy}, ${ex-60} ${ey}, ${ex} ${ey}`);
+}
+
+function onConnectEnd(e) {
+  document.removeEventListener('mousemove', onConnectMove);
+  document.removeEventListener('mouseup', onConnectEnd);
+  const temp = document.getElementById('temp-conn');
+  if (temp) temp.remove();
+
+  if (!connectingFrom) return;
+  const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+  if (!targetEl || !targetEl.classList.contains('port')) {
+    connectingFrom = null; return;
+  }
+  // Find target node
+  const targetNodeEl = targetEl.closest('.wf-node');
+  if (!targetNodeEl) { connectingFrom = null; return; }
+  const targetId = targetNodeEl.id;
+  const targetPort = targetEl.classList.contains('in') ? 'in' : 'out';
+
+  if (targetId === connectingFrom.nodeId) { connectingFrom = null; return; }
+  if (connectingFrom.port === targetPort) { connectingFrom = null; return; }
+
+  // Determine direction: from=out, to=in
+  let fromId, toId;
+  if (connectingFrom.port === 'out' && targetPort === 'in') {
+    fromId = connectingFrom.nodeId; toId = targetId;
+  } else if (connectingFrom.port === 'in' && targetPort === 'out') {
+    fromId = targetId; toId = connectingFrom.nodeId;
+  } else { connectingFrom = null; return; }
+
+  // Avoid duplicates
+  if (connections.find(c => c.from === fromId && c.to === toId)) { connectingFrom = null; return; }
+
+  connections.push({from: fromId, to: toId});
+  drawConnections();
+  connectingFrom = null;
+}
+
+function drawConnections() {
+  const svg = document.getElementById('canvas-svg');
+  // Clear non-temp paths
+  svg.querySelectorAll('path:not(#temp-conn)').forEach(p => p.remove());
+
+  connections.forEach(c => {
+    const from = nodes.find(n => n.id === c.from);
+    const to = nodes.find(n => n.id === c.to);
+    if (!from || !to) return;
+
+    const sx = from.x + (from.w||150);
+    const sy = from.y + (from.h||80)/2;
+    const ex = to.x;
+    const ey = to.y + (to.h||80)/2;
+    const dx = Math.abs(ex - sx);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M${sx} ${sy} C${sx+Math.min(dx*.4,100)} ${sy}, ${ex-Math.min(dx*.4,100)} ${ey}, ${ex} ${ey}`);
+    path.setAttribute('stroke', 'var(--accent)');
+    path.setAttribute('stroke-width','2');
+    path.setAttribute('fill','none');
+    path.setAttribute('marker-end','url(#arrow)');
+    svg.appendChild(path);
+  });
+
+  // Arrow marker
+  if (!document.getElementById('arrow')) {
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    const marker = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    marker.id = 'arrow';
+    marker.setAttribute('markerWidth','8'); marker.setAttribute('markerHeight','8');
+    marker.setAttribute('refX','7'); marker.setAttribute('refY','4');
+    marker.setAttribute('orient','auto');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    poly.setAttribute('points','0,0 8,4 0,8');
+    poly.setAttribute('fill','var(--accent)');
+    marker.appendChild(poly);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+  }
+
+  // Update port styles
+  document.querySelectorAll('.port').forEach(p => p.classList.remove('connected'));
+  connections.forEach(c => {
+    const fromEl = document.getElementById(c.from);
+    const toEl = document.getElementById(c.to);
+    if (fromEl) fromEl.querySelector('.port.out')?.classList.add('connected');
+    if (toEl) toEl.querySelector('.port.in')?.classList.add('connected');
+  });
+}
+
+// ============ PALETTE DRAG ============
+document.querySelectorAll('.palette-node').forEach(item => {
+  item.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', item.dataset.type);
+  });
+});
+
+const canvasWrap = document.getElementById('canvas-wrap');
+canvasWrap.addEventListener('dragover', (e) => { e.preventDefault(); });
+canvasWrap.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const type = e.dataTransfer.getData('text/plain');
+  if (!NODE_TYPES[type]) return;
+  const rect = canvasWrap.getBoundingClientRect();
+  addNode(type, e.clientX - rect.left - 75, e.clientY - rect.top - 25);
+});
+
+// Deselect on canvas click
+canvasWrap.addEventListener('click', (e) => {
+  if (e.target === canvasWrap || e.target.id === 'canvas-html' || e.target.id === 'canvas-bg') {
+    document.querySelectorAll('.wf-node').forEach(el => el.classList.remove('selected'));
+    selectedNodeId = null;
+    document.getElementById('props-panel').style.display = 'none';
+  }
+});
+
+// ============ WORKFLOW EXECUTION ============
+function getEntryNode() {
+  return nodes.find(n => NODE_TYPES[n.type]?.cat === 'trigger') ||
+         nodes.find(n => !connections.find(c => c.to === n.id));
+}
+
+function getNextNodes(nodeId) {
+  return connections.filter(c => c.from === nodeId).map(c => c.to);
+}
+
+function getNodeById(id) { return nodes.find(n => n.id === id); }
+
+function highlightNode(id, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), cls==='error'?2000:600);
+}
+
+function addExecLog(msg, cls) {
+  const log = document.getElementById('exec-log');
+  log.classList.add('show');
+  const div = document.createElement('div');
+  div.className = `elog ${cls}`;
+  div.textContent = msg;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addSecLog(msg, cls) {
+  const panel = document.getElementById('sec-panel');
+  const log = document.getElementById('sec-log');
+  panel.style.display = 'block';
+  const div = document.createElement('div');
+  div.style.color = cls === 'block' ? '#f38ba8' : cls === 'pass' ? '#a6e3a1' : '#f5c2e7';
+  div.textContent = msg;
+  div.style.padding = '1px 0';
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function updateStats(nodeType) {
+  const cat = NODE_TYPES[nodeType]?.cat;
+  stats.total++;
+  if (cat === 'brain') stats.brain++;
+  if (cat === 'vision') stats.vision++;
+  if (cat === 'action') stats.action++;
+  if (cat === 'security') stats.security = (stats.security||0)+1;
+  document.getElementById('stat-brain').textContent = stats.brain;
+  document.getElementById('stat-vision').textContent = stats.vision;
+  document.getElementById('stat-action').textContent = stats.action;
+  document.getElementById('stat-arch').style.display = 'flex';
+}
+
+async function runWorkflow() {
+  if (running) return;
+  running = true;
+  stats = {ok:0,err:0,total:0,brain:0,vision:0,action:0};
+  document.getElementById('stat-ok').textContent = '0';
+  document.getElementById('stat-err').textContent = '0';
+  document.getElementById('exec-log').innerHTML = '';
+  document.getElementById('exec-log').classList.add('show');
+
+  addExecLog('🚀 開始執行工作流...', 'ok');
+  addExecLog('   🧠 Main Model (deepseek-v4-pro) 初始化', 'info');
+  addExecLog('   👁️ Holo 3.1 (port 1234) 本地 VLM 就緒', 'info');
+  addExecLog('   🔌 ESP32 COM4 @115200 連線中...', 'info');
+
+  const entry = getEntryNode();
+  if (!entry) {
+    addExecLog('❌ 找不到入口節點！請添加 Trigger', 'err');
+    stats.err++; running = false; return;
+  }
+
+  const visited = new Set();
+  const stack = [entry.id];
+  const runStart = Date.now();
+
+  while (stack.length > 0 && running) {
+    const nodeId = stack.shift();
+    if (visited.has(nodeId)) continue;
+    visited.add(nodeId);
+
+    const node = getNodeById(nodeId);
+    if (!node) continue;
+    const def = NODE_TYPES[node.type];
+    if (!def) continue;
+
+    highlightNode(nodeId, 'running');
+    updateStats(node.type);
+
+    // 🛡️ SECURITY VALIDATION
+    if (def.cat === 'security') {
+      let secResult = {ok:true};
+      if (def.validate) {
+        const secInput = {apiKey:'hermes-sk-xxxxxxxxxxxxxxxx', payload:'test', role:'admin', maxRate:'60'};
+        secResult = def.validate(secInput, {callCount:stats.total});
+      }
+      if (!secResult.ok) {
+        addExecLog(`  🛡️ ${def.label} → ❌ 攔截: ${secResult.reason}`, 'err');
+        addSecLog(`🚫 BLOCKED ${def.label}: ${secResult.reason}`, 'block');
+        stats.err++;
+        highlightNode(nodeId, 'error');
+        continue; // BLOCK: skip downstream nodes
+      }
+      addExecLog(`  🛡️ ${def.label} → ✅ 通過`, 'ok');
+      addSecLog(`✅ PASS   ${def.label} @ ${now()}`, 'pass');
+      if (node.type === 'sec-sanitize') {
+        addExecLog(`    🧹 輸入已清洗 (特殊字符轉義, HTML過濾)`, 'ok');
+      }
+      if (node.type === 'sec-audit') {
+        addExecLog('    📋 審計: user=admin action=' + def.label + ' ts=' + now(), 'info');
+      }
+      await sleep(200);
+      const nextIds = getNextNodes(nodeId);
+      nextIds.forEach(id => { if (!visited.has(id)) stack.push(id); });
+      continue;
+    }
+
+    // Simulate execution based on node type
+    const cat = def.cat;
+    const delay = cat==='action'?400:cat==='vision'?600:cat==='brain'?500:300;
+
+    addExecLog(`  ⚡ ${def.label} (${nodeId})`, 'info');
+    await sleep(delay);
+
+    // Simulate outcomes
+    if (node.type === 'control-condition') {
+      const ok = Math.random() > 0.2;
+      if (ok) { stats.ok++; addExecLog(`    ✅ 條件通過`, 'ok'); }
+      else { stats.err++; addExecLog(`    ❌ 條件失敗 → 觸發異常處理`, 'warn'); highlightNode(nodeId, 'error'); }
+    } else if (node.type === 'control-loop') {
+      stats.ok++; addExecLog(`    🔄 重試 1/3... OK`, 'ok');
+    } else if (node.type === 'action-click') {
+      addExecLog(`    🖱️ ESP32 → CLICK:left`, 'ok');
+    } else if (node.type === 'action-type') {
+      addExecLog(`    ⌨️ ESP32 → STR:text`, 'ok');
+    } else if (node.type === 'action-combo') {
+      addExecLog(`    🔗 ESP32 → C:ctrl+v`, 'ok');
+    } else if (node.type === 'action-move') {
+      addExecLog(`    ↗️ ESP32 → M:100,50`, 'ok');
+    } else if (node.type === 'vision-screenshot') {
+      addExecLog(`    📸 Holo VLM → diff: 8420px (有效)`, 'ok');
+    } else if (node.type === 'vision-uia') {
+      addExecLog(`    👁️ UIA tree → 47 elements detected`, 'ok');
+    } else if (node.type === 'vision-parse') {
+      var elements = def.parse ? def.parse() : [];
+      addExecLog('    🧩 畫面解析 → ' + elements.length + ' 個元素', 'ok');
+      elements.forEach(function(el) {
+        var label = el.text || '(圖標)';
+        var pos = '(' + el.bbox.x + ',' + el.bbox.y + ')';
+        var conf = (el.confidence * 100).toFixed(0) + '%';
+        addExecLog('      📦 ' + el.type + ': "' + label + '" @ ' + pos + ' conf:' + conf, 'info');
+      });
+      stats.ok++;
+    } else if (node.type === 'vision-verify') {
+      // UI-TARS enhanced: confidence threshold + coordinate refinement
+      var method = Math.random() < 0.5 ? 'UIA底層' : (Math.random() < 0.5 ? '模板匹配' : 'Holo VLM');
+      var conf = (85 + Math.random() * 14).toFixed(1);
+      var offsetX = (Math.random() * 10 - 5).toFixed(0);
+      var ok = Math.random() > 0.08;
+      if (ok) {
+        addExecLog(`    🔍 ${method}(conf:${conf}%) → 🎯 OCR匹配 ✓ 偏移:${offsetX}px (容錯±15px)`, 'ok');
+        if (method === 'Holo VLM') addExecLog(`    🧠 新圖標已存入模板庫 (自愈記憶)`, 'ok');
+        // UI-TARS grounding refinement
+        if (Math.abs(parseInt(offsetX)) > 8) addExecLog(`    🎯 UI-TARS 座標精煉: ${offsetX}px → 2px (二次校正)`, 'ok');
+        stats.ok++;
+      }
+      else { addExecLog(`    ❌ 雙重校驗失敗 (conf<閾值) → 自動切換下一層`, 'warn'); stats.err++; highlightNode(nodeId, 'error'); }
+    } else if (node.type === 'action-wait-ui') {
+      addExecLog(`    ⏳ 等待界面變化 (目標: "完成" · 最長30s)`, 'info');
+      addExecLog(`    🎬 VideoAgentTrek frame-diff: 監測畫面變動`, 'info');
+      // SSE push: 前端顯示等待狀態
+      if (typeof pushEvent === 'function') pushEvent('waiting', {label: def.label, target: '完成'});
+      await sleep(600);
+      addExecLog(`    📸 Frame 1 → Frame 2: diff 12,430px (顯著變化)`, 'ok');
+      await sleep(400);
+      addExecLog(`    📸 Frame 2 → Frame 3: diff 847px (趨於穩定)`, 'ok');
+      await sleep(200);
+      addExecLog(`    ✅ 界面已穩定 → 繼續執行`, 'ok');
+    } else if (def.cat === 'output') {
+      addExecLog(`    💾 寫入 SQLite ✓`, 'ok');
+    }
+
+    if (node.type !== 'control-condition' || Math.random() > 0.2) {
+      stats.ok++;
+    }
+
+    // Get next nodes
+    const nextIds = getNextNodes(nodeId);
+    nextIds.forEach(id => { if (!visited.has(id)) stack.push(id); });
+  }
+
+  const totalMs = Date.now() - runStart;
+  document.getElementById('stat-ok').textContent = stats.ok;
+  document.getElementById('stat-err').textContent = stats.err;
+  document.getElementById('stat-total').textContent = totalMs + 'ms';
+
+  addExecLog(`✅ 工作流完成 · ${stats.ok}成功 ${stats.err}失敗 · ${totalMs}ms`, 'ok');
+  addExecLog(`   🧠 Brain:${stats.brain} 👁️ Vision:${stats.vision} 🖱️ Action:${stats.action}`, 'info');
+  running = false;
+}
+
+function stopWorkflow() { running = false; if (runTimer) clearTimeout(runTimer); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ============ EXPORT ============
+function exportWorkflow() {
+  const data = {nodes, connections, exportedAt: new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'esp32-agent-workflow.json';
+  a.click();
+}
+
+function genPython() {
+  let code = `# Auto-generated ESP32 Agent Workflow\n# Hermes Agent · Visual Workflow Builder\n\nfrom esp32_hid import ESP32HID\nimport time, json\n\nh = ESP32HID()\nh.open()\n\n`;
+  const visited = new Set();
+  const stack = [getEntryNode()?.id].filter(Boolean);
+  while (stack.length) {
+    const id = stack.shift();
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const node = nodes.find(n => n.id === id);
+    if (!node) continue;
+    const def = NODE_TYPES[node.type];
+    if (node.type === 'action-click') code += `h.click()  # ${def.label}\n`;
+    else if (node.type === 'action-type') code += `h.type("text")  # ${def.label}\n`;
+    else if (node.type === 'action-combo') code += `h.combo("ctrl+v")  # ${def.label}\n`;
+    else if (node.type === 'action-move') code += `h.move(100, 50)  # ${def.label}\n`;
+    else if (node.type === 'action-wait') code += `time.sleep(0.5)  # ${def.label}\n`;
+    else if (node.type === 'vision-screenshot') code += `# Holo VLM screenshot analysis\n`;
+    else code += `# ${def?.label || node.type}\n`;
+    getNextNodes(id).forEach(nid => { if (!visited.has(nid)) stack.push(nid); });
+  }
+  code += `\nh.close()\nprint("✅ Workflow complete")`;
+  const blob = new Blob([code], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workflow_generated.py';
+  a.click();
+}
+
+function clearCanvas() {
+  nodes = []; connections = []; selectedNodeId = null;
+  document.getElementById('canvas-html').innerHTML = '';
+  document.getElementById('canvas-svg').innerHTML = '';
+  document.getElementById('props-panel').style.display = 'none';
+}
+
+// ============ COdex DEMO ============
+function loadCodexDemo() {
+  clearCanvas();
+  const layout = [
+    {type:'trigger-command', x:20, y:30},
+    {type:'sec-gateway', x:220, y:25},
+    {type:'brain-decompose', x:430, y:18},
+    {type:'action-combo', x:430, y:120},
+    {type:'action-wait-ui', x:640, y:18},
+    {type:'vision-verify', x:640, y:120},
+    {type:'action-click', x:850, y:50},
+    {type:'action-type', x:850, y:150},
+    {type:'action-wait-ui', x:1050, y:40},
+    {type:'vision-verify', x:1050, y:150},
+    {type:'brain-decide', x:1050, y:250},
+    {type:'output-log', x:1250, y:80},
+    {type:'output-stats', x:1250, y:200},
+  ];
+  const ids = layout.map(l => addNode(l.type, l.x, l.y));
+  const conns = [[0,1],[1,2],[2,3],[2,4],[3,5],[4,6],[5,7],[6,8],[7,9],[8,10],[9,11],[10,12]];
+  conns.forEach(([a,b]) => { if (ids[a] && ids[b]) connections.push({from:ids[a], to:ids[b]}); });
+  drawConnections();
+  addExecLog('🤖 Codex App 操控 Demo 已載入', 'ok');
+  addExecLog('   流程: 安全閘門 → 任務拆解 → Win+R開Codex → 雙重校驗 → 點擊輸入 → 等待生成 → 驗證輸出', 'info');
+}
+
+// ============ INIT DEMO ============
+setTimeout(() => {
+  const layout = [
+    {type:'trigger-command', x:30, y:40},
+    {type:'sec-gateway', x:230, y:30},
+    {type:'brain-decompose', x:460, y:20},
+    {type:'vision-uia', x:690, y:10},
+    {type:'brain-route', x:460, y:130},
+    {type:'action-click', x:680, y:40},
+    {type:'action-wait', x:680, y:150},
+    {type:'action-type', x:860, y:40},
+    {type:'control-condition', x:860, y:150},
+    {type:'output-log', x:1060, y:40},
+    {type:'output-stats', x:1060, y:150},
+  ];
+  const ids = layout.map(l => addNode(l.type, l.x, l.y));
+
+  // Auto-connect: trigger → decompose → uia/route → click/wait → type/condition → output
+  const conns = [
+    [0,1],[1,2],[2,3],[2,4],[3,5],[4,6],[5,7],[6,8],[7,9],[8,10]
+  ];
+  conns.forEach(([a,b]) => {
+    if (ids[a] && ids[b]) connections.push({from:ids[a], to:ids[b]});
+  });
+  drawConnections();
+}, 300);
+
+console.log('🟣 ESP32 Agent Visual Workflow Builder ready');
+console.log('N8N-style drag & drop workflow for ESP32 HID Agent');
+console.log('Dual-brain: 🧠 Main Model ⇄ 👁️ Holo Local ⇄ 🖱️ ESP32 Hardware');
+</script>
+</body>
+</html>

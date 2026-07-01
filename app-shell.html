@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent v1.0 · 獨立產品</title>
+<style>
+  :root {
+    --bg:#0a0a0f; --panel:#111118; --border:#1e1e2e; --text:#cdd6f4;
+    --muted:#6c7086; --accent:#cba6f7; --green:#a6e3a1; --red:#f38ba8;
+    --yellow:#f9e2af; --blue:#89b4fa; --teal:#94e2d5; --orange:#fab387;
+    --radius:8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  /* === TOP BAR === */
+  #topbar{display:flex;align-items:center;padding:0 16px;height:44px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;gap:12px}
+  #topbar .logo{font-weight:800;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px}
+  #topbar .logo .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  #topbar .esp-status{font-size:10px;padding:2px 8px;border-radius:10px;margin-left:8px}
+  .esp-online{background:rgba(166,227,161,.15);color:var(--green)}
+  .esp-offline{background:rgba(248,56,73,.15);color:var(--red)}
+
+  /* === TABS === */
+  #tabs{display:flex;gap:0;flex-shrink:0;background:var(--panel);border-bottom:1px solid var(--border);padding:0 12px}
+  .tab{padding:8px 16px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab .badge{font-size:9px;padding:1px 6px;border-radius:8px;margin-left:4px}
+  .badge-new{background:var(--accent);color:var(--bg)}
+  .badge-live{background:var(--green);color:var(--bg);animation:pulse 2s infinite}
+
+  /* === CONTENT AREA === */
+  #content{flex:1;overflow:hidden;position:relative}
+  .page{position:absolute;inset:0;display:none;overflow:auto}
+  .page.active{display:flex;flex-direction:column}
+
+  /* === DASHBOARD === */
+  #dashboard{padding:20px;gap:16px}
+  .stat-cards{display:flex;gap:12px;flex-wrap:wrap}
+  .stat-card{flex:1;min-width:150px;max-width:220px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .stat-card .sc-label{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:1px}
+  .stat-card .sc-value{font-size:28px;font-weight:800;margin:4px 0;font-family:monospace}
+  .stat-card .sc-sub{font-size:10px;color:var(--muted)}
+  .sc-brain{color:var(--accent)}.sc-vision{color:var(--green)}.sc-action{color:var(--orange)}.sc-ok{color:var(--green)}.sc-err{color:var(--red)}
+  .mini-log{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px;flex:1;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.6;max-height:200px}
+  .mini-log .ml{color:var(--muted)}
+  .mini-log .ml-ok{color:var(--green)}.mini-log .ml-err{color:var(--red)}.mini-log .ml-warn{color:var(--yellow)}
+  .quick-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .qa-btn{padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-size:11px;font-weight:600;transition:all .15s}
+  .qa-btn:hover{border-color:var(--accent)}
+  .qa-btn.run{background:var(--green);color:#000;border-color:var(--green)}
+
+  /* === IFRAME PAGES === */
+  .page iframe{flex:1;border:none;width:100%;height:100%}
+
+  /* === LOG VIEWER === */
+  #log-viewer{padding:12px;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-y:auto;background:#000}
+  #log-viewer .lv-ok{color:var(--green)}#log-viewer .lv-err{color:var(--red)}#log-viewer .lv-warn{color:var(--yellow)}#log-viewer .lv-info{color:var(--muted)}
+
+  /* === SETTINGS === */
+  #settings{padding:20px;gap:12px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+  .setting-row label{font-weight:600}
+  .setting-row .val{color:var(--muted);font-family:monospace;font-size:11px}
+  .toggle-sw{width:40px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;position:relative;transition:all .2s}
+  .toggle-sw.on{background:var(--accent)}
+  .toggle-sw::after{content:'';position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:2px;left:2px;transition:all .2s}
+  .toggle-sw.on::after{left:20px}
+
+  /* === STATUS BAR === */
+  #statusbar{display:flex;align-items:center;padding:4px 16px;height:24px;background:var(--panel);border-top:1px solid var(--border);font-size:10px;color:var(--muted);flex-shrink:0;gap:16px}
+  #statusbar .sb-item{display:flex;align-items:center;gap:4px}
+
+  /* === DEV MODE PANEL === */
+  #dev-panel{display:none;position:absolute;bottom:24px;right:8px;width:420px;max-height:300px;background:rgba(0,0,0,.95);border:1px solid var(--border);border-radius:var(--radius);z-index:100;flex-direction:column}
+  #dev-panel.show{display:flex}
+  #dev-panel .dp-header{padding:6px 10px;background:var(--panel);border-radius:var(--radius) var(--radius) 0 0;font-size:10px;font-weight:700;display:flex;justify-content:space-between}
+  #dev-panel .dp-body{padding:8px;overflow-y:auto;flex:1;font-family:monospace;font-size:9px;line-height:1.5;color:var(--muted)}
+  #dev-panel .dp-close{cursor:pointer;color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo"><div class="dot"></div>ESP32 Agent</div>
+  <span class="esp-status esp-offline" id="esp-badge">● ESP32 離線</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--muted)" id="clock">--:--:--</span>
+</div>
+
+<!-- TABS -->
+<div id="tabs">
+  <div class="tab active" data-page="dashboard">📊 Dashboard</div>
+  <div class="tab" data-page="builder">🔀 Workflow Builder <span class="badge badge-new">NEW</span></div>
+  <div class="tab" data-page="editor">🎛 UI Editor</div>
+  <div class="tab" data-page="logview">📜 Log Viewer <span class="badge badge-live">LIVE</span></div>
+  <div class="tab" data-page="settings">⚙️ Settings</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div style="display:flex;flex-direction:column;gap:16px;padding:20px;overflow-y:auto;flex:1">
+      <!-- Stats -->
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="sc-label">🧠 Brain 推理</div>
+          <div class="sc-value sc-brain" id="s-brain">0</div>
+          <div class="sc-sub">Main Model 調用次數</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">👁️ Vision 識別</div>
+          <div class="sc-value sc-vision" id="s-vision">0</div>
+          <div class="sc-sub">Holo 3.1 畫面分析</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">🖱️ Action 執行</div>
+          <div class="sc-value sc-action" id="s-action">0</div>
+          <div class="sc-sub">ESP32 HID 操作</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">✅ 成功率</div>
+          <div class="sc-value sc-ok" id="s-rate">--</div>
+          <div class="sc-sub" id="s-total">總次數: 0</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="qa-btn run" onclick="runEngine()">▶ 執行預設流程</button>
+        <button class="qa-btn" onclick="pingESP32()">📡 PING ESP32</button>
+        <button class="qa-btn" onclick="refreshLog()">🔄 刷新日誌</button>
+        <button class="qa-btn" onclick="toggleDevPanel()">🔧 開發面板</button>
+      </div>
+
+      <!-- Live Log Preview -->
+      <div style="font-weight:600;font-size:11px;color:var(--muted)">📝 最新日誌</div>
+      <div class="mini-log" id="mini-log">
+        <div class="ml">等待執行...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW BUILDER (iframe) -->
+  <div class="page" id="page-builder">
+    <iframe id="iframe-builder" src="esp32-workflow-builder.html"></iframe>
+  </div>
+
+  <!-- UI EDITOR (iframe) -->
+  <div class="page" id="page-editor">
+    <iframe id="iframe-editor" src="esp32-agent-editor.html"></iframe>
+  </div>
+
+  <!-- LOG VIEWER -->
+  <div class="page" id="page-logview">
+    <div id="log-viewer"><span class="lv-info">載入中...</span></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div style="max-width:500px">
+      <h3 style="color:var(--accent);margin-bottom:12px">⚙️ 系統設定</h3>
+      <div class="setting-row">
+        <label>ESP32 COM Port</label><span class="val" id="set-com">自動偵測 (COM4)</span>
+      </div>
+      <div class="setting-row">
+        <label>Holo 3.1 Port</label><span class="val">1234 (llama.cpp)</span>
+      </div>
+      <div class="setting-row">
+        <label>Main Model</label><span class="val">deepseek-v4-pro</span>
+      </div>
+      <div class="setting-row">
+        <label>開發者模式</label>
+        <div class="toggle-sw on" id="dev-toggle" onclick="toggleDevMode()"></div>
+      </div>
+      <div class="setting-row">
+        <label>ESP32 自動重連</label>
+        <div class="toggle-sw on" id="reconnect-toggle"></div>
+      </div>
+      <div class="setting-row">
+        <label>最大重試次數</label><span class="val">3</span>
+      </div>
+      <div class="setting-row">
+        <label>日誌保留天數</label><span class="val">7 天</span>
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <h4 style="color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🔧 進階整合 (預設關閉)</h4>
+        <div class="setting-row">
+          <label style="color:var(--muted)">Hermes 語音聯動</label>
+          <div class="toggle-sw" id="hermes-toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-top:4px">
+          ⚠️ 可選增值功能。不影響核心硬件操控，預設關閉。
+        </div>
+      </div>
+      <div class="setting-row">
+        <label style="color:var(--muted)">版本</label><span class="val">v1.0.0 · 獨立產品</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEV PANEL (hidden by default, toggle with 🔧 button) -->
+<div id="dev-panel">
+  <div class="dp-header">
+    <span>🔧 開發者終端面板</span>
+    <span class="dp-close" onclick="toggleDevPanel()">✕</span>
+  </div>
+  <div class="dp-body" id="dp-body">開發面板已就緒。等同終端功能，但整合喺 APP 入面。</div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <span class="sb-item">🖥️ ESP32 Agent v1.0</span>
+  <span class="sb-item" id="sb-engine">引擎: 待命</span>
+  <span class="sb-item" id="sb-log">日誌: workflow_log.txt</span>
+  <span style="margin-left:auto">ESP32 Agent v1.0</span>
+</div>
+
+<script>
+// ============ TAB SWITCHING ============
+let devMode = true;
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const pageId = 'page-' + tab.dataset.page;
+    document.getElementById(pageId).classList.add('active');
+
+    // Lazy-load iframes
+    if (tab.dataset.page === 'builder' && !document.getElementById('iframe-builder').src) {
+      document.getElementById('iframe-builder').src = 'esp32-workflow-builder.html';
+    }
+    if (tab.dataset.page === 'editor' && !document.getElementById('iframe-editor').src) {
+      document.getElementById('iframe-editor').src = 'esp32-agent-editor.html';
+    }
+    if (tab.dataset.page === 'logview') {
+      refreshLog();
+    }
+  });
+});
+
+// ============ CLOCK ============
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8);
+}, 1000);
+
+// ============ LOG REFRESH ============
+async function refreshLog() {
+  try {
+    const resp = await fetch('workflow_log.txt?' + Date.now());
+    if (!resp.ok) throw new Error('no log');
+    const text = await resp.text();
+    const lines = text.trim().split('\n').slice(-50);
+    const viewer = document.getElementById('log-viewer');
+    const mini = document.getElementById('mini-log');
+    const html = lines.map(l => {
+      let cls = 'lv-info';
+      if (l.includes('✅')) cls = 'lv-ok';
+      else if (l.includes('❌')) cls = 'lv-err';
+      else if (l.includes('⚠️')) cls = 'lv-warn';
+      return `<span class="${cls}">${l}</span>`;
+    }).join('\n');
+
+    if (viewer) viewer.innerHTML = html || '<span class="lv-info">尚無日誌記錄</span>';
+    if (mini) mini.innerHTML = html.replace(/lv-/g,'ml-') || '<div class="ml">尚無日誌記錄</div>';
+
+    // Update stats from log
+    const brainC = (text.match(/BRAIN/g) || []).length;
+    const visionC = (text.match(/VISION/g) || []).length;
+    const actionC = (text.match(/ACTION/g) || []).length;
+    const okC = (text.match(/✅/g) || []).length;
+    const errC = (text.match(/❌/g) || []).length;
+    const total = okC + errC;
+
+    document.getElementById('s-brain').textContent = Math.floor(brainC/2);
+    document.getElementById('s-vision').textContent = Math.floor(visionC/2);
+    document.getElementById('s-action').textContent = Math.floor(actionC/2);
+    document.getElementById('s-rate').textContent = total ? Math.round(okC/total*100)+'%' : '--';
+    document.getElementById('s-total').textContent = '總次數: '+total;
+
+    document.getElementById('sb-log').textContent = `日誌: ${lines.length} 行`;
+  } catch(e) {
+    if (document.getElementById('log-viewer'))
+      document.getElementById('log-viewer').innerHTML = '<span class="lv-warn">⚠️ 無法載入日誌 (需通過 HTTP server 執行)</span>';
+  }
+}
+
+// ============ SSE EVENT-DRIVEN (節點驅動前端) ============
+// 取代 setInterval 死循環。閒置零請求，執行時實時推送。
+let eventSource = null;
+
+function connectSSE() {
+  if (eventSource) eventSource.close();
+  eventSource = new EventSource('/api/events');
+
+  eventSource.onmessage = function(e) {
+    try {
+      var msg = JSON.parse(e.data);
+      if (msg.type === 'connected') {
+        document.getElementById('sb-engine').textContent = '引擎: SSE 就緒';
+        document.getElementById('esp-badge').textContent = msg.esp_online ? '● ESP32 在線' : '● ESP32 離線';
+        document.getElementById('esp-badge').className = 'esp-status ' + (msg.esp_online ? 'esp-online' : 'esp-offline');
+      }
+      if (msg.type === 'workflow_start') {
+        document.getElementById('sb-engine').textContent = '引擎: 執行中 (' + msg.data.total_steps + ' 步)';
+      }
+      if (msg.type === 'node_executed') {
+        document.getElementById('sb-engine').textContent = '引擎: ' + msg.data.label;
+        refreshLog();
+      }
+      if (msg.type === 'workflow_complete') {
+        document.getElementById('sb-engine').textContent = '引擎: 完成 ✓';
+        refreshLog();
+      }
+    } catch(err) {}
+  };
+
+  eventSource.onerror = function() {
+    document.getElementById('sb-engine').textContent = '引擎: SSE 斷線';
+  };
+}
+
+// ============ RUN ENGINE (節點驅動) ============
+async function runEngine() {
+  document.getElementById('sb-engine').textContent = '引擎: 觸發中...';
+  try {
+    const resp = await fetch('/api/run?' + Date.now());
+    if (resp.ok) {
+      // 唔使 polling — SSE 會自動推送進度
+      addDevLog('✅ Workflow 已觸發，等待 SSE 推送...');
+    }
+  } catch(e) {
+    document.getElementById('sb-engine').textContent = '引擎: 需 HTTP server';
+    addDevLog('⚠️ 請啟動 esp32_agent.py');
+  }
+}
+
+// ============ PING ESP32 (被動 — SSE 推送) ============
+// 不再主動 polling。硬體狀態變更由 SSE hardware_change 事件推送。
+async function pingESP32() {
+  try {
+    const resp = await fetch('/api/ping?' + Date.now());
+    if (resp.ok) {
+      const data = await resp.json();
+      updateESPBadge(data.esp_online);
+    }
+  } catch(e) {}
+}
+
+// ============ INIT ============
+connectSSE();  // 取代 setInterval
+refreshLog();  // 首次載入手動拉一次
+
+// 保留手動刷新按鈕 (用戶主動操作)
+// 刪除: setInterval(refreshLog, 10000);
+// 刪除: setInterval(pingESP32, 15000);
+}
+
+function toggleDevMode() {
+  devMode = !devMode;
+  document.getElementById('dev-toggle').classList.toggle('on', devMode);
+  document.getElementById('dev-panel').classList.toggle('show', devMode);
+}
+
+function toggleDevPanel() {
+  document.getElementById('dev-panel').classList.toggle('show');
+}
+
+function addDevLog(msg) {
+  const body = document.getElementById('dp-body');
+  const div = document.createElement('div');
+  div.textContent = `[${new Date().toTimeString().slice(0,8)}] ${msg}`;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+// Init dev panel
+addDevLog('開發者終端面板已就緒');
+addDevLog('等同獨立終端功能，整合喺 APP 入面');
+addDevLog('檔案: E:/hermes-visual-demo/');
+addDevLog('日誌: workflow_log.txt');
+</script>
+<script>
+// === SSE DRIVEN (replaces all setIntervals) ===
+(function(){
+  var es = new EventSource('/api/events');
+  es.onmessage = function(e) {
+    try {
+      var m = JSON.parse(e.data);
+      var eng = document.getElementById('sb-engine');
+      if (!eng) return;
+      if (m.type === 'connected') {
+        eng.textContent = '引擎: SSE 就緒';
+        var b = document.getElementById('esp-badge');
+        if (b) { b.textContent = m.esp_online ? '● ESP32 在線' : '● ESP32 離線'; b.className = 'esp-status ' + (m.esp_online ? 'esp-online' : 'esp-offline'); }
+      }
+      if (m.type === 'node_executed') { eng.textContent = '引擎: ' + m.data.label; }
+      if (m.type === 'workflow_complete') { eng.textContent = '引擎: 完成 ✓'; }
+    } catch(err) {}
+  };
+  es.onerror = function() {};
+})();
+</script>
+</body>
+</html>

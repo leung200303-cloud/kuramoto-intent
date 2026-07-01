@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · Demo Recording</title>
+<style>
+  :root{--bg:#050510;--text:#e0e0f0;--accent:#a78bfa;--green:#4ade80;--red:#f87171;--yellow:#fbbf24;--blue:#60a5fa;--muted:#6b7280}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  /* TOP BAR */
+  #topbar{display:flex;align-items:center;padding:0 20px;height:52px;background:rgba(10,10,30,.9);border-bottom:1px solid #1a1a3a;flex-shrink:0}
+  #topbar .logo{font-size:16px;font-weight:900;color:var(--accent);letter-spacing:-.5px}
+  #topbar .tag{font-size:10px;color:var(--muted);margin-left:12px;padding:2px 8px;border:1px solid #333;border-radius:4px}
+  #topbar .timer{font-size:11px;color:var(--muted);margin-left:auto;font-family:monospace}
+
+  /* MAIN */
+  #main{flex:1;display:flex;gap:1px;background:#1a1a3a}
+
+  /* LEFT: CODE EDITOR FAKE */
+  #code-panel{flex:0 0 55%;background:#0a0a15;display:flex;flex-direction:column;overflow:hidden}
+  #code-header{padding:8px 16px;background:#111;font-size:11px;color:var(--muted);display:flex;gap:12px}
+  #code-header span{padding:2px 10px;border-radius:4px;cursor:pointer}
+  #code-header .active{background:#1a1a3a;color:var(--text)}
+  #code-content{flex:1;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;overflow-y:auto;color:#888}
+  #code-content .kw{color:var(--accent)}#code-content .str{color:var(--green)}#code-content .fn{color:var(--blue)}#code-content .cm{color:#555}
+
+  /* RIGHT: AGENT DASHBOARD */
+  #agent-panel{flex:1;display:flex;flex-direction:column;background:var(--bg)}
+  #agent-header{padding:12px 16px;background:rgba(10,10,30,.9);border-bottom:1px solid #1a1a3a;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
+  #agent-header .live{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* STEPS */
+  #steps{padding:12px;flex-shrink:0}
+  .step-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:11px;opacity:.3;transition:all .4s}
+  .step-row.active{opacity:1}
+  .step-row.done{opacity:.7}
+  .step-icon{width:20px;height:20px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .3s}
+  .step-row.active .step-icon{border-color:var(--accent);background:var(--accent);color:#000}
+  .step-row.done .step-icon{border-color:var(--green);background:var(--green);color:#000}
+  .step-label{font-weight:600;font-size:11px}
+  .step-time{font-size:9px;color:var(--muted);margin-left:auto;font-family:monospace}
+
+  /* LOG */
+  #mini-log{flex:1;background:rgba(0,0,0,.6);margin:12px;border-radius:8px;padding:10px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.6;min-height:100px}
+  .ml{opacity:0;animation:fadeIn .3s forwards;padding:1px 0}
+  .ml.ok{color:var(--green)}.ml.info{color:var(--muted)}.ml.warn{color:var(--yellow)}
+  @keyframes fadeIn{to{opacity:1}}
+
+  /* STATUS BAR */
+  #statusbar{display:flex;align-items:center;padding:6px 16px;background:rgba(10,10,30,.9);border-top:1px solid #1a1a3a;font-size:10px;color:var(--muted);flex-shrink:0;gap:16px}
+  #statusbar .stat{display:flex;align-items:center;gap:4px}
+  #statusbar .stat-val{font-weight:700}
+  .val-ok{color:var(--green)}.val-info{color:var(--blue)}
+
+  /* RECORD BUTTON */
+  #rec-btn{position:fixed;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--red);border:none;cursor:pointer;z-index:100;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 4px 20px rgba(248,113,113,.3)}
+  #rec-btn:hover{transform:scale(1.1)}
+  #rec-btn::after{content:'';width:20px;height:20px;border-radius:50%;background:#fff}
+  #rec-hint{position:fixed;bottom:78px;right:20px;font-size:10px;color:var(--muted);z-index:100}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="logo">⚡ ESP32 Agent</span>
+  <span class="tag">DEMO RECORDING</span>
+  <span class="timer" id="timer">00:00</span>
+</div>
+
+<div id="main">
+  <!-- Left: Fake Code Editor (Codex output) -->
+  <div id="code-panel">
+    <div id="code-header">
+      <span class="active">app.py</span><span>models.py</span><span>routes.py</span>
+    </div>
+    <div id="code-content"></div>
+  </div>
+
+  <!-- Right: Agent Dashboard -->
+  <div id="agent-panel">
+    <div id="agent-header">
+      <div class="live"></div> Agent Live Dashboard
+      <span style="margin-left:auto;font-size:10px;color:var(--muted)">ESP32-S3 · USB HID</span>
+    </div>
+    <div id="steps">
+      <div class="step-row" data-step="1"><div class="step-icon">1</div><div class="step-label">🎤 語音輸入</div><div class="step-time" id="t1">--</div></div>
+      <div class="step-row" data-step="2"><div class="step-icon">2</div><div class="step-label">🛡️ 安全閘門</div><div class="step-time" id="t2">--</div></div>
+      <div class="step-row" data-step="3"><div class="step-icon">3</div><div class="step-label">🧠 任務拆解</div><div class="step-time" id="t3">--</div></div>
+      <div class="step-row" data-step="4"><div class="step-icon">4</div><div class="step-label">👁️ 視覺識別</div><div class="step-time" id="t4">--</div></div>
+      <div class="step-row" data-step="5"><div class="step-icon">5</div><div class="step-label">🖱️ ESP32 執行</div><div class="step-time" id="t5">--</div></div>
+      <div class="step-row" data-step="6"><div class="step-icon">6</div><div class="step-label">✅ 任務完成</div><div class="step-time" id="t6">--</div></div>
+    </div>
+    <div id="mini-log"></div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <span class="stat">🧠 Brain: <span class="stat-val val-info" id="s-brain">0</span></span>
+  <span class="stat">👁️ Vision: <span class="stat-val val-info" id="s-vision">0</span></span>
+  <span class="stat">🖱️ Action: <span class="stat-val val-info" id="s-action">0</span></span>
+  <span class="stat">✅ Success: <span class="stat-val val-ok" id="s-ok">0</span></span>
+  <span style="margin-left:auto">💰 Token: <span class="stat-val val-ok">0</span> (local)</span>
+</div>
+
+<div id="rec-hint">Win+Alt+R 錄屏</div>
+<button id="rec-btn" onclick="startDemo()" title="Click to start demo"></button>
+
+<script>
+var elapsed = 0;
+var timerInterval = null;
+
+function pad(n){return n<10?'0'+n:n}
+function ts(){var m=Math.floor(elapsed/60),s=elapsed%60;return pad(m)+':'+pad(s)}
+function updateTimer(){elapsed++;document.getElementById('timer').textContent=ts()}
+
+function addLog(msg,cls){
+  var d=document.getElementById('mini-log');
+  var div=document.createElement('div');div.className='ml '+(cls||'info');
+  div.textContent='['+ts()+'] '+msg;
+  d.appendChild(div);d.scrollTop=d.scrollHeight;
+}
+
+function setStep(n,s){var r=document.querySelector('[data-step="'+n+'"]');if(!r)return;r.classList.remove('active','done');if(s==='active')r.classList.add('active');if(s==='done')r.classList.add('done');document.getElementById('t'+n).textContent=ts()}
+function setStat(id,v){document.getElementById('s-'+id).textContent=v}
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+// Code generation animation
+async function typeCode(text,ms){
+  var el=document.getElementById('code-content');
+  var lines=text.split('\n');
+  for(var i=0;i<lines.length;i++){
+    var line=document.createElement('div');
+    line.textContent=lines[i];
+    el.appendChild(line);
+    el.scrollTop=el.scrollHeight;
+    await sleep(ms||80);
+  }
+}
+
+async function startDemo(){
+  document.getElementById('rec-btn').style.display='none';
+  document.getElementById('rec-hint').style.display='none';
+  timerInterval=setInterval(updateTimer,1000);
+
+  addLog('🎤 ESP32 I2S 麥克風收音中...','info');
+  addLog('🗣️ 語音: "幫我用 Codex 寫一個登入小程式後台"','ok');
+  setStep(1,'active');await sleep(800);setStep(1,'done');setStat('brain',1);
+
+  addLog('🛡️ Security Gateway → API Key 驗證通過','ok');
+  addLog('🔐 權限校驗: admin ✓','ok');
+  setStep(2,'active');await sleep(600);setStep(2,'done');
+
+  addLog('🧠 deepseek-v4-pro 任務拆解: 6 步驟','ok');
+  addLog('  ├ 1. Win+R 開啟 Codex','info');
+  addLog('  ├ 2. 點擊新建項目','info');
+  addLog('  └ 3. 輸入需求 → 點擊生成','info');
+  setStep(3,'active');await sleep(1000);setStep(3,'done');setStat('brain',2);
+
+  addLog('👁️ UIA 底層讀取: 找到 Codex 窗口','ok');
+  addLog('🔗 ESP32 → C:win+r → STR:codex → Enter','ok');
+  await sleep(800);
+  addLog('🧩 OmniParser: 檢測到 8 個可操作元素','ok');
+  addLog('  📦 button: "新建項目" (conf:97%)','info');
+  addLog('  📦 input: 空白輸入框 (conf:99%)','info');
+  setStep(4,'active');await sleep(1200);setStep(4,'done');setStat('vision',1);
+
+  addLog('🖱️ ESP32 → 移動到「新建項目」','ok');
+  addLog('🖱️ ESP32 → CLICK:left','ok');
+  await sleep(600);
+  addLog('⌨️ ESP32 → STR:"寫一個登入小程序後台"','ok');
+  // Start typing code on the left panel
+  typeCode('from flask import Flask, request, jsonify\napp = Flask(__name__)\n\n@app.route("/login", methods=["POST"])\ndef login():\n    data = request.get_json()\n    # authenticate user...',50);
+  await sleep(1500);
+  addLog('🖱️ ESP32 → 移動到「執行」按鈕 → CLICK:left','ok');
+  setStep(5,'active');setStat('action',3);
+
+  addLog('⏳ 等待 Codex 生成代碼...','info');
+  addLog('🎬 Frame-diff: 畫面變動 42,300px (生成中)','ok');
+  await sleep(2000);
+  addLog('🎬 Frame-diff: 畫面變動 847px (趨於穩定)','ok');
+  await sleep(800);
+  addLog('✅ Codex 生成完成 → 14 行 Python 代碼','ok');
+  setStep(5,'done');setStat('ok',1);
+
+  addLog('🧠 自愈記憶: 3 個新圖標已存入模板庫','ok');
+  addLog('📊 統計: 1次語音 + 2次Brain + 1次Vision + 3次Action','info');
+  addLog('💰 Token 消耗: 0 (純本地執行)','ok');
+  setStep(6,'active');await sleep(800);setStep(6,'done');setStat('ok',2);
+
+  addLog('━━━━━━━━━━━━━━━━━━━━','info');
+  addLog('🎉 任務完成 · 6/6 步驟 · 0 失敗','ok');
+
+  clearInterval(timerInterval);
+}
+</script>
+</body>
+</html>

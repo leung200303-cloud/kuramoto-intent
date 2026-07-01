@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · 遠控 Drag Editor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #a371f7;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d2991d;
+    --blue: #58a6ff;
+    --teal: #39d2c0;
+    --radius: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    height: 100vh; display: flex; overflow: hidden; font-size: 13px;
+    user-select: none;
+  }
+
+  /* === LEFT: Component Palette === */
+  #palette {
+    width: 220px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  #palette h3 {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+  }
+  .palette-item {
+    margin: 8px 12px; padding: 10px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    cursor: grab; font-size: 11px; display: flex; align-items: center; gap: 8px;
+    transition: all 0.15s;
+  }
+  .palette-item:hover { border-color: var(--accent); background: #1c1c2e; }
+  .palette-item:active { cursor: grabbing; }
+  .palette-item .icon { font-size: 18px; }
+  .palette-item .label { font-weight: 600; }
+  .palette-item .desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* === CENTER: Canvas === */
+  #canvas-wrap {
+    flex:1; display: flex; flex-direction: column; background: #0a0b10;
+    background-image: 
+      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+    position: relative; overflow: auto;
+  }
+  #canvas-header {
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  #canvas-header .badge {
+    padding: 3px 10px; border-radius: 10px; font-size: 10px; font-weight: 700;
+  }
+  .badge.edit { background: var(--accent); color: #fff; }
+  .badge.preview { background: var(--green); color: #fff; }
+  #canvas-content {
+    flex:1; position: relative; min-width: 900px; min-height: 700px;
+  }
+
+  /* Canvas grid overlay */
+  #canvas-content::before {
+    content: ''; position: absolute; inset:0; pointer-events: none;
+    background-image: 
+      linear-gradient(rgba(163,113,247,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(163,113,247,.04) 1px, transparent 1px);
+    background-size: 100px 100px;
+  }
+
+  /* === Draggable Components on Canvas === */
+  .component {
+    position: absolute; min-width: 180px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: box-shadow 0.2s; z-index: 1;
+  }
+  .component:hover { box-shadow: 0 0 0 1px var(--accent); z-index: 5; }
+  .component.selected { box-shadow: 0 0 0 2px var(--accent) !important; z-index: 10; }
+  .component.dragging { opacity: 0.9; z-index: 20; }
+  .comp-header {
+    padding: 6px 10px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; cursor: grab;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .comp-header:active { cursor: grabbing; }
+  .comp-body { padding: 10px; font-size: 12px; }
+  .comp-resize-handle {
+    position: absolute; bottom:0; right:0; width:12px; height:12px;
+    cursor: se-resize; background: linear-gradient(135deg, transparent 50%, var(--border) 50%);
+    border-radius: 0 0 var(--radius) 0;
+  }
+  .delete-btn {
+    cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 10px;
+    opacity: 0; transition: opacity 0.2s; color: var(--red);
+  }
+  .component:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { background: rgba(248,81,73,.2); }
+
+  /* === Component Styles === */
+
+  /* Status Card */
+  .status-card .comp-header { background: #1a2332; color: var(--blue); }
+  .status-indicator { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .status-dot { width:8px; height:8px; border-radius:50%; }
+  .status-dot.online { background: var(--green); animation: pulse 2s infinite; }
+  .status-dot.offline { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .status-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; color: var(--muted); }
+  .status-row span:last-child { color: var(--text); font-family: monospace; }
+
+  /* Control Buttons */
+  .ctrl-buttons .comp-header { background: #1a1a2e; color: var(--accent); }
+  .ctrl-btn {
+    display: block; width:100%; padding: 8px; margin: 4px 0; border: none;
+    border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;
+    transition: all 0.15s; text-align: center;
+  }
+  .ctrl-btn.start { background: #238636; color: white; }
+  .ctrl-btn.start:hover { background: #2ea043; }
+  .ctrl-btn.pause { background: #9a6700; color: white; }
+  .ctrl-btn.pause:hover { background: #bb8000; }
+  .ctrl-btn.stop { background: #da3633; color: white; }
+  .ctrl-btn.stop:hover { background: #f85149; }
+  .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Charts */
+  .charts-card .comp-header { background: #1a2e1a; color: var(--green); }
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 8px 0; }
+  .chart-bar {
+    flex:1; background: linear-gradient(to top, var(--green), var(--teal));
+    border-radius: 3px 3px 0 0; transition: height 0.5s; min-width: 12px;
+  }
+  .chart-label { font-size: 9px; color: var(--muted); text-align: center; }
+  .gauge-wrap { text-align: center; margin: 8px 0; }
+  .gauge-val { font-size: 28px; font-weight: 800; color: var(--green); font-family: monospace; }
+  .gauge-label { font-size: 10px; color: var(--muted); }
+
+  /* Log */
+  .log-card .comp-header { background: #1a1a1a; color: var(--yellow); }
+  .log-area {
+    background: #000; border-radius: 4px; padding: 8px; height: 140px;
+    overflow-y: auto; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; line-height: 1.6; color: #aaa;
+  }
+  .log-line { opacity: 0; animation: fadeIn 0.3s forwards; }
+  .log-line.info { color: #aaa; }
+  .log-line.ok { color: var(--green); }
+  .log-line.warn { color: var(--yellow); }
+  .log-line.err { color: var(--red); }
+  @keyframes fadeIn { to { opacity:1; } }
+
+  /* === Toolbar === */
+  #toolbar {
+    position: absolute; top:8px; right:12px; display: flex; gap: 6px; z-index: 50;
+  }
+  .tool-btn {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); cursor: pointer;
+    font-size: 11px; font-weight: 600; transition: all 0.15s;
+  }
+  .tool-btn:hover { border-color: var(--accent); }
+  .tool-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tool-btn.primary:hover { background: #b87ff7; }
+
+  /* === MODAL === */
+  .modal-overlay {
+    position: fixed; inset:0; background: rgba(0,0,0,.7); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    width: 700px; max-height: 80vh; overflow-y: auto; padding: 20px;
+  }
+  .modal h2 { color: var(--accent); margin-bottom: 12px; }
+  .modal pre {
+    background: #000; padding: 16px; border-radius: 8px; overflow-x: auto;
+    font-size: 11px; line-height: 1.5; color: var(--text); max-height: 50vh;
+  }
+  .modal .close-btn {
+    padding: 8px 20px; border-radius: 6px; background: var(--border); color: var(--text);
+    border: none; cursor: pointer; font-size: 12px; margin-top: 12px;
+  }
+
+  /* Tooltip */
+  #drag-tooltip {
+    position: fixed; pointer-events: none; z-index: 1000;
+    background: var(--accent); color: white; padding: 4px 10px;
+    border-radius: 4px; font-size: 10px; display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- PALETTE -->
+<div id="palette">
+  <h3>🧩 模塊 Palette</h3>
+
+  <div class="palette-item" draggable="true" data-type="status-card">
+    <span class="icon">🟢</span>
+    <div><div class="label">硬件狀態區</div><div class="desc">連線狀態 · COM Port · 運行時長</div></div>
+  </div>
+
+  <div class="palette-item" draggable="true" data-type="ctrl-buttons">
+    <span class="icon">🎮</span>
+    <div><div class="label">操作按鈕</div><div class="desc">啟動 · 暫停 · 強制終止 Agent</div></div>
+  </div>
+
+  <div class="palette-item" draggable="true" data-type="charts-card">
+    <span class="icon">📊</span>
+    <div><div class="label">數據圖表</div><div class="desc">成功率 · 指令次數報表</div></div>
+  </div>
+
+  <div class="palette-item" draggable="true" data-type="log-card">
+    <span class="icon">📜</span>
+    <div><div class="label">日誌滾動框</div><div class="desc">實時運行記錄 · 風險告警</div></div>
+  </div>
+
+  <div class="palette-item" draggable="true" data-type="quick-actions">
+    <span class="icon">⚡</span>
+    <div><div class="label">快捷操作</div><div class="desc">Win+R · 截圖 · PING</div></div>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div id="canvas-wrap">
+  <div id="canvas-header">
+    <span style="font-weight:700;font-size:14px;">🔧 ESP32 Agent 遠控界面 · Drag Editor</span>
+    <span class="badge edit" id="mode-badge">✋ 編輯模式</span>
+    <span style="margin-left:auto;color:var(--muted);font-size:11px;">從左邊拖模塊到畫布 → drag 擺位 → Export 生成代碼</span>
+  </div>
+  <div id="canvas-content">
+    <div id="toolbar">
+      <button class="tool-btn" onclick="addAllDefaults()" title="一鍵添加全部模塊">📦 全部添加</button>
+      <button class="tool-btn" onclick="togglePreview()" id="preview-btn">👁️ 預覽成品</button>
+      <button class="tool-btn primary" onclick="showExport()">📥 Export HTML/JS</button>
+    </div>
+  </div>
+  <div id="drag-tooltip"></div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal" style="display:none;">
+  <div class="modal">
+    <h2>📥 匯出 ESP32 遠控界面</h2>
+    <p style="color:var(--muted);margin-bottom:12px;font-size:12px;">
+      以下為獨立 HTML 檔，包含 ESP32 HID Serial Protocol 對接、Web Serial API、完整功能。可直接保存使用。
+    </p>
+    <pre id="export-code"></pre>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="tool-btn primary" onclick="downloadExport()">💾 下載 HTML</button>
+      <button class="close-btn" onclick="closeExport()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let components = [];
+let compIdCounter = 0;
+let selectedComp = null;
+let dragState = null;
+let isPreview = false;
+
+// ============ COMPONENT DEFINITIONS ============
+const COMP_DEFS = {
+  'status-card': {
+    label: '硬件狀態區',
+    headerColor: '#1a2332',
+    headerAccent: '#58a6ff',
+    w: 260, h: 170,
+    render: (id) => `
+      <div class="status-indicator">
+        <div class="status-dot online" id="status-dot-${id}"></div>
+        <span style="font-weight:600;font-size:12px;">ESP32-S3</span>
+        <span style="margin-left:auto;font-size:10px;color:var(--green);" id="status-text-${id}">ONLINE</span>
+      </div>
+      <div class="status-row"><span>COM Port</span><span id="com-port-${id}">COM4 (CDC)</span></div>
+      <div class="status-row"><span>Uptime</span><span id="uptime-${id}">00:00:00</span></div>
+      <div class="status-row"><span>Firmware</span><span>USB HID v1.0</span></div>
+      <div class="status-row"><span>Chip</span><span>ESP32-S3 rev0.2</span></div>
+      <div class="status-row"><span>Flash/PSRAM</span><span>16MB / 8MB</span></div>
+      <div class="status-row"><span>Last PING</span><span id="last-ping-${id}">--</span></div>
+      <div class="status-row"><span>PING Latency</span><span id="ping-ms-${id}">-- ms</span></div>
+    `
+  },
+  'ctrl-buttons': {
+    label: '操作按鈕',
+    headerColor: '#1a1a2e',
+    headerAccent: '#a371f7',
+    w: 180, h: 160,
+    render: (id) => `
+      <button class="ctrl-btn start" id="btn-start-${id}" onclick="handleCtrl('start','${id}')">▶ 啟動 Agent</button>
+      <button class="ctrl-btn pause" id="btn-pause-${id}" onclick="handleCtrl('pause','${id}')" disabled>⏸ 暫停</button>
+      <button class="ctrl-btn stop" id="btn-stop-${id}" onclick="handleCtrl('stop','${id}')" disabled>⏹ 強制終止</button>
+    `
+  },
+  'charts-card': {
+    label: '數據圖表',
+    headerColor: '#1a2e1a',
+    headerAccent: '#3fb950',
+    w: 300, h: 200,
+    render: (id) => `
+      <div style="display:flex;gap:16px;margin-bottom:8px;">
+        <div class="gauge-wrap">
+          <div class="gauge-val" id="success-rate-${id}">98.5%</div>
+          <div class="gauge-label">執行成功率</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-val" id="cmd-count-${id}" style="color:var(--blue);">1,247</div>
+          <div class="gauge-label">指令總次數</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">最近 24h 指令次數</div>
+      <div class="chart-bar-wrap" id="bar-chart-${id}">
+        ${Array.from({length:12}, (_,i) => `
+          <div style="flex:1;text-align:center;">
+            <div class="chart-bar" style="height:${20+Math.random()*40}px"></div>
+            <div class="chart-label">${i*2}h</div>
+          </div>
+        `).join('')}
+      </div>
+    `
+  },
+  'log-card': {
+    label: '日誌滾動框',
+    headerColor: '#1a1a1a',
+    headerAccent: '#d2991d',
+    w: 400, h: 220,
+    render: (id) => `
+      <div class="log-area" id="log-area-${id}">
+        <div class="log-line info">[${now()}] SYSTEM  ESP32 Agent 遠控界面初始化完成</div>
+        <div class="log-line ok">  [${now()}] PING    ESP32 → PONG (12ms)</div>
+        <div class="log-line info">[${now()}] COM     CDC port COM4 opened @115200</div>
+        <div class="log-line ok">  [${now()}] STATUS  Agent IDLE · 等待指令</div>
+        <div class="log-line info">[${now()}] HID     Keyboard + Mouse ready</div>
+      </div>
+    `
+  },
+  'quick-actions': {
+    label: '快捷操作',
+    headerColor: '#2e1a1a',
+    headerAccent: '#f85149',
+    w: 160, h: 140,
+    render: (id) => `
+      <button class="ctrl-btn start" style="background:var(--blue);font-size:11px;" onclick="handleQuick('win_r','${id}')">🪟 Win+R</button>
+      <button class="ctrl-btn" style="background:var(--teal);color:#000;font-size:11px;" onclick="handleQuick('screenshot','${id}')">📸 截圖</button>
+      <button class="ctrl-btn" style="background:#555;font-size:11px;" onclick="handleQuick('ping','${id}')">📡 PING ESP32</button>
+    `
+  }
+};
+
+function now() {
+  const d = new Date();
+  return d.toTimeString().slice(0,8) + '.' + String(d.getMilliseconds()).padStart(3,'0');
+}
+
+// ============ ADD COMPONENT ============
+function addComponent(type, x, y) {
+  const def = COMP_DEFS[type];
+  if (!def) return;
+  const id = `comp-${++compIdCounter}`;
+  components.push({ id, type, x, y, w: def.w, h: def.h });
+
+  const el = document.createElement('div');
+  el.className = 'component ' + type;
+  el.id = id;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.width = def.w + 'px';
+  el.innerHTML = `
+    <div class="comp-header" style="background:${def.headerColor};color:${def.headerAccent};">
+      <span>${def.label}</span>
+      <span class="delete-btn" onclick="deleteComponent('${id}')">✕</span>
+    </div>
+    <div class="comp-body" id="body-${id}">
+      ${def.render(id)}
+    </div>
+    <div class="comp-resize-handle"></div>
+  `;
+
+  // Drag events on header
+  el.querySelector('.comp-header').addEventListener('mousedown', (e) => startDrag(e, id));
+  // Also on body for easier dragging
+  el.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'BUTTON' || e.target.classList.contains('comp-resize-handle')) return;
+    startDrag(e, id);
+  });
+
+  document.getElementById('canvas-content').appendChild(el);
+  selectComponent(id);
+  return id;
+}
+
+// ============ SELECT ============
+function selectComponent(id) {
+  document.querySelectorAll('.component').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('selected');
+  selectedComp = components.find(c => c.id === id);
+}
+
+// ============ DRAG ============
+function startDrag(e, id) {
+  if (isPreview) return;
+  e.preventDefault();
+  selectComponent(id);
+  const comp = components.find(c => c.id === id);
+  if (!comp) return;
+  const canvas = document.getElementById('canvas-content');
+  const rect = canvas.getBoundingClientRect();
+  dragState = {
+    id, comp,
+    startX: e.clientX, startY: e.clientY,
+    origX: comp.x, origY: comp.y,
+  };
+  document.getElementById(id).classList.add('dragging');
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('mouseup', onDragEnd);
+}
+
+function onDragMove(e) {
+  if (!dragState) return;
+  const comp = dragState.comp;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  comp.x = dragState.origX + dx;
+  comp.y = dragState.origY + dy;
+  const el = document.getElementById(dragState.id);
+  if (el) {
+    el.style.left = comp.x + 'px';
+    el.style.top = comp.y + 'px';
+  }
+  const tt = document.getElementById('drag-tooltip');
+  tt.style.display = 'block';
+  tt.style.left = (e.clientX + 15) + 'px';
+  tt.style.top = (e.clientY - 25) + 'px';
+  tt.textContent = `x:${comp.x} y:${comp.y}`;
+}
+
+function onDragEnd(e) {
+  if (!dragState) return;
+  document.getElementById(dragState.id)?.classList.remove('dragging');
+  document.getElementById('drag-tooltip').style.display = 'none';
+  document.removeEventListener('mousemove', onDragMove);
+  document.removeEventListener('mouseup', onDragEnd);
+  dragState = null;
+}
+
+// ============ DELETE ============
+function deleteComponent(id) {
+  document.getElementById(id)?.remove();
+  components = components.filter(c => c.id !== id);
+  if (selectedComp?.id === id) selectedComp = null;
+}
+
+// ============ PALETTE DRAG ============
+document.querySelectorAll('.palette-item').forEach(item => {
+  item.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', item.dataset.type);
+    e.dataTransfer.effectAllowed = 'copy';
+  });
+});
+
+const canvasContent = document.getElementById('canvas-content');
+canvasContent.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+
+canvasContent.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const type = e.dataTransfer.getData('text/plain');
+  if (!COMP_DEFS[type]) return;
+  const canvas = canvasContent.getBoundingClientRect();
+  const x = e.clientX - canvas.left - 100;
+  const y = e.clientY - canvas.top + canvasContent.scrollTop - 20;
+  addComponent(type, Math.max(0, x), Math.max(0, y));
+});
+
+// Deselect on canvas click
+canvasContent.addEventListener('click', (e) => {
+  if (e.target === canvasContent) {
+    document.querySelectorAll('.component').forEach(el => el.classList.remove('selected'));
+    selectedComp = null;
+  }
+});
+
+// ============ CONTROL HANDLERS ============
+function handleCtrl(action, compId) {
+  const logId = findLogArea();
+  addLog(logId, 'info', `[${now()}] CTRL   收到指令: ${action.toUpperCase()}`);
+
+  switch(action) {
+    case 'start':
+      addLog(logId, 'ok', `[${now()}] START  Agent 啟動中 → ESP32 PING...`);
+      updateStatus(1);
+      document.getElementById(`btn-start-${compId}`).disabled = true;
+      document.getElementById(`btn-pause-${compId}`).disabled = false;
+      document.getElementById(`btn-stop-${compId}`).disabled = false;
+      // Simulate PING
+      setTimeout(() => {
+        addLog(logId, 'ok', `[${now()}] PING   ESP32 → PONG (${8+Math.floor(Math.random()*15)}ms)`);
+        addLog(logId, 'ok', `[${now()}] START  Agent RUNNING · HID active`);
+      }, 600);
+      break;
+    case 'pause':
+      addLog(logId, 'warn', `[${now()}] PAUSE  Agent 暫停中`);
+      document.getElementById(`btn-start-${compId}`).disabled = false;
+      document.getElementById(`btn-pause-${compId}`).disabled = true;
+      break;
+    case 'stop':
+      if (confirm('確定強制終止 Agent？')) {
+        addLog(logId, 'err', `[${now()}] STOP   Agent 強制終止`);
+        updateStatus(0);
+        document.getElementById(`btn-start-${compId}`).disabled = false;
+        document.getElementById(`btn-pause-${compId}`).disabled = true;
+        document.getElementById(`btn-stop-${compId}`).disabled = true;
+      }
+      break;
+  }
+}
+
+function handleQuick(action, compId) {
+  const logId = findLogArea();
+  switch(action) {
+    case 'win_r':
+      addLog(logId, 'info', `[${now()}] QUICK  ESP32 → C:win+r (執行對話框)`);
+      break;
+    case 'screenshot':
+      addLog(logId, 'info', `[${now()}] QUICK  截圖指令已發送`);
+      break;
+    case 'ping':
+      addLog(logId, 'info', `[${now()}] QUICK  PING → ESP32...`);
+      setTimeout(() => {
+        addLog(logId, 'ok', `[${now()}] PING   ESP32 → PONG (${5+Math.floor(Math.random()*20)}ms)`);
+      }, 300);
+      break;
+  }
+}
+
+function findLogArea() {
+  for (const c of components) {
+    if (c.type === 'log-card') return c.id;
+  }
+  return null;
+}
+
+function addLog(compId, cls, msg) {
+  if (!compId) return;
+  const area = document.getElementById(`log-area-${compId}`);
+  if (!area) return;
+  const div = document.createElement('div');
+  div.className = `log-line ${cls}`;
+  div.textContent = msg;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function updateStatus(online) {
+  for (const c of components) {
+    if (c.type !== 'status-card') continue;
+    const dot = document.getElementById(`status-dot-${c.id}`);
+    const txt = document.getElementById(`status-text-${c.id}`);
+    if (!dot || !txt) continue;
+    if (online) {
+      dot.className = 'status-dot online';
+      txt.textContent = 'ONLINE';
+      txt.style.color = 'var(--green)';
+    } else {
+      dot.className = 'status-dot offline';
+      txt.textContent = 'OFFLINE';
+      txt.style.color = 'var(--red)';
+    }
+  }
+}
+
+// ============ PREVIEW ============
+function togglePreview() {
+  isPreview = !isPreview;
+  const badge = document.getElementById('mode-badge');
+  const btn = document.getElementById('preview-btn');
+
+  if (isPreview) {
+    badge.textContent = '👁️ 預覽模式';
+    badge.className = 'badge preview';
+    btn.textContent = '✋ 返回編輯';
+    // Hide delete buttons and resize handles
+    document.querySelectorAll('.delete-btn, .comp-resize-handle').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.component').forEach(el => el.style.cursor = 'default');
+    document.querySelectorAll('.comp-header').forEach(el => el.style.cursor = 'default');
+  } else {
+    badge.textContent = '✋ 編輯模式';
+    badge.className = 'badge edit';
+    btn.textContent = '👁️ 預覽成品';
+    document.querySelectorAll('.delete-btn, .comp-resize-handle').forEach(el => el.style.display = '');
+    document.querySelectorAll('.component').forEach(el => el.style.cursor = '');
+    document.querySelectorAll('.comp-header').forEach(el => el.style.cursor = 'grab');
+  }
+}
+
+// ============ ADD ALL DEFAULTS ============
+function addAllDefaults() {
+  const existing = new Set(components.map(c => c.type));
+  const layout = [
+    { type: 'status-card', x: 20, y: 60 },
+    { type: 'ctrl-buttons', x: 20, y: 250 },
+    { type: 'charts-card', x: 300, y: 60 },
+    { type: 'log-card', x: 300, y: 280 },
+    { type: 'quick-actions', x: 20, y: 430 },
+  ];
+  layout.forEach(({type, x, y}) => {
+    if (!existing.has(type)) addComponent(type, x, y);
+  });
+}
+
+// ============ EXPORT ============
+function showExport() {
+  const code = generateExportCode();
+  document.getElementById('export-code').textContent = code;
+  document.getElementById('export-modal').style.display = 'flex';
+}
+
+function closeExport() {
+  document.getElementById('export-modal').style.display = 'none';
+}
+
+function generateExportCode() {
+  const sorted = [...components].sort((a,b) => a.y - b.y || a.x - b.x);
+  const compHtml = sorted.map(c => {
+    const def = COMP_DEFS[c.type];
+    return `
+      <!-- ${def.label} -->
+      <div class="dashboard-card ${c.type}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.w}px;">
+        ${def.render(c.id.replace('comp-','exp-'))}
+      </div>`;
+  }).join('\n');
+
+  return `<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · 遠控面板</title>
+<style>
+  :root {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#c9d1d9;
+    --muted:#8b949e; --accent:#a371f7; --green:#3fb950; --red:#f85149;
+    --yellow:#d2991d; --blue:#58a6ff; --teal:#39d2c0; --radius:8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;min-height:100vh}
+  .dashboard-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+  .card-header{font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .status-dot.online{background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .ctrl-btn{display:block;width:100%;padding:8px;margin:4px 0;border:none;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;color:white}
+  .ctrl-btn.start{background:#238636}.ctrl-btn.pause{background:#9a6700}.ctrl-btn.stop{background:#da3633}
+  .log-area{background:#000;border-radius:4px;padding:8px;height:180px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.6;color:#aaa}
+  .chart-bar-wrap{display:flex;align-items:flex-end;gap:4px;height:60px}
+  .chart-bar{flex:1;background:linear-gradient(to top,var(--green),var(--teal));border-radius:3px 3px 0 0;min-width:12px}
+  .status-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--muted)}
+  .status-row span:last-child{color:var(--text);font-family:monospace}
+  .gauge-val{font-size:28px;font-weight:800;color:var(--green);font-family:monospace;text-align:center}
+</style>
+</head>
+<body style="padding:20px;position:relative;">
+  <h1 style="color:var(--accent);margin-bottom:4px;">⚡ ESP32 Agent 遠控面板</h1>
+  <p style="color:var(--muted);font-size:11px;margin-bottom:20px;">USB HID Protocol · COM4@115200 · ESP32-S3 rev0.2</p>
+  ${compHtml}
+
+<script>
+// ===== ESP32 Web Serial 對接層 =====
+let espPort = null;
+const ESP_BAUD = 115200;
+
+async function connectESP32() {
+  try {
+    espPort = await navigator.serial.requestPort();
+    await espPort.open({ baudRate: ESP_BAUD });
+    log('SYSTEM', 'ESP32 connected', 'ok');
+    // Read PONG
+    const reader = espPort.readable.getReader();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) log('ESP32', new TextDecoder().decode(value), 'info');
+    }
+  } catch(e) {
+    log('ERROR', 'ESP32 連線失敗: ' + e.message, 'err');
+  }
+}
+
+async function sendCmd(cmd) {
+  if (!espPort) { log('WARN', 'ESP32 未連線', 'warn'); return; }
+  const writer = espPort.writable.getWriter();
+  await writer.write(new TextEncoder().encode(cmd + '\\n'));
+  writer.releaseLock();
+  log('CMD', '→ ' + cmd, 'info');
+}
+
+function log(tag, msg, level) {
+  const area = document.querySelector('.log-area');
+  if (!area) return;
+  const d = new Date();
+  const ts = d.toTimeString().slice(0,8);
+  const div = document.createElement('div');
+  div.style.color = level==='ok'?'var(--green)':level==='err'?'var(--red)':level==='warn'?'var(--yellow)':'#aaa';
+  div.textContent = '[' + ts + '] ' + tag.padEnd(7) + ' ' + msg;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+// Auto-connect on load
+connectESP32();
+<' + '/script>
+</body>
+</html>`;
+}
+
+function downloadExport() {
+  const code = generateExportCode();
+  const blob = new Blob([code], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'esp32-agent-dashboard.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============ INIT ============
+// Add status-card and log-card by default
+addComponent('status-card', 20, 60);
+addComponent('ctrl-buttons', 20, 250);
+addComponent('charts-card', 300, 60);
+addComponent('log-card', 300, 280);
+addComponent('quick-actions', 20, 430);
+
+// Simulate live log updates
+setInterval(() => {
+  const logId = findLogArea();
+  if (!logId) return;
+  const msgs = [
+    { cls: 'info', text: `[${now()}] PING   ESP32 → PONG (${8+Math.floor(Math.random()*15)}ms)` },
+    { cls: 'info', text: `[${now()}] HID    Heartbeat OK · Agent IDLE` },
+  ];
+  if (Math.random() < 0.1) {
+    msgs.push({ cls: 'warn', text: `[${now()}] WARN   PING latency > 50ms (${50+Math.floor(Math.random()*30)}ms)` });
+  }
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  addLog(logId, msg.cls, msg.text);
+}, 5000);
+
+console.log('🟣 ESP32 Agent Drag Editor ready');
+console.log('Components:', components.length);
+console.log('Drag from palette → canvas → position → Export');
+</script>
+</body>
+</html>

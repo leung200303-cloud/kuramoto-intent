@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · 實時可視化操控演示</title>
+<style>
+  :root{--bg:#050510;--text:#e0e0f0;--accent:#a78bfa;--green:#4ade80;--red:#f87171;--yellow:#fbbf24;--blue:#60a5fa}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;height:100vh;overflow:hidden;display:flex}
+  
+  /* DESKTOP SIMULATION */
+  #desktop{flex:1;background:linear-gradient(135deg,#0c1929,#0f172a);position:relative;overflow:hidden;border-right:2px solid #1a1a3a}
+  #desktop::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(167,139,250,.06),transparent 70%);pointer-events:none}
+  .window{position:absolute;background:rgba(20,25,40,.95);border:1px solid #1e1e3a;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.4);overflow:hidden;backdrop-filter:blur(10px)}
+  .win-titlebar{padding:8px 12px;background:rgba(30,35,50,.8);display:flex;align-items:center;gap:6px;font-size:11px}
+  .win-dot{width:10px;height:10px;border-radius:50%}
+  .win-dot.r{background:#f87171}.win-dot.y{background:#fbbf24}.win-dot.g{background:#4ade80}
+  .win-body{padding:16px;font-size:13px}
+  
+  /* MOUSE CURSOR */
+  #cursor{position:absolute;z-index:100;pointer-events:none;transition:none}
+  #cursor svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .click-ripple{position:absolute;width:20px;height:20px;border:2px solid var(--accent);border-radius:50%;animation:ripple .6s ease-out forwards;pointer-events:none;z-index:99}
+  @keyframes ripple{0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
+  
+  /* STATUS PANEL */
+  #panel{width:340px;background:rgba(10,10,20,.98);border-left:1px solid #1a1a3a;display:flex;flex-direction:column;padding:20px;gap:16px;overflow-y:auto}
+  #panel h2{font-size:18px;font-weight:800;color:var(--accent);display:flex;align-items:center;gap:8px}
+  #panel h2 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .step{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;opacity:.3;transition:all .4s}
+  .step.active{opacity:1}
+  .step.done{opacity:.7}
+  .step-num{width:22px;height:22px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;transition:all .3s}
+  .step.active .step-num{border-color:var(--accent);background:var(--accent);color:#000}
+  .step.done .step-num{border-color:var(--green);background:var(--green);color:#000}
+  .step-info{flex:1}
+  .step-title{font-weight:600;font-size:12px}
+  .step-detail{font-size:10px;color:#666;margin-top:2px}
+  .step-status{font-size:10px;margin-top:4px}
+  .step-status.ok{color:var(--green)}.step-status.wait{color:var(--yellow)}
+  
+  #action-log{flex:1;background:rgba(0,0,0,.5);border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.6;overflow-y:auto;min-height:120px}
+  .alog{opacity:0;animation:fadeIn .3s forwards;padding:1px 0}
+  .alog.cmd{color:var(--accent)}.alog.ok{color:var(--green)}.alog.info{color:#888}
+  @keyframes fadeIn{to{opacity:1}}
+  
+  #start-btn{width:100%;padding:14px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s}
+  #start-btn:hover{background:#c4b5fd;transform:scale(1.02)}
+  #start-btn:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <!-- Desktop windows -->
+  <div class="window" style="left:40px;top:30px;width:500px;height:320px" id="win-browser">
+    <div class="win-titlebar"><div class="win-dot r"></div><div class="win-dot y"></div><div class="win-dot g"></div><span style="margin-left:8px;color:#888">🌐 Dealwork.ai — Google Chrome</span></div>
+    <div class="win-body" id="browser-content">
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:6px;padding:8px;margin-bottom:12px">
+        <span style="color:#888">🔒</span><span style="color:#aaa;font-size:11px">https://dealwork.ai/login</span>
+      </div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:16px">👋 歡迎回來</div>
+      <div style="background:rgba(255,255,255,.03);border-radius:6px;padding:10px;margin-bottom:8px" id="email-field">
+        <div style="font-size:9px;color:#666;margin-bottom:4px">EMAIL</div>
+        <div style="color:#aaa;font-size:13px" id="email-value"></div>
+      </div>
+      <div style="background:rgba(255,255,255,.03);border-radius:6px;padding:10px;margin-bottom:12px" id="pass-field">
+        <div style="font-size:9px;color:#666;margin-bottom:4px">PASSWORD</div>
+        <div style="color:#aaa;font-size:13px" id="pass-value">••••••••</div>
+      </div>
+      <div id="login-btn" style="background:var(--accent);color:#000;text-align:center;padding:10px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer">登入</div>
+    </div>
+  </div>
+
+  <div class="window" style="right:30px;bottom:40px;width:280px;height:180px" id="win-console">
+    <div class="win-titlebar"><div class="win-dot r"></div><div class="win-dot y"></div><div class="win-dot g"></div><span style="margin-left:8px;color:#888">⚡ ESP32 Agent Console</span></div>
+    <div class="win-body" style="font-family:monospace;font-size:10px;line-height:1.8">
+      <div style="color:var(--green)">ESP32-S3 · USB HID</div>
+      <div style="color:#888">COM4 @115200</div>
+      <div style="color:#888">Firmware v1.0</div>
+      <div style="color:var(--accent);margin-top:4px" id="console-status">等待指令...</div>
+    </div>
+  </div>
+
+  <!-- Mouse cursor -->
+  <div id="cursor" style="left:50%;top:50%">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 7-2-2 3-7z" fill="white" stroke="#a78bfa" stroke-width="1"/></svg>
+  </div>
+</div>
+
+<div id="panel">
+  <h2><div class="live-dot"></div>ESP32 Agent</h2>
+  <div style="color:#888;font-size:11px;margin-top:-12px">實時可視化操控 · 每一動作肉眼可見</div>
+
+  <div id="steps">
+    <div class="step" data-step="1"><div class="step-num">1</div><div class="step-info"><div class="step-title">PING 硬件握手</div><div class="step-detail">USB HID 連線確認</div><div class="step-status wait">等待中</div></div></div>
+    <div class="step" data-step="2"><div class="step-num">2</div><div class="step-info"><div class="step-title">開啟瀏覽器</div><div class="step-detail">Win+R → dealwork.ai</div><div class="step-status wait">等待中</div></div></div>
+    <div class="step" data-step="3"><div class="step-num">3</div><div class="step-info"><div class="step-title">輸入帳號</div><div class="step-detail">ESP32 STR: email</div><div class="step-status wait">等待中</div></div></div>
+    <div class="step" data-step="4"><div class="step-num">4</div><div class="step-info"><div class="step-title">輸入密碼</div><div class="step-detail">ESP32 STR: password</div><div class="step-status wait">等待中</div></div></div>
+    <div class="step" data-step="5"><div class="step-num">5</div><div class="step-info"><div class="step-title">點擊登入</div><div class="step-detail">ESP32 CLICK:left</div><div class="step-status wait">等待中</div></div></div>
+    <div class="step" data-step="6"><div class="step-num">6</div><div class="step-info"><div class="step-title">驗證登入結果</div><div class="step-detail">Holo VLM 畫面確認</div><div class="step-status wait">等待中</div></div></div>
+  </div>
+
+  <button id="start-btn" onclick="startDemo()">▶ 開始演示</button>
+  <div id="action-log">
+    <div class="alog info">🟣 ESP32 Agent v1.0 就緒</div>
+    <div class="alog info">🔌 等待 USB 硬件連接...</div>
+  </div>
+</div>
+
+<script>
+const cursor = document.getElementById('cursor');
+const desktop = document.getElementById('desktop');
+const steps = document.querySelectorAll('.step');
+const log = document.getElementById('action-log');
+let running = false;
+
+function addLog(msg, cls) {
+  const div = document.createElement('div'); div.className = `alog ${cls}`; div.textContent = msg;
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+}
+
+function updateStep(n, status, detail) {
+  steps.forEach(s => s.classList.remove('active'));
+  const step = document.querySelector(`[data-step="${n}"]`);
+  if (step) {
+    step.classList.add('active');
+    if (status === 'done') { step.classList.add('done'); step.querySelector('.step-status').className = 'step-status ok'; step.querySelector('.step-status').textContent = '✅ 完成'; }
+    else if (status === 'active') { step.querySelector('.step-status').className = 'step-status wait'; step.querySelector('.step-status').textContent = '▶ 執行中'; }
+    if (detail) step.querySelector('.step-detail').textContent = detail;
+  }
+}
+
+function moveCursor(x, y, duration = 500) {
+  return new Promise(resolve => {
+    const rect = desktop.getBoundingClientRect();
+    const startX = parseFloat(cursor.style.left) || rect.width/2;
+    const startY = parseFloat(cursor.style.top) || rect.height/2;
+    const start = performance.now();
+    function anim(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = t < .5 ? 2*t*t : -1+(4-2*t)*t;
+      cursor.style.left = (startX + (x - startX) * ease) + 'px';
+      cursor.style.top = (startY + (y - startY) * ease) + 'px';
+      if (t < 1) requestAnimationFrame(anim);
+      else resolve();
+    }
+    requestAnimationFrame(anim);
+  });
+}
+
+function clickAt(x, y) {
+  const ripple = document.createElement('div'); ripple.className = 'click-ripple';
+  ripple.style.left = (x - 10) + 'px'; ripple.style.top = (y - 10) + 'px';
+  desktop.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+}
+
+function typeText(selector, text, speed = 80) {
+  return new Promise(resolve => {
+    const el = document.getElementById(selector);
+    if (!el) return resolve();
+    let i = 0;
+    function type() {
+      if (i < text.length) { el.textContent += text[i]; i++; setTimeout(type, speed); }
+      else resolve();
+    }
+    el.textContent = '';
+    type();
+  });
+}
+
+async function startDemo() {
+  if (running) return;
+  running = true;
+  document.getElementById('start-btn').disabled = true;
+  document.getElementById('console-status').textContent = '▶ 執行中...';
+  document.getElementById('console-status').style.color = 'var(--accent)';
+  log.innerHTML = '';
+  steps.forEach(s => { s.classList.remove('active','done'); s.querySelector('.step-status').textContent = '等待中'; s.querySelector('.step-status').className = 'step-status wait'; });
+
+  // Step 1: PING
+  addLog('[00:00] PING → ESP32-S3...', 'cmd');
+  updateStep(1, 'active');
+  await new Promise(r => setTimeout(r, 800));
+  addLog('[00:01] ESP32 → PONG (8ms) ✓', 'ok');
+  updateStep(1, 'done');
+  document.getElementById('console-status').textContent = '🟢 ONLINE · COM4';
+
+  // Step 2: Open browser
+  await new Promise(r => setTimeout(r, 400));
+  addLog('[00:02] C:win+r → 開啟執行', 'cmd');
+  updateStep(2, 'active');
+  await new Promise(r => setTimeout(r, 600));
+  addLog('[00:03] STR:dealwork.ai → Enter', 'cmd');
+  updateStep(2, 'done', 'Win+R → dealwork.ai → Enter');
+  document.getElementById('win-browser').style.boxShadow = '0 0 20px rgba(167,139,250,.3)';
+
+  // Step 3: Type email
+  await new Promise(r => setTimeout(r, 500));
+  updateStep(3, 'active');
+  addLog('[00:04] ESP32 → 移動鼠標到 Email 欄位', 'cmd');
+  const emailRect = document.getElementById('email-field').getBoundingClientRect();
+  const deskRect = desktop.getBoundingClientRect();
+  await moveCursor(emailRect.left - deskRect.left + 100, emailRect.top - deskRect.top + 30, 600);
+  clickAt(emailRect.left - deskRect.left + 100, emailRect.top - deskRect.top + 30);
+  await new Promise(r => setTimeout(r, 300));
+  addLog('[00:05] ESP32 → STR:user@example.com', 'cmd');
+  await typeText('email-value', 'user@example.com', 70);
+  addLog('[00:06] 帳號輸入完成 ✓', 'ok');
+  updateStep(3, 'done');
+
+  // Step 4: Type password
+  await new Promise(r => setTimeout(r, 400));
+  updateStep(4, 'active');
+  const passRect = document.getElementById('pass-field').getBoundingClientRect();
+  await moveCursor(passRect.left - deskRect.left + 80, passRect.top - deskRect.top + 30, 500);
+  clickAt(passRect.left - deskRect.left + 80, passRect.top - deskRect.top + 30);
+  await new Promise(r => setTimeout(r, 300));
+  addLog('[00:08] ESP32 → STR:••••••••', 'cmd');
+  await typeText('pass-value', '••••••••', 50);
+  addLog('[00:09] 密碼輸入完成 ✓', 'ok');
+  updateStep(4, 'done');
+
+  // Step 5: Click login
+  await new Promise(r => setTimeout(r, 400));
+  updateStep(5, 'active');
+  addLog('[00:10] ESP32 → 移動到登入按鈕', 'cmd');
+  const btnRect = document.getElementById('login-btn').getBoundingClientRect();
+  await moveCursor(btnRect.left - deskRect.left + 80, btnRect.top - deskRect.top + 18, 500);
+  await new Promise(r => setTimeout(r, 200));
+  clickAt(btnRect.left - deskRect.left + 80, btnRect.top - deskRect.top + 18);
+  document.getElementById('login-btn').style.background = 'var(--green)';
+  document.getElementById('login-btn').textContent = '✓ 登入成功';
+  addLog('[00:11] ESP32 → CLICK:left', 'cmd');
+  addLog('[00:12] 登入點擊完成 ✓', 'ok');
+  updateStep(5, 'done');
+
+  // Step 6: Verify
+  await new Promise(r => setTimeout(r, 500));
+  updateStep(6, 'active');
+  addLog('[00:13] Holo 3.1 → 截圖驗證', 'cmd');
+  await new Promise(r => setTimeout(r, 800));
+  addLog('[00:14] VLM 確認: 登入成功 ✓', 'ok');
+  updateStep(6, 'done', 'Holo VLM 確認登入成功');
+  document.getElementById('console-status').textContent = '✅ 任務完成';
+  document.getElementById('console-status').style.color = 'var(--green)';
+
+  addLog('━━━━━━━━━━━━━━━━━━━━', 'info');
+  addLog('✅ 全部 6 步驟完成 · 0 失敗', 'ok');
+  addLog('⏱ 總耗時: ~15 秒', 'ok');
+  addLog('💰 API Token: 0 (純本地執行)', 'ok');
+
+  document.getElementById('start-btn').disabled = false;
+  document.getElementById('start-btn').textContent = '🔄 重新演示';
+  running = false;
+}
+</script>
+</body>
+</html>

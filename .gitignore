@@ -1,0 +1,35 @@
+# Dependencies
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Temp files
+_yt_temp/
+_test_*
+*.tmp
+
+# Logs (keep sample, ignore real)
+workflow_log.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Output
+youtube_workflow_output.json
+test_results.json
+
+# Large binaries
+*.mp4
+*.jpg
+*.png
+!demo-showcase.html

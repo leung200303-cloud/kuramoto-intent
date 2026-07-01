@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes · Interactive UI Editor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --accent: #a371f7;
+    --green: #3fb950;
+    --blue: #58a6ff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    height: 100vh; display: flex; overflow: hidden;
+  }
+
+  /* === LEFT: Agent Chat === */
+  #chat-panel {
+    width: 340px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  #chat-header {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    font-weight: 700; font-size: 14px; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+  #chat-header .dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  #chat-log {
+    flex:1; overflow-y: auto; padding: 12px;
+    font-size: 13px; line-height: 1.7;
+  }
+  .msg { margin-bottom: 12px; }
+  .msg.user { color: var(--blue); }
+  .msg.agent { color: var(--text); }
+  .msg.system { color: #8b949e; font-size: 11px; font-style: italic; }
+  #chat-input-area {
+    padding: 10px 12px; border-top: 1px solid var(--border);
+  }
+  #chat-input {
+    width:100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); padding: 10px;
+    font-size: 13px; font-family: inherit; resize: none;
+  }
+  #chat-input:focus { outline: none; border-color: var(--accent); }
+
+  /* === RIGHT: Live Preview Canvas === */
+  #preview-panel {
+    flex:1; display: flex; flex-direction: column; position: relative;
+  }
+  #preview-header {
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; font-size: 12px;
+  }
+  #preview-header .badge {
+    padding: 2px 10px; border-radius: 10px; font-size: 10px; font-weight: 700;
+  }
+  .badge.edit { background: var(--accent); color: #fff; }
+  .badge.pos { background: var(--border); color: var(--text); }
+  #preview-canvas {
+    flex:1; background: #f0f2f5; position: relative; overflow: hidden;
+    cursor: default;
+  }
+
+  /* === App UI elements (draggable) === */
+  .app-el {
+    position: absolute; cursor: grab; user-select: none;
+    transition: box-shadow 0.2s;
+  }
+  .app-el:hover { box-shadow: 0 0 0 2px rgba(163,113,247,0.4); z-index: 10; }
+  .app-el.selected { box-shadow: 0 0 0 3px var(--accent) !important; z-index: 20; cursor: grab; }
+  .app-el.dragging { cursor: grabbing; opacity: 0.9; z-index: 30; }
+
+  .el-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; padding: 14px 20px; border-radius: 10px 10px 0 0;
+    font-weight: 700; font-size: 16px;
+  }
+  .el-card {
+    background: white; border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+  .el-body { padding: 16px; color: #333; font-size: 13px; line-height: 1.6; }
+  .el-btn {
+    display: inline-block; padding: 8px 20px; border-radius: 6px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .el-btn.primary { background: var(--accent); color: white; }
+  .el-btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .el-input {
+    width: 100%; padding: 8px 12px; border: 1px solid #d0d7de;
+    border-radius: 6px; font-size: 13px;
+  }
+  .el-label { font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Drag handles on selected */
+  .drag-handle {
+    position: absolute; width: 10px; height: 10px; background: var(--accent);
+    border: 2px solid white; border-radius: 50%; display: none;
+    cursor: nwse-resize; z-index: 40;
+  }
+  .app-el.selected .drag-handle { display: block; }
+  .drag-handle.tl { top:-5px; left:-5px; cursor: nw-resize; }
+  .drag-handle.tr { top:-5px; right:-5px; cursor: ne-resize; }
+  .drag-handle.bl { bottom:-5px; left:-5px; cursor: sw-resize; }
+  .drag-handle.br { bottom:-5px; right:-5px; cursor: se-resize; }
+
+  /* Coords tooltip */
+  #coord-tooltip {
+    position: absolute; background: var(--accent); color: white;
+    padding: 3px 8px; border-radius: 4px; font-size: 10px; font-family: monospace;
+    pointer-events: none; display: none; z-index: 50;
+  }
+
+  /* Grid lines */
+  .grid-line { position: absolute; pointer-events: none; opacity: 0.06; }
+</style>
+</head>
+<body>
+
+<!-- LEFT: Chat -->
+<div id="chat-panel">
+  <div id="chat-header"><div class="dot"></div> Hermes Agent</div>
+  <div id="chat-log">
+    <div class="msg agent">👋 我幫你砌咗個 landing page preview。<br>你可以 <b>直接 drag 任何元素</b> 去你想嘅位置。<br>Click 一下揀選，然後 drag 移動。<br>我會即時記錄新座標，更新 source code。</div>
+    <div class="msg system" id="coord-msg">等待你操作...</div>
+  </div>
+  <div id="chat-input-area">
+    <textarea id="chat-input" rows="2" placeholder="自然語言指令，例如：『將註冊掣移去右邊』、『標題向上 20px』..."></textarea>
+  </div>
+</div>
+
+<!-- RIGHT: Live Preview -->
+<div id="preview-panel">
+  <div id="preview-header">
+    <span>🔍 Live Preview</span>
+    <span class="badge edit" id="mode-badge">✋ 可拖曳編輯</span>
+    <span class="badge pos" id="pos-badge" style="margin-left:auto">click element to see position</span>
+  </div>
+  <div id="preview-canvas">
+    <!-- Elements will be created by JS -->
+    <div id="coord-tooltip"></div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const elements = [];
+let selectedEl = null;
+let dragOffset = { x: 0, y: 0 };
+let isDragging = false;
+
+// ============ ELEMENT DEFINITIONS ============
+const ELEMENT_DEFS = [
+  {
+    id: 'header', x: 40, y: 30, w: 500, h: 55,
+    html: `<div class="el-header" style="border-radius:12px;font-size:20px;padding:12px 20px;">
+      🚀 My Awesome SaaS
+    </div>`
+  },
+  {
+    id: 'hero-title', x: 40, y: 105, w: 480, h: 80,
+    html: `<div style="font-size:36px;font-weight:800;color:#1a1a2e;line-height:1.2;">
+      Build Faster.<br>Ship Smarter.
+    </div>`
+  },
+  {
+    id: 'hero-sub', x: 40, y: 195, w: 420, h: 40,
+    html: `<div style="font-size:15px;color:#555;line-height:1.5;">
+      The all-in-one platform for modern teams. No code required.
+    </div>`
+  },
+  {
+    id: 'cta-primary', x: 40, y: 255, w: 140, h: 42,
+    html: `<div class="el-btn primary" style="font-size:14px;text-align:center;line-height:42px;padding:0;">
+      Get Started Free
+    </div>`
+  },
+  {
+    id: 'cta-ghost', x: 195, y: 255, w: 120, h: 42,
+    html: `<div class="el-btn ghost" style="font-size:14px;text-align:center;line-height:40px;padding:0;">
+      View Demo
+    </div>`
+  },
+  {
+    id: 'feature-card', x: 40, y: 330, w: 440, h: 140,
+    html: `<div class="el-card">
+      <div class="el-body">
+        <div style="font-weight:700;font-size:16px;margin-bottom:8px;">✨ Smart Automation</div>
+        <div style="color:#555;margin-bottom:12px;">Automate repetitive tasks with AI-powered workflows. Connect your tools in minutes.</div>
+        <div style="display:flex;gap:8px;">
+          <span style="background:#f0e6ff;color:var(--accent);padding:2px 10px;border-radius:12px;font-size:11px;">AI-Powered</span>
+          <span style="background:#e6ffed;color:#2ea043;padding:2px 10px;border-radius:12px;font-size:11px;">No-Code</span>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    id: 'email-input', x: 40, y: 500, w: 280, h: 60,
+    html: `<div>
+      <div class="el-label">Stay in the loop</div>
+      <input class="el-input" type="email" placeholder="you@company.com" style="width:100%">
+    </div>`
+  },
+  {
+    id: 'subscribe-btn', x: 335, y: 520, w: 120, h: 40,
+    html: `<div class="el-btn primary" style="font-size:13px;text-align:center;line-height:40px;padding:0;">
+      Subscribe
+    </div>`
+  },
+];
+
+// ============ RENDER ============
+const canvas = document.getElementById('preview-canvas');
+const tooltip = document.getElementById('coord-tooltip');
+const posBadge = document.getElementById('pos-badge');
+const coordMsg = document.getElementById('coord-msg');
+const chatInput = document.getElementById('chat-input');
+
+function renderAll() {
+  // Clear
+  document.querySelectorAll('.app-el').forEach(el => el.remove());
+
+  ELEMENT_DEFS.forEach((def, index) => {
+    const div = document.createElement('div');
+    div.className = 'app-el';
+    div.id = `el-${def.id}`;
+    div.style.left = def.x + 'px';
+    div.style.top = def.y + 'px';
+    div.style.width = def.w + 'px';
+    div.style.height = def.h + 'px';
+    div.innerHTML = def.html;
+
+    // Drag handles
+    ['tl','tr','bl','br'].forEach(pos => {
+      const handle = document.createElement('div');
+      handle.className = `drag-handle ${pos}`;
+      div.appendChild(handle);
+    });
+
+    // Events
+    div.addEventListener('mousedown', (e) => onMouseDown(e, index));
+    div.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectElement(index);
+    });
+
+    canvas.appendChild(div);
+  });
+}
+
+// ============ SELECTION ============
+function selectElement(index) {
+  document.querySelectorAll('.app-el').forEach(el => el.classList.remove('selected'));
+  selectedEl = ELEMENT_DEFS[index];
+  const domEl = document.getElementById(`el-${selectedEl.id}`);
+  if (domEl) domEl.classList.add('selected');
+
+  const pos = `${selectedEl.id}: x=${selectedEl.x}, y=${selectedEl.y}`;
+  posBadge.textContent = pos;
+  coordMsg.innerHTML = `🖱️ 已揀選: <b>${selectedEl.id}</b><br>座標: x=${selectedEl.x}, y=${selectedEl.y}<br><span style="color:#58a6ff">👉 drag 移動 / 打字指令改位置</span>`;
+}
+
+// ============ DRAG ============
+function onMouseDown(e, index) {
+  if (e.target.classList.contains('drag-handle')) return; // skip resize handles for now
+  e.preventDefault();
+  isDragging = true;
+  selectedEl = ELEMENT_DEFS[index];
+  selectElement(index);
+
+  const rect = canvas.getBoundingClientRect();
+  dragOffset.x = e.clientX - rect.left - selectedEl.x;
+  dragOffset.y = e.clientY - rect.top - selectedEl.y;
+
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup', onMouseUp);
+}
+
+function onMouseMove(e) {
+  if (!isDragging || !selectedEl) return;
+  const rect = canvas.getBoundingClientRect();
+  const newX = Math.round(e.clientX - rect.left - dragOffset.x);
+  const newY = Math.round(e.clientY - rect.top - dragOffset.y);
+
+  selectedEl.x = Math.max(0, newX);
+  selectedEl.y = Math.max(0, newY);
+
+  const domEl = document.getElementById(`el-${selectedEl.id}`);
+  if (domEl) {
+    domEl.style.left = selectedEl.x + 'px';
+    domEl.style.top = selectedEl.y + 'px';
+  }
+
+  // Update tooltip
+  tooltip.style.display = 'block';
+  tooltip.style.left = (e.clientX - rect.left + 15) + 'px';
+  tooltip.style.top = (e.clientY - rect.top - 25) + 'px';
+  tooltip.textContent = `x:${selectedEl.x} y:${selectedEl.y}`;
+
+  posBadge.textContent = `${selectedEl.id}: x=${selectedEl.x}, y=${selectedEl.y}`;
+}
+
+function onMouseUp(e) {
+  isDragging = false;
+  tooltip.style.display = 'none';
+  document.removeEventListener('mousemove', onMouseMove);
+  document.removeEventListener('mouseup', onMouseUp);
+
+  if (selectedEl) {
+    coordMsg.innerHTML = `✅ 已移動 <b>${selectedEl.id}</b><br>新座標: x=<b>${selectedEl.x}</b>, y=<b>${selectedEl.y}</b><br><span style="color:var(--green)">→ Agent 已記錄，正在更新 source code...</span>`;
+    // Simulate agent updating code
+    setTimeout(() => {
+      coordMsg.innerHTML = `✅ 已移動 <b>${selectedEl.id}</b><br>新座標: x=<b>${selectedEl.x}</b>, y=<b>${selectedEl.y}</b><br><span style="color:var(--green)">→ Source code 已更新 ✓</span>`;
+    }, 800);
+  }
+}
+
+// ============ CANVAS CLICK (deselect) ============
+canvas.addEventListener('click', (e) => {
+  if (e.target === canvas) {
+    document.querySelectorAll('.app-el').forEach(el => el.classList.remove('selected'));
+    selectedEl = null;
+    posBadge.textContent = 'click element to see position';
+    coordMsg.innerHTML = '等待你操作...';
+  }
+});
+
+// ============ CHAT INPUT (natural language to adjust) ============
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    const cmd = chatInput.value.trim();
+    if (!cmd) return;
+
+    // Add user msg
+    const log = document.getElementById('chat-log');
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.textContent = '🧑 你: ' + cmd;
+    log.appendChild(userMsg);
+
+    // Parse command
+    const agentMsg = document.createElement('div');
+    agentMsg.className = 'msg agent';
+
+    // Simple NLP: "move X left/right/up/down N px"
+    const match = cmd.match(/(.+?)\s*(向左|向右|向上|向下|left|right|up|down|左|右|上|下)\s*(\d+)?\s*(px|像素)?/i);
+    if (match && selectedEl) {
+      const dir = match[2];
+      const amount = parseInt(match[3]) || 20;
+      let dx = 0, dy = 0;
+      if (/左|left/i.test(dir)) dx = -amount;
+      if (/右|right/i.test(dir)) dx = amount;
+      if (/上|up/i.test(dir)) dy = -amount;
+      if (/下|down/i.test(dir)) dy = amount;
+
+      selectedEl.x += dx;
+      selectedEl.y += dy;
+      const domEl = document.getElementById(`el-${selectedEl.id}`);
+      if (domEl) {
+        domEl.style.left = selectedEl.x + 'px';
+        domEl.style.top = selectedEl.y + 'px';
+      }
+
+      agentMsg.innerHTML = `🤖 Hermes: 已將 <b>${selectedEl.id}</b> 移動 ${dir} ${amount}px<br>新座標: x=<b>${selectedEl.x}</b>, y=<b>${selectedEl.y}</b><br><span style="color:var(--green)">Source code 已同步更新 ✓</span>`;
+      posBadge.textContent = `${selectedEl.id}: x=${selectedEl.x}, y=${selectedEl.y}`;
+      coordMsg.innerHTML = `✅ NLP 指令完成: ${cmd}`;
+    } else if (!selectedEl) {
+      agentMsg.textContent = '🤖 Hermes: 請先 click 揀選一個元素，然後再俾指令。';
+    } else {
+      agentMsg.textContent = '🤖 Hermes: 收到。請用格式例如：「將個掣向右移 30px」或直接 drag。';
+    }
+
+    log.appendChild(agentMsg);
+    log.scrollTop = log.scrollHeight;
+    chatInput.value = '';
+
+    // Update all element data for agent
+    updateAgentState();
+  }
+});
+
+function updateAgentState() {
+  const state = ELEMENT_DEFS.map(d => ({ id: d.id, x: d.x, y: d.y }));
+  // In real Hermes workflow, this would be read via browser_console
+  window.__HERMES_ELEMENT_STATE__ = state;
+}
+
+// ============ INIT ============
+renderAll();
+updateAgentState();
+
+console.log('🟣 Hermes Interactive UI Editor ready');
+console.log('Elements:', ELEMENT_DEFS.map(d => ({id:d.id, x:d.x, y:d.y})));
+console.log('Try: click element → drag to move, or type "move X right 30px" in chat');
+console.log('Agent can read state via: window.__HERMES_ELEMENT_STATE__');
+</script>
+</body>
+</html>

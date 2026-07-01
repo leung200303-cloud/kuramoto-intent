@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes Agent · Live Workspace</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #111118;
+    --border: #1e1e2e;
+    --text: #cdd6f4;
+    --muted: #6c7086;
+    --accent: #cba6f7;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --yellow: #f9e2af;
+    --red: #f38ba8;
+    --teal: #94e2d5;
+    --radius: 10px;
+    --font: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Header */
+  #header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #header .dot { width:10px; height:10px; border-radius:50%; }
+  #header .dot.green { background:var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  #header .title { font-size:14px; font-weight:700; color:var(--accent); }
+  #header .status { font-size:12px; color:var(--muted); margin-left:auto; }
+  #header .step-badge {
+    background: var(--accent); color: var(--bg);
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
+  }
+
+  /* Main grid */
+  #main {
+    display: grid;
+    grid-template-columns: 260px 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    flex: 1;
+  }
+  .pane {
+    background: var(--panel);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .pane h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pane h3::before { content:''; width:8px; height:8px; border-radius:2px; background:var(--accent); }
+
+  /* File Tree */
+  #file-tree { grid-row: 1/3; }
+  .tree-line {
+    padding: 2px 0; padding-left: calc(var(--depth,0)*14px);
+    font-size: 12px; white-space: nowrap;
+    transition: all 0.3s;
+  }
+  .tree-line.folder { color: var(--blue); }
+  .tree-line.file { color: var(--text); }
+  .tree-line.new {
+    animation: slideIn 0.4s ease-out;
+    color: var(--green);
+  }
+  @keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .icon { margin-right: 6px; }
+
+  /* Progress Steps */
+  .step {
+    display: flex; align-items: flex-start; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    transition: all 0.5s;
+  }
+  .step-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; transition: all 0.4s;
+  }
+  .step.active .step-dot {
+    border-color: var(--accent); background: var(--accent); color: var(--bg);
+    animation: pulse 2s infinite;
+  }
+  .step.done .step-dot { border-color: var(--green); background: var(--green); }
+  .step-body { flex:1; }
+  .step-title { font-weight: 600; font-size:12px; }
+  .step-detail { font-size:10px; color: var(--muted); margin-top:2px; }
+  .step.done .step-title { color: var(--green); }
+  .step.active .step-title { color: var(--accent); }
+
+  /* Terminal */
+  #terminal-pane { grid-column: 2/4; }
+  #terminal {
+    flex:1; background: #000; border-radius: var(--radius);
+    padding: 12px; overflow-y: auto;
+    font-size: 11px; line-height: 1.6;
+    font-family: var(--font);
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .term-line { opacity: 0; animation: fadeIn 0.3s forwards; }
+  .term-line.prompt { color: var(--green); }
+  .term-line.output { color: var(--muted); }
+  .term-line.highlight { color: var(--yellow); }
+  .term-line.error { color: var(--red); }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* Preview */
+  #preview-pane {
+    display: flex; flex-direction: column;
+  }
+  #preview-frame {
+    flex:1; border: none; border-radius: var(--radius);
+    background: #fff; width:100%;
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="dot green"></div>
+  <span class="title">⚡ Hermes Agent · Live Workspace</span>
+  <span class="step-badge" id="step-badge">Step 0/6</span>
+  <span class="status" id="header-status">▶ 初始化中...</span>
+</div>
+
+<div id="main">
+  <!-- File Tree -->
+  <div class="pane" id="file-tree">
+    <h3>📁 Workspace</h3>
+    <div id="tree-content">
+      <div class="tree-line folder">📂 demo-project/</div>
+    </div>
+  </div>
+
+  <!-- Progress Steps -->
+  <div class="pane" id="progress-pane">
+    <h3>📋 Agent Progress</h3>
+    <div id="steps-container"></div>
+  </div>
+
+  <!-- Preview -->
+  <div class="pane" id="preview-pane">
+    <h3>🔍 Live Preview</h3>
+    <div id="preview-placeholder" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px;">
+      ⏳ 等待生成...
+    </div>
+    <iframe id="preview-frame" style="display:none;"></iframe>
+  </div>
+
+  <!-- Terminal -->
+  <div class="pane" id="terminal-pane">
+    <h3>💻 Terminal</h3>
+    <div id="terminal"></div>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  { id: 'init', title: '初始化專案', detail: 'mkdir + git init + package.json' },
+  { id: 'plan', title: '分析需求 & 規劃架構', detail: 'Hermes reads PRD → generates plan' },
+  { id: 'code', title: '編寫核心代碼', detail: 'Writing files: app.py, models, routes' },
+  { id: 'deps', title: '安裝依賴 & 測試', detail: 'uv pip install → pytest' },
+  { id: 'build', title: '構建前端 UI', detail: 'Generating HTML/CSS/JS frontend' },
+  { id: 'deploy', title: '部署 & 預覽', detail: 'Starting dev server → live preview' },
+];
+
+const FILES = [
+  {path: 'package.json', type:'file'},
+  {path: 'src/', type:'folder'},
+  {path: 'src/app.py', type:'file'},
+  {path: 'src/models.py', type:'file'},
+  {path: 'src/routes.py', type:'file'},
+  {path: 'src/utils.py', type:'file'},
+  {path: 'templates/', type:'folder'},
+  {path: 'templates/index.html', type:'file'},
+  {path: 'templates/dashboard.html', type:'file'},
+  {path: 'static/', type:'folder'},
+  {path: 'static/style.css', type:'file'},
+  {path: 'static/app.js', type:'file'},
+  {path: 'tests/', type:'folder'},
+  {path: 'tests/test_app.py', type:'file'},
+  {path: 'requirements.txt', type:'file'},
+];
+
+const TERM_OUTPUT = [
+  {text:'hermes@agent:~$ mkdir demo-project && cd demo-project && git init', type:'prompt'},
+  {text:'Initialized empty Git repository in /demo-project/.git/', type:'output'},
+  {text:'hermes@agent:~$ cat > package.json << EOF\n{\n  "name": "demo-app",\n  "version": "1.0.0",\n  "type": "module"\n}\nEOF', type:'prompt'},
+  {text:'✅ package.json created', type:'highlight'},
+  {text:'hermes@agent:~$ uv pip install flask pytest', type:'prompt'},
+  {text:'Resolved 12 packages in 1.2s\nInstalling flask, pytest, and dependencies...', type:'output'},
+  {text:'✅ Dependencies installed', type:'highlight'},
+  {text:'hermes@agent:~$ python -m pytest tests/ -v', type:'prompt'},
+  {text:'tests/test_app.py::test_home PASSED [100%]\n✅ All tests passing', type:'highlight'},
+  {text:'hermes@agent:~$ python src/app.py', type:'prompt'},
+  {text:' * Running on http://127.0.0.1:5000\n * Debug mode: on', type:'output'},
+  {text:'🚀 App is LIVE at http://127.0.0.1:5000', type:'highlight'},
+];
+
+let currentStep = -1;
+let currentFile = 0;
+let currentTerm = 0;
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function updateStep(index, active) {
+  const steps = document.querySelectorAll('.step');
+  steps.forEach(s => s.classList.remove('active'));
+  for (let i = 0; i <= index; i++) {
+    if (steps[i]) steps[i].classList.add('done');
+  }
+  if (active && steps[index]) steps[index].classList.add('active');
+  document.getElementById('step-badge').textContent = `Step ${index+1}/${STEPS.length}`;
+}
+
+function addFile(path, type) {
+  const tree = document.getElementById('tree-content');
+  const depth = path.split('/').length - 1;
+  const icon = type === 'folder' ? '📂' : '📄';
+  const cls = type === 'folder' ? 'folder' : 'file';
+  const div = document.createElement('div');
+  div.className = `tree-line ${cls} new`;
+  div.style.setProperty('--depth', depth);
+  div.innerHTML = `<span class="icon">${icon}</span> ${path.split('/').pop()}`;
+  tree.appendChild(div);
+}
+
+function addTermLine(text, type) {
+  const term = document.getElementById('terminal');
+  const div = document.createElement('div');
+  div.className = `term-line ${type}`;
+  div.textContent = text;
+  term.appendChild(div);
+  term.scrollTop = term.scrollHeight;
+}
+
+async function runSlide(index) {
+  if (index >= STEPS.length) return;
+  
+  updateStep(index, true);
+  const step = STEPS[index];
+  document.getElementById('header-status').textContent = `▶ ${step.title}`;
+  
+  // Add files for each step
+  const filesPerStep = Math.ceil(FILES.length / STEPS.length);
+  const start = index * filesPerStep;
+  const end = Math.min(start + filesPerStep, FILES.length);
+  
+  for (let i = start; i < end; i++) {
+    await sleep(150 + Math.random() * 200);
+    addFile(FILES[i].path, FILES[i].type);
+  }
+  
+  // Add terminal output
+  const termsPerStep = Math.ceil(TERM_OUTPUT.length / STEPS.length);
+  const tStart = index * termsPerStep;
+  const tEnd = Math.min(tStart + termsPerStep, TERM_OUTPUT.length);
+  
+  for (let i = tStart; i < tEnd; i++) {
+    await sleep(300 + Math.random() * 300);
+    addTermLine(TERM_OUTPUT[i].text, TERM_OUTPUT[i].type);
+  }
+  
+  updateStep(index, false);
+  document.getElementById('header-status').textContent = '⏸ Ready';
+  
+  // Last step: show preview
+  if (index === STEPS.length - 1) {
+    await sleep(500);
+    showPreview();
+  }
+}
+
+function showPreview() {
+  const placeholder = document.getElementById('preview-placeholder');
+  const frame = document.getElementById('preview-frame');
+  placeholder.style.display = 'none';
+  frame.style.display = 'block';
+  frame.srcdoc = `
+    <!DOCTYPE html><html><head>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f0f2f5;padding:20px}
+      .card{background:white;border-radius:12px;padding:24px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+      h1{color:#1a1a2e;font-size:22px;margin-bottom:8px}
+      .badge{background:#cba6f7;color:white;padding:4px 12px;border-radius:20px;font-size:12px;display:inline-block}
+      .stat{display:flex;gap:20px;margin-top:16px}
+      .stat-item{flex:1;text-align:center}
+      .stat-val{font-size:28px;font-weight:700;color:#89b4fa}
+      .stat-label{font-size:11px;color:#6c7086;margin-top:4px}
+      .log{font-family:monospace;font-size:11px;color:#585b70;margin-top:16px;line-height:1.8}
+      .log .ok{color:#40a02b}
+      .pulse{animation:pulse 2s infinite}
+      @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    </style></head><body>
+      <h1>⚡ Demo App <span class="badge pulse">LIVE</span></h1>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px">📊 專案概覽</div>
+        <div class="stat">
+          <div class="stat-item"><div class="stat-val">15</div><div class="stat-label">Files</div></div>
+          <div class="stat-item"><div class="stat-val">6/6</div><div class="stat-label">Steps Done</div></div>
+          <div class="stat-item"><div class="stat-val">✅</div><div class="stat-label">Tests</div></div>
+          <div class="stat-item"><div class="stat-val">🚀</div><div class="stat-label">Deployed</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px">📝 Hermes Agent Log</div>
+        <div class="log">
+          <span class="ok">✓</span> Project initialized<br>
+          <span class="ok">✓</span> Architecture planned<br>
+          <span class="ok">✓</span> Core code written (4 modules)<br>
+          <span class="ok">✓</span> Dependencies installed<br>
+          <span class="ok">✓</span> Frontend built<br>
+          <span class="ok">✓</span> App deployed & running
+        </div>
+      </div>
+    </body></html>
+  `;
+}
+
+// Init steps UI
+const stepsContainer = document.getElementById('steps-container');
+STEPS.forEach((s, i) => {
+  const div = document.createElement('div');
+  div.className = 'step';
+  div.innerHTML = `
+    <div class="step-dot">${i+1}</div>
+    <div class="step-body">
+      <div class="step-title">${s.title}</div>
+      <div class="step-detail">${s.detail}</div>
+    </div>
+  `;
+  stepsContainer.appendChild(div);
+});
+
+// Run simulation
+(async function() {
+  for (let i = 0; i < STEPS.length; i++) {
+    await runSlide(i);
+    await sleep(800);
+  }
+  document.getElementById('header-status').textContent = '✅ 全部完成！';
+  updateStep(5, false);
+})();
+</script>
+
+</body>
+</html>
