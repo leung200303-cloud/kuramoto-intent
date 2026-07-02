@@ -195,14 +195,14 @@ class ESP32HID:
     
     # === Heartbeat Monitor ===
     
-    def start_heartbeat(self, interval=HEARTBEAT_INTERVAL):
+    def start_heartbeat(self, interval=HEARTBEAT_INTERVAL, logger=None):
         """Start background PING monitor thread"""
         if self._heartbeat_running:
             return
         self._heartbeat_running = True
         self._heartbeat_thread = threading.Thread(
             target=self._heartbeat_loop,
-            args=(interval,),
+            args=(interval, logger),
             daemon=True
         )
         self._heartbeat_thread.start()
@@ -213,39 +213,82 @@ class ESP32HID:
         if self._heartbeat_thread:
             self._heartbeat_thread.join(timeout=2.0)
     
-    def _heartbeat_loop(self, interval):
-        """Background heartbeat with auto-reconnect"""
+    @property
+    def last_pong_age(self):
+        """Seconds since last successful PONG (None if never)"""
+        if self._last_pong is None:
+            return None
+        return time.time() - self._last_pong
+    
+    def _heartbeat_loop(self, interval, logger=None):
+        """Background heartbeat with auto-reconnect + SQLite logging"""
         fail_count = 0
         while self._heartbeat_running:
             time.sleep(interval)
+            t0 = time.time()
             try:
-                if self.ping():
+                ok = self.ping()
+                lat = int((time.time() - t0) * 1000)
+                if ok:
                     fail_count = 0
                 else:
                     fail_count += 1
-                    print(f"  ⚠️  PING failed ({fail_count})")
+                    print(f"  ⚠️  PING failed ({fail_count}/3)")
             except Exception as e:
                 fail_count += 1
-                print(f"  ❌ Heartbeat error ({fail_count}): {e}")
-                if fail_count >= 3:
-                    print(f"  🔄 Attempting reconnect...")
-                    self._attempt_reconnect()
+                lat = -1
+                print(f"  ❌ Heartbeat error ({fail_count}/3): {e}")
+            
+            # SQLite log
+            if logger:
+                try:
+                    logger.log_heartbeat(
+                        "ok" if fail_count == 0 else "fail",
+                        lat
+                    )
+                    if fail_count >= 3:
+                        logger.log_action("RECONNECT", {"fail_count": fail_count},
+                                         status="attempting")
+                except: pass
+            
+            # Auto-reconnect after 3 consecutive failures
+            if fail_count >= 3:
+                print(f"  🔄 Attempting reconnect (backoff {RECONNECT_DELAY}s)...")
+                if self._attempt_reconnect():
                     fail_count = 0
+                    if logger:
+                        try:
+                            logger.log_action("RECONNECT", {"port": self.port},
+                                             status="ok", response="reconnected")
+                        except: pass
+                else:
+                    time.sleep(RECONNECT_DELAY * 2)  # exponential backoff
     
     def _attempt_reconnect(self):
-        """Try to reconnect ESP32"""
+        """Try to reconnect ESP32 (returns True on success)"""
         try:
             if self._ser and self._ser.is_open:
-                self._ser.close()
-            time.sleep(RECONNECT_DELAY)
-            self.port = find_esp32()
-            if self.port:
-                self.open()
-                print(f"  ✅ Reconnected to {self.port}")
-            else:
-                print(f"  ❌ Reconnect failed: ESP32 not found")
+                try: self._ser.close()
+                except: pass
+            self._ser = None
+            self._connected = False
+            
+            for attempt in range(1, 4):
+                time.sleep(RECONNECT_DELAY)
+                self.port = find_esp32()
+                if not self.port:
+                    print(f"    Reconnect attempt {attempt}/3: ESP32 not found")
+                    continue
+                try:
+                    self.open()
+                    print(f"  ✅ Reconnected to {self.port} (attempt {attempt})")
+                    return True
+                except Exception as e:
+                    print(f"    Reconnect attempt {attempt}/3 failed: {e}")
+            return False
         except Exception as e:
             print(f"  ❌ Reconnect failed: {e}")
+            return False
     
     @property
     def is_connected(self):
@@ -641,7 +684,7 @@ def run_workflow(command="執行 Dealwork 登入任務", max_retries=3,
                 if h.ping():
                     log("SYSTEM", "ESP32 PING → PONG ✅", "ok")
                     if heartbeat:
-                        h.start_heartbeat()
+                        h.start_heartbeat(logger=_action_logger)
                     break
             except Exception as e:
                 log("SYSTEM", f"連線失敗 ({attempt}/{max_retries}): {e}", 
