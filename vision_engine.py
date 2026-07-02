@@ -165,7 +165,7 @@ class TemplateMatcher:
         TEMPLATE_INDEX.write_text(json.dumps(self.index, ensure_ascii=False, indent=2))
     
     def match(self, icon_name: str, screen_img=None, threshold: float = 0.75) -> Optional[Dict]:
-        """Match an icon by name against the current screen."""
+        """Match an icon by name against the current screen (multi-scale)."""
         if icon_name not in self.index["icons"]:
             self.index["stats"]["total_misses"] += 1
             return None
@@ -185,36 +185,50 @@ class TemplateMatcher:
         if screen_img is None:
             screen_img = self._capture_screen()
         
-        # Template matching
-        result = cv2.matchTemplate(screen_img, template, cv2.TM_CCOEFF_NORMED)
-        min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
+        # Multi-scale matching (0.8x ~ 1.2x, handles icon size variations)
+        best_val, best_loc, best_scale = -1, (0, 0), 1.0
+        th, tw = template.shape[:2]
         
-        if max_val >= threshold:
-            h, w = template.shape[:2]
-            center_x = max_loc[0] + w // 2
-            center_y = max_loc[1] + h // 2
+        for scale in [0.8, 0.9, 1.0, 1.1, 1.2]:
+            try:
+                scaled = cv2.resize(template, (int(tw*scale), int(th*scale)))
+                if scaled.shape[0] > screen_img.shape[0] or scaled.shape[1] > screen_img.shape[1]:
+                    continue
+                result = cv2.matchTemplate(screen_img, scaled, cv2.TM_CCOEFF_NORMED)
+                _, max_val, _, max_loc = cv2.minMaxLoc(result)
+                if max_val > best_val:
+                    best_val, best_loc, best_scale = max_val, max_loc, scale
+            except:
+                continue
+        
+        if best_val >= threshold:
+            sh, sw = int(th*best_scale), int(tw*best_scale)
+            center_x = best_loc[0] + sw // 2
+            center_y = best_loc[1] + sh // 2
             
             # Update stats
             self.index["stats"]["total_matches"] += 1
             entry["last_match"] = datetime.now().isoformat()
             entry["match_count"] = entry.get("match_count", 0) + 1
+            entry["last_scale"] = round(best_scale, 2)
             self._save_index()
             
             return {
                 "tier": "template",
                 "icon_name": icon_name,
-                "confidence": round(float(max_val), 3),
+                "confidence": round(float(best_val), 3),
                 "x": center_x,
                 "y": center_y,
-                "width": w,
-                "height": h,
+                "width": sw,
+                "height": sh,
+                "scale": round(best_scale, 2),
             }
         
         self.index["stats"]["total_misses"] += 1
         return None
     
     def cache_icon(self, icon_name: str, region: Tuple[int, int, int, int], screen_img=None):
-        """Store a new icon in the template library (self-healing)."""
+        """Store a new icon in the template library (self-healing, hash-dedup, LRU)."""
         x, y, w, h = region
         
         if screen_img is None:
@@ -225,6 +239,32 @@ class TemplateMatcher:
         if icon_img.size == 0:
             return False
         
+        # Hash-based dedup
+        icon_hash = hashlib.md5(icon_img.tobytes()).hexdigest()[:12]
+        
+        # Check if identical icon already cached
+        for name, entry in list(self.index["icons"].items()):
+            if entry.get("hash") == icon_hash:
+                # Update existing entry (same icon, different name → merge)
+                self.index["icons"][icon_name] = entry
+                entry["aliases"] = entry.get("aliases", []) + [name]
+                self._save_index()
+                return True
+        
+        # LRU eviction: keep max 200 icons
+        max_icons = 200
+        if len(self.index["icons"]) >= max_icons:
+            # Remove oldest (least recently matched)
+            sorted_icons = sorted(
+                self.index["icons"].items(),
+                key=lambda x: x[1].get("last_match", x[1].get("added", "")),
+            )
+            for old_name, _ in sorted_icons[: max(1, len(sorted_icons) - max_icons + 1)]:
+                old_file = TEMPLATE_DIR / self.index["icons"][old_name]["file"]
+                if old_file.exists():
+                    old_file.unlink()
+                del self.index["icons"][old_name]
+        
         # Generate safe filename
         safe_name = "".join(c if c.isalnum() or c in '_-' else '_' for c in icon_name)
         safe_name = safe_name[:40]
@@ -233,9 +273,6 @@ class TemplateMatcher:
         
         cv2.imwrite(str(filepath), icon_img)
         
-        # Calculate hash for dedup
-        icon_hash = hashlib.md5(icon_img.tobytes()).hexdigest()[:12]
-        
         self.index["icons"][icon_name] = {
             "file": filename,
             "added": datetime.now().isoformat(),
@@ -243,6 +280,7 @@ class TemplateMatcher:
             "match_count": 1,
             "hash": icon_hash,
             "source": "vlm_cache",
+            "region": [x, y, w, h],
         }
         self._save_index()
         return True
