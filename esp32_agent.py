@@ -353,6 +353,33 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             self._json({"status": "ok", "command": cmd})
             return
 
+        # === YOUTUBE → WORKFLOW ===
+        if path == "/api/youtube":
+            qs = parse_qs(urlparse(self.path).query)
+            url = qs.get("url", [""])[0]
+            if not url:
+                self._json({"error": "需要 ?url= YouTube 連結"})
+                return
+            def _run_yt():
+                sys.path.insert(0, str(ROOT_DIR))
+                from youtube_to_workflow import main as yt_main
+                result = yt_main(youtube_url=url)
+                notify_workflow_complete({"source": "youtube", "url": url, "status": "done" if result else "failed"})
+            threading.Thread(target=_run_yt, daemon=True).start()
+            self._json({"status": "processing", "message": "YouTube 正在分析中，完成後可匯入 Workflow Builder"})
+            return
+        if path == "/api/youtube/status":
+            out = ROOT_DIR / "youtube_workflow_output.json"
+            if out.exists():
+                try:
+                    data = json.loads(out.read_text())
+                    self._json({"ready": True, "nodes": len(data.get("nodes", [])), "workflow": data})
+                except:
+                    self._json({"ready": False})
+            else:
+                self._json({"ready": False})
+            return
+
         # === SQLITE STATS ===
         if path == "/api/stats/history":
             qs = parse_qs(urlparse(self.path).query)

@@ -101,6 +101,16 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
       <button class="btn" onclick="quickPing()">📡 PING ESP32</button>
       <button class="btn" onclick="refreshAll()">🔄 刷新</button>
     </div>
+    <div style="padding:0 20px;margin-top:4px">
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:8px">🎬 YouTube → Workflow</div>
+        <div style="display:flex;gap:8px">
+          <input id="yt-url" type="text" placeholder="貼上 YouTube 連結..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-size:11px">
+          <button class="btn go" onclick="ytStart()" style="flex-shrink:0">▶ 分析</button>
+        </div>
+        <div id="yt-status" style="font-size:10px;color:var(--muted);margin-top:6px"></div>
+      </div>
+    </div>
     <div style="font-weight:600;font-size:11px;color:var(--muted);padding:0 20px">📝 最新日誌</div>
     <div class="log-box" id="mini-log"><span class="log-info">等待執行...</span></div>
   </div>
@@ -343,6 +353,35 @@ async function quickPing() {
 }
 
 function refreshAll() { loadLog(); loadStats(); quickPing(); }
+
+// YouTube → Workflow
+async function ytStart() {
+  const url = $('yt-url').value.trim();
+  const st = $('yt-status');
+  if (!url) { st.textContent = '❌ 請輸入 YouTube 連結'; return; }
+  st.textContent = '⏳ 下載分析中 (可能需要 1-3 分鐘)...';
+  try {
+    const r = await fetch('/api/youtube?url=' + encodeURIComponent(url) + '&' + Date.now());
+    const d = await r.json();
+    st.textContent = d.status === 'processing' ? '✅ 分析已啟動，請稍候...' : '❌ ' + (d.error || '失敗');
+    // Poll for completion
+    let poll = setInterval(async () => {
+      const r2 = await fetch('/api/youtube/status?' + Date.now());
+      const d2 = await r2.json();
+      if (d2.ready) {
+        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\'builder\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
+        clearInterval(poll);
+      }
+    }, 3000);
+    setTimeout(() => clearInterval(poll), 180000); // 3min timeout
+  } catch(e) {
+    st.textContent = '❌ 請求失敗';
+  }
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.page === name));
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + name));
+}
 
 // Hardware monitor
 async function refreshHW() {
