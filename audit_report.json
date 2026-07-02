@@ -1,17 +1,17 @@
 {
   "mode": "深度審計",
-  "time": "2026-07-02T23:04:15.165006",
-  "pass": 40,
+  "time": "2026-07-02T23:35:05.962249",
+  "pass": 44,
   "fail": 1,
   "skip": 0,
-  "total": 41,
+  "total": 45,
   "rate": "98%",
-  "score": "40/41",
+  "score": "44/45",
   "results": [
     {
       "name": "檔案存在: esp32_agent.py",
       "ok": true,
-      "detail": "17KB"
+      "detail": "24KB"
     },
     {
       "name": "檔案存在: workflow_esp32_agent.py",
@@ -21,7 +21,7 @@
     {
       "name": "檔案存在: app-shell.html",
       "ok": true,
-      "detail": "21KB"
+      "detail": "40KB"
     },
     {
       "name": "檔案存在: esp32-workflow-builder.html",
@@ -44,6 +44,11 @@
       "detail": ""
     },
     {
+      "name": "語法正確: crash_reporter.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "語法正確: esp32_agent.py",
       "ok": true,
       "detail": ""
@@ -60,6 +65,11 @@
     },
     {
       "name": "語法正確: launcher.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: license.py",
       "ok": true,
       "detail": ""
     },
@@ -85,6 +95,16 @@
     },
     {
       "name": "語法正確: test_vision.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: tray.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: updater.py",
       "ok": true,
       "detail": ""
     },
@@ -201,17 +221,17 @@
     {
       "name": "安全審計日誌",
       "ok": true,
-      "detail": "20 條記錄"
+      "detail": "29 條記錄"
     },
     {
       "name": "  IP: 127.0.0.1",
       "ok": true,
-      "detail": "20 次請求"
+      "detail": "29 次請求"
     },
     {
       "name": "基線對照",
       "ok": false,
-      "detail": "變更:4 新增:1 刪除:0"
+      "detail": "變更:4 新增:5 刪除:0"
     }
   ],
   "items": [
