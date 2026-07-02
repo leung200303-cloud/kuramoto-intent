@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════════
+# ESP32 Agent — Docker Compose
+# 支援 Windows / Linux 雙平台串口 mount
+# ═══════════════════════════════════════════════════════════
+
+version: "3.9"
+
+services:
+  esp32-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: esp32-agent
+    hostname: esp32-agent
+
+    # ── Port mapping：Host 8080 → Container 8080 ──
+    ports:
+      - "8080:8080"
+
+    # ── 重啟策略 ──
+    restart: unless-stopped
+
+    # ── 環境變數（可選）──
+    environment:
+      - TZ=Asia/Hong_Kong
+      - SERIAL_BAUD=115200
+
+    # ── 串口掛載 ──
+    # Windows：需改用 \\.\COM3（見下方 volumes 註解）
+    # Linux：可直接掛載 /dev/ttyUSB0 或 /dev/ttyACM0
+    devices:
+      # Linux 實體串口設備 — 取消註解並修改正確的 port
+      # - "/dev/ttyUSB0:/dev/ttyUSB0"
+      # - "/dev/ttyACM0:/dev/ttyACM0"
+      - "/dev/ttyAMA0:/dev/ttyAMA0"
+
+    # ── Volume 掛載（日誌 / 設定持久化）──
+    volumes:
+      # 將 workflow_log.txt 持久化到主機
+      - ./data:/app/data
+      # Windows 串口替代方案（取消註解並填寫正確 COM 埠）
+      # - "\\\\.\\COM3:/dev/ttyS3"
+
+    # ── 安全權限（Linux serial 需要）──
+    # 若 devices 無法生效，改用 privileged: true
+    # privileged: true
+
+    # ── 健康檢查 ──
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+    # ── 資源限制（可選）──
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "2"
+    #       memory: "1G"
+
+networks:
+  default:
+    name: esp32-agent-network

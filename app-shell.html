@@ -64,6 +64,10 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
 
 /* Status bar */
 #statusbar{display:flex;align-items:center;padding:2px 16px;height:22px;background:var(--panel);border-top:1px solid var(--border);font-size:10px;color:var(--muted);flex-shrink:0;gap:14px}
+
+/* Language selector */
+select.lang-select{background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:4px 8px;font-size:11px;cursor:pointer;outline:none}
+select.lang-select:focus{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -71,18 +75,18 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
 <!-- TOP BAR -->
 <div id="topbar">
   <div class="logo"><div class="dot"></div>ESP32 Agent</div>
-  <span class="esp-status esp-offline" id="esp-badge">● ESP32 離線</span>
+  <span class="esp-status esp-offline" id="esp-badge" data-i18n="esp.offline">● ESP32 離線</span>
   <span style="margin-left:auto;font-size:10px;color:var(--muted)" id="clock">--:--:--</span>
 </div>
 
 <!-- TABS -->
 <div id="tabs">
-  <div class="tab active" data-page="dash">📊 Dashboard</div>
-  <div class="tab" data-page="builder">🔀 Workflow Builder</div>
-  <div class="tab" data-page="log">📜 Log</div>
-  <div class="tab" data-page="stats">📈 Stats</div>
-  <div class="tab" data-page="hardware" style="color:var(--teal)">🔌 Hardware</div>
-  <div class="tab" data-page="settings">⚙️ Settings</div>
+  <div class="tab active" data-page="dash" data-i18n="tab.dashboard">📊 Dashboard</div>
+  <div class="tab" data-page="builder" data-i18n="tab.workflow">🔀 Workflow Builder</div>
+  <div class="tab" data-page="log" data-i18n="tab.log">📜 Log</div>
+  <div class="tab" data-page="stats" data-i18n="tab.stats">📈 Stats</div>
+  <div class="tab" data-page="hardware" style="color:var(--teal)" data-i18n="tab.hardware">🔌 Hardware</div>
+  <div class="tab" data-page="settings" data-i18n="tab.settings">⚙️ Settings</div>
 </div>
 
 <!-- CONTENT -->
@@ -91,28 +95,28 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
   <!-- DASHBOARD -->
   <div class="page active" id="page-dash">
     <div class="stat-cards">
-      <div class="stat-card"><div class="sc-label">🧠 Brain</div><div class="sc-value c-brain" id="s-brain">0</div><div class="sc-sub">deepseek-v4-pro</div></div>
-      <div class="stat-card"><div class="sc-label">👁️ Vision</div><div class="sc-value c-vision" id="s-vision">0</div><div class="sc-sub">UIA→Template→VLM</div></div>
-      <div class="stat-card"><div class="sc-label">🖱️ Action</div><div class="sc-value c-action" id="s-action">0</div><div class="sc-sub">ESP32 HID COM4</div></div>
-      <div class="stat-card"><div class="sc-label">✅ Success</div><div class="sc-value c-ok" id="s-rate">--</div><div class="sc-sub" id="s-total">0 ops</div></div>
+      <div class="stat-card"><div class="sc-label" data-i18n="dash.brain">🧠 Brain</div><div class="sc-value c-brain" id="s-brain">0</div><div class="sc-sub" data-i18n="dash.brain.sub">deepseek-v4-pro</div></div>
+      <div class="stat-card"><div class="sc-label" data-i18n="dash.vision">👁️ Vision</div><div class="sc-value c-vision" id="s-vision">0</div><div class="sc-sub" data-i18n="dash.vision.sub">UIA→Template→VLM</div></div>
+      <div class="stat-card"><div class="sc-label" data-i18n="dash.action">🖱️ Action</div><div class="sc-value c-action" id="s-action">0</div><div class="sc-sub" data-i18n="dash.action.sub">ESP32 HID COM4</div></div>
+      <div class="stat-card"><div class="sc-label" data-i18n="dash.success">✅ Success</div><div class="sc-value c-ok" id="s-rate">--</div><div class="sc-sub" id="s-total">0 ops</div></div>
     </div>
     <div class="btn-row">
-      <button class="btn go" onclick="runWorkflow()">▶ 執行工作流</button>
-      <button class="btn" onclick="quickPing()">📡 PING ESP32</button>
-      <button class="btn" onclick="refreshAll()">🔄 刷新</button>
+      <button class="btn go" onclick="runWorkflow()" data-i18n="btn.run">▶ 執行工作流</button>
+      <button class="btn" onclick="quickPing()" data-i18n="btn.ping">📡 PING ESP32</button>
+      <button class="btn" onclick="refreshAll()" data-i18n="btn.refresh">🔄 刷新</button>
     </div>
     <div style="padding:0 20px;margin-top:4px">
       <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px">
-        <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:8px">🎬 YouTube → Workflow</div>
+        <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:8px" data-i18n="yt.heading">🎬 YouTube → Workflow</div>
         <div style="display:flex;gap:8px">
-          <input id="yt-url" type="text" placeholder="貼上 YouTube 連結..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-size:11px">
-          <button class="btn go" onclick="ytStart()" style="flex-shrink:0">▶ 分析</button>
+          <input id="yt-url" type="text" placeholder="" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-size:11px">
+          <button class="btn go" onclick="ytStart()" style="flex-shrink:0" data-i18n="yt.analyze">▶ 分析</button>
         </div>
         <div id="yt-status" style="font-size:10px;color:var(--muted);margin-top:6px"></div>
       </div>
     </div>
-    <div style="font-weight:600;font-size:11px;color:var(--muted);padding:0 20px">📝 最新日誌</div>
-    <div class="log-box" id="mini-log"><span class="log-info">等待執行...</span></div>
+    <div style="font-weight:600;font-size:11px;color:var(--muted);padding:0 20px" data-i18n="log.heading">📝 最新日誌</div>
+    <div class="log-box" id="mini-log"><span class="log-info" data-i18n="yt.waiting">等待執行...</span></div>
   </div>
 
   <!-- WORKFLOW BUILDER -->
@@ -122,87 +126,361 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
 
   <!-- LOG VIEWER -->
   <div class="page" id="page-log">
-    <div class="log-box" id="log-full" style="margin:0;max-height:none;flex:1;padding:16px"><span class="log-info">載入中...</span></div>
+    <div class="log-box" id="log-full" style="margin:0;max-height:none;flex:1;padding:16px"><span class="log-info" data-i18n="log.loading">載入中...</span></div>
   </div>
 
   <!-- STATS -->
   <div class="page" id="page-stats" style="padding:20px">
     <div id="stats-content" style="font-family:monospace;font-size:11px;line-height:1.8">
-      <h3 style="color:var(--accent);margin-bottom:12px">📈 系統統計</h3>
-      <p id="stats-detail" style="color:var(--muted)">載入中...</p>
+      <h3 style="color:var(--accent);margin-bottom:12px" data-i18n="stats.title">📈 系統統計</h3>
+      <p id="stats-detail" style="color:var(--muted)" data-i18n="stats.loading">載入中...</p>
     </div>
   </div>
 
   <!-- HARDWARE MONITOR -->
   <div class="page" id="page-hardware" style="padding:20px">
-    <h3 style="color:var(--teal);margin-bottom:12px">🔌 硬體監控</h3>
+    <h3 style="color:var(--teal);margin-bottom:12px" data-i18n="hw.title">🔌 硬體監控</h3>
     <div id="hw-status" style="margin-bottom:12px">
       <div class="stat-cards" style="padding:0">
-        <div class="stat-card"><div class="sc-label">🔗 連線狀態</div><div class="sc-value" id="hw-online" style="font-size:20px">檢測中...</div><div class="sc-sub" id="hw-port">--</div></div>
-        <div class="stat-card"><div class="sc-label">💓 心跳延遲</div><div class="sc-value c-action" id="hw-latency" style="font-size:20px">--</div><div class="sc-sub">ms</div></div>
-        <div class="stat-card"><div class="sc-label">⏱️ 運行時間</div><div class="sc-value" id="hw-uptime" style="font-size:20px">--</div><div class="sc-sub">伺服器已運行</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.conn_status">🔗 連線狀態</div><div class="sc-value" id="hw-online" style="font-size:20px" data-i18n="hw.checking">檢測中...</div><div class="sc-sub" id="hw-port">--</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.heartbeat">💓 心跳延遲</div><div class="sc-value c-action" id="hw-latency" style="font-size:20px">--</div><div class="sc-sub">ms</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.uptime">⏱️ 運行時間</div><div class="sc-value" id="hw-uptime" style="font-size:20px">--</div><div class="sc-sub" data-i18n="hw.server_running">伺服器已運行</div></div>
       </div>
       <div class="stat-cards" style="padding:0;margin-top:8px">
-        <div class="stat-card"><div class="sc-label">🖱️ 滑鼠移動</div><div class="sc-value c-brain" id="hw-move" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
-        <div class="stat-card"><div class="sc-label">🖱️ 滑鼠點擊</div><div class="sc-value c-vision" id="hw-click" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
-        <div class="stat-card"><div class="sc-label">⌨️ 鍵盤輸入</div><div class="sc-value c-action" id="hw-type" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
-        <div class="stat-card"><div class="sc-label">🔢 快捷鍵</div><div class="sc-value c-ok" id="hw-combo" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.mouse_move">🖱️ 滑鼠移動</div><div class="sc-value c-brain" id="hw-move" style="font-size:20px">0</div><div class="sc-sub" data-i18n="hw.count">次</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.mouse_click">🖱️ 滑鼠點擊</div><div class="sc-value c-vision" id="hw-click" style="font-size:20px">0</div><div class="sc-sub" data-i18n="hw.count">次</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.keyboard">⌨️ 鍵盤輸入</div><div class="sc-value c-action" id="hw-type" style="font-size:20px">0</div><div class="sc-sub" data-i18n="hw.count">次</div></div>
+        <div class="stat-card"><div class="sc-label" data-i18n="hw.hotkey">🔢 快捷鍵</div><div class="sc-value c-ok" id="hw-combo" style="font-size:20px">0</div><div class="sc-sub" data-i18n="hw.count">次</div></div>
       </div>
     </div>
     <div style="margin-top:8px;display:flex;gap:8px">
-      <button class="btn" onclick="refreshHW()">🔄 刷新</button>
-      <button class="btn go" onclick="refreshHW();setInterval(refreshHW, 3000)">▶ 自動刷新 (3s)</button>
+      <button class="btn" onclick="refreshHW()" data-i18n="hw.refresh">🔄 刷新</button>
+      <button class="btn go" onclick="refreshHW();setInterval(refreshHW, 3000)" data-i18n="hw.auto_refresh">▶ 自動刷新 (3s)</button>
     </div>
     <p style="font-size:10px;color:var(--muted);margin-top:8px" id="hw-extra"></p>
   </div>
 
   <!-- SETTINGS -->
   <div class="page" id="page-settings" style="padding:20px;max-width:500px">
-    <h3 style="color:var(--accent);margin-bottom:12px">⚙️ 系統設定</h3>
-    <div class="setting-row"><label>ESP32 COM</label><span class="val" id="set-com">COM4 (TinyUSB)</span></div>
-    <div class="setting-row"><label>Holo VLM</label><span class="val">port 1234</span></div>
-    <div class="setting-row"><label>Main Model</label><span class="val">deepseek-v4-pro</span></div>
-    <div class="setting-row"><label>Max Retries</label><span class="val">3</span></div>
-    <div class="setting-row"><label>Version</label><span class="val">v1.0.0</span></div>
+    <h3 style="color:var(--accent);margin-bottom:12px" data-i18n="settings.title">⚙️ 系統設定</h3>
+
+    <!-- Language selector -->
+    <div class="setting-row">
+      <label data-i18n="settings.language">語言</label>
+      <select class="lang-select" id="lang-select" onchange="I18N.setLang(this.value)">
+        <option value="zh-HK">繁體中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="setting-row"><label data-i18n="settings.esp32_com">ESP32 COM</label><span class="val" id="set-com">COM4 (TinyUSB)</span></div>
+    <div class="setting-row"><label data-i18n="settings.vlm">Holo VLM</label><span class="val">port 1234</span></div>
+    <div class="setting-row"><label data-i18n="settings.model">Main Model</label><span class="val">deepseek-v4-pro</span></div>
+    <div class="setting-row"><label data-i18n="settings.retries">Max Retries</label><span class="val">3</span></div>
+    <div class="setting-row"><label data-i18n="settings.version">Version</label><span class="val">v1.0.0</span></div>
 
     <!-- 5-Layer Security -->
-    <h3 style="color:var(--teal);margin:16px 0 8px">🛡️ 五層安全節點鏈</h3>
-    <div class="sec-layer"><span class="sec-dot on" id="sec-1"></span>🚪 Security Gateway — IP whitelist + API key</div>
-    <div class="sec-layer"><span class="sec-dot on" id="sec-2"></span>⏱️ Rate Limiter — 60 req/min per IP</div>
-    <div class="sec-layer"><span class="sec-dot on" id="sec-3"></span>🧹 Input Sanitizer — XSS + injection filter</div>
-    <div class="sec-layer"><span class="sec-dot on" id="sec-4"></span>📋 Audit Logger — security_audit.log</div>
-    <div class="sec-layer"><span class="sec-dot on" id="sec-5"></span>🔐 Permission Check — operation whitelist</div>
+    <h3 style="color:var(--teal);margin:16px 0 8px" data-i18n="sec.title">🛡️ 五層安全節點鏈</h3>
+    <div class="sec-layer"><span class="sec-dot on" id="sec-1"></span><span data-i18n="sec.gateway">🚪 Security Gateway — IP whitelist + API key</span></div>
+    <div class="sec-layer"><span class="sec-dot on" id="sec-2"></span><span data-i18n="sec.ratelimit">⏱️ Rate Limiter — 60 req/min per IP</span></div>
+    <div class="sec-layer"><span class="sec-dot on" id="sec-3"></span><span data-i18n="sec.sanitizer">🧹 Input Sanitizer — XSS + injection filter</span></div>
+    <div class="sec-layer"><span class="sec-dot on" id="sec-4"></span><span data-i18n="sec.audit_log">📋 Audit Logger — security_audit.log</span></div>
+    <div class="sec-layer"><span class="sec-dot on" id="sec-5"></span><span data-i18n="sec.permission">🔐 Permission Check — operation whitelist</span></div>
     <p style="font-size:10px;color:var(--muted);margin-top:8px">✅ 五層全部啟用 · 開機預設 · 零配置</p>
 
+    <!-- License Panel -->
+    <h3 style="color:var(--yellow);margin:16px 0 8px">🔑 授權管理</h3>
+    <div id="license-card" style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div id="lic-badge" style="width:32px;height:32px;border-radius:50%;background:rgba(166,227,161,.15);display:flex;align-items:center;justify-content:center;font-size:16px">🔑</div>
+        <div style="flex:1">
+          <div id="lic-tier" style="font-weight:700;font-size:14px">載入中...</div>
+          <div id="lic-expiry" style="font-size:10px;color:var(--muted)">—</div>
+        </div>
+        <div id="lic-status-dot" style="width:12px;height:12px;border-radius:50%;background:var(--yellow)"></div>
+      </div>
+      <div id="lic-detail" style="font-size:10px;color:var(--muted);font-family:monospace;margin-bottom:8px">—</div>
+      <div id="lic-activate-area" style="display:flex;gap:8px;align-items:center">
+        <input id="lic-input" type="text" placeholder="ESP32-XXXX-XXXX-XXXX-XXXX" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-size:11px;font-family:monospace">
+        <button class="btn go" onclick="activateLicense()">啟用</button>
+      </div>
+      <div id="lic-msg" style="font-size:10px;margin-top:6px;padding:6px 8px;border-radius:4px;display:none"></div>
+    </div>
+
+    <!-- Feature comparison -->
+    <div id="lic-features" style="background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px">
+      <div style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--accent)">📋 功能比較</div>
+      <div id="lic-feature-list"></div>
+    </div>
+
     <!-- Audit Dashboard -->
-    <h3 style="color:var(--yellow);margin:16px 0 8px">🔍 審計儀表板</h3>
+    <h3 style="color:var(--yellow);margin:16px 0 8px" data-i18n="audit.title">🔍 審計儀表板</h3>
     <div style="display:flex;gap:8px;margin-bottom:10px">
-      <button class="btn" onclick="runAudit('daily')">📋 日常檢查</button>
-      <button class="btn go" onclick="runAudit('deep')">🔬 深度審計</button>
+      <button class="btn" onclick="runAudit('daily')" data-i18n="audit.daily">📋 日常檢查</button>
+      <button class="btn go" onclick="runAudit('deep')" data-i18n="audit.deep">🔬 深度審計</button>
     </div>
     <div id="audit-result" style="display:none"></div>
 
     <!-- Hermes toggle (hidden) -->
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
-      <h4 style="color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🔧 Hermes 聯動 (預設關閉)</h4>
+      <h4 style="color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px" data-i18n="hermes.title">🔧 Hermes 聯動 (預設關閉)</h4>
       <div class="setting-row">
-        <label style="color:var(--muted)">Hermes 語音/通知</label>
+        <label style="color:var(--muted)" data-i18n="hermes.label">Hermes 語音/通知</label>
         <div class="toggle-sw" id="hermes-toggle"></div>
       </div>
-      <p style="font-size:9px;color:var(--muted);margin-top:4px">不影響核心功能。ESP32 Agent 完全獨立運作。</p>
+      <p style="font-size:9px;color:var(--muted);margin-top:4px" data-i18n="hermes.note">不影響核心功能。ESP32 Agent 完全獨立運作。</p>
     </div>
   </div>
 </div>
 
 <!-- STATUS BAR -->
 <div id="statusbar">
-  <span>🖥️ ESP32 Agent v1.0</span>
-  <span id="sb-engine">引擎: SSE 連線中...</span>
-  <span id="sb-event">最後事件: --</span>
+  <span data-i18n="sb.title">🖥️ ESP32 Agent v1.0</span>
+  <span id="sb-engine" data-i18n="sb.engine.connecting">引擎: SSE 連線中...</span>
+  <span id="sb-event" data-i18n="sb.event">最後事件: --</span>
   <span style="margin-left:auto" id="sb-time">--</span>
 </div>
 
 <script>
+// ============ I18N — 多語言支援 ============
+const I18N_LANGS = {
+  'zh-HK': {
+    'esp.offline': '● ESP32 離線',
+    'esp.online.com': '● ESP32 在線 (COM4)',
+    'esp.online': '● ESP32 在線',
+
+    'tab.dashboard': '📊 Dashboard',
+    'tab.workflow': '🔀 Workflow Builder',
+    'tab.log': '📜 Log',
+    'tab.stats': '📈 Stats',
+    'tab.hardware': '🔌 Hardware',
+    'tab.settings': '⚙️ Settings',
+
+    'dash.brain': '🧠 Brain',
+    'dash.vision': '👁️ Vision',
+    'dash.action': '🖱️ Action',
+    'dash.success': '✅ Success',
+    'dash.brain.sub': 'deepseek-v4-pro',
+    'dash.vision.sub': 'UIA→Template→VLM',
+    'dash.action.sub': 'ESP32 HID COM4',
+
+    'btn.run': '▶ 執行工作流',
+    'btn.ping': '📡 PING ESP32',
+    'btn.refresh': '🔄 刷新',
+
+    'yt.heading': '🎬 YouTube → Workflow',
+    'yt.placeholder': '貼上 YouTube 連結...',
+    'yt.analyze': '▶ 分析',
+    'yt.waiting': '等待執行...',
+
+    'log.heading': '📝 最新日誌',
+    'log.loading': '載入中...',
+    'log.empty': '尚無日誌',
+
+    'stats.title': '📈 系統統計',
+    'stats.loading': '載入中...',
+    'stats.error': '無法載入統計',
+
+    'hw.title': '🔌 硬體監控',
+    'hw.conn_status': '🔗 連線狀態',
+    'hw.checking': '檢測中...',
+    'hw.online': '✅ 已連線',
+    'hw.offline': '❌ 離線',
+    'hw.heartbeat': '💓 心跳延遲',
+    'hw.uptime': '⏱️ 運行時間',
+    'hw.server_running': '伺服器已運行',
+    'hw.mouse_move': '🖱️ 滑鼠移動',
+    'hw.mouse_click': '🖱️ 滑鼠點擊',
+    'hw.keyboard': '⌨️ 鍵盤輸入',
+    'hw.hotkey': '🔢 快捷鍵',
+    'hw.count': '次',
+    'hw.refresh': '🔄 刷新',
+    'hw.auto_refresh': '▶ 自動刷新 (3s)',
+    'hw.error': '❌ 無法連線',
+    'hw.disconnected': '未連接',
+    'com.online': 'COM4 (TinyUSB HID)',
+    'com.offline': '未連接',
+
+    'stats.online': '在線',
+    'stats.offline': '離線',
+
+    'settings.title': '⚙️ 系統設定',
+    'settings.language': '語言',
+    'settings.esp32_com': 'ESP32 COM',
+    'settings.vlm': 'Holo VLM',
+    'settings.model': 'Main Model',
+    'settings.retries': 'Max Retries',
+    'settings.version': 'Version',
+
+    'sec.title': '🛡️ 五層安全節點鏈',
+    'sec.gateway': '🚪 Security Gateway — IP whitelist + API key',
+    'sec.ratelimit': '⏱️ Rate Limiter — 60 req/min per IP',
+    'sec.sanitizer': '🧹 Input Sanitizer — XSS + injection filter',
+    'sec.audit_log': '📋 Audit Logger — security_audit.log',
+    'sec.permission': '🔐 Permission Check — operation whitelist',
+    'sec.footer': '✅ 五層全部啟用 · 開機預設 · 零配置',
+
+    'audit.title': '🔍 審計儀表板',
+    'audit.daily': '📋 日常檢查',
+    'audit.deep': '🔬 深度審計',
+    'audit.running': '⏳ 審計中...',
+    'audit.fail': '❌ 審計失敗。只可在 esp32_agent.py HTTP server 下使用。',
+
+    'hermes.title': '🔧 Hermes 聯動 (預設關閉)',
+    'hermes.label': 'Hermes 語音/通知',
+    'hermes.note': '不影響核心功能。ESP32 Agent 完全獨立運作。',
+
+    'sb.title': '🖥️ ESP32 Agent v1.0',
+    'sb.engine.connecting': '引擎: SSE 連線中...',
+    'sb.event': '最後事件: --',
+  },
+  'en': {
+    'esp.offline': '● ESP32 Offline',
+    'esp.online.com': '● ESP32 Online (COM4)',
+    'esp.online': '● ESP32 Online',
+
+    'tab.dashboard': '📊 Dashboard',
+    'tab.workflow': '🔀 Workflow Builder',
+    'tab.log': '📜 Log',
+    'tab.stats': '📈 Stats',
+    'tab.hardware': '🔌 Hardware',
+    'tab.settings': '⚙️ Settings',
+
+    'dash.brain': '🧠 Brain',
+    'dash.vision': '👁️ Vision',
+    'dash.action': '🖱️ Action',
+    'dash.success': '✅ Success',
+    'dash.brain.sub': 'deepseek-v4-pro',
+    'dash.vision.sub': 'UIA→Template→VLM',
+    'dash.action.sub': 'ESP32 HID COM4',
+
+    'btn.run': '▶ Run Workflow',
+    'btn.ping': '📡 PING ESP32',
+    'btn.refresh': '🔄 Refresh',
+
+    'yt.heading': '🎬 YouTube → Workflow',
+    'yt.placeholder': 'Paste YouTube link...',
+    'yt.analyze': '▶ Analyze',
+    'yt.waiting': 'Waiting...',
+
+    'log.heading': '📝 Latest Log',
+    'log.loading': 'Loading...',
+    'log.empty': 'No logs yet',
+
+    'stats.title': '📈 System Stats',
+    'stats.loading': 'Loading...',
+    'stats.error': 'Failed to load stats',
+
+    'hw.title': '🔌 Hardware Monitor',
+    'hw.conn_status': '🔗 Connection',
+    'hw.checking': 'Checking...',
+    'hw.online': '✅ Connected',
+    'hw.offline': '❌ Offline',
+    'hw.heartbeat': '💓 Heartbeat Latency',
+    'hw.uptime': '⏱️ Uptime',
+    'hw.server_running': 'Server running',
+    'hw.mouse_move': '🖱️ Mouse Move',
+    'hw.mouse_click': '🖱️ Mouse Click',
+    'hw.keyboard': '⌨️ Keyboard',
+    'hw.hotkey': '🔢 Hotkeys',
+    'hw.count': 'times',
+    'hw.refresh': '🔄 Refresh',
+    'hw.auto_refresh': '▶ Auto Refresh (3s)',
+    'hw.error': '❌ Connection failed',
+    'hw.disconnected': 'Not connected',
+    'com.online': 'COM4 (TinyUSB HID)',
+    'com.offline': 'Not connected',
+
+    'stats.online': 'Online',
+    'stats.offline': 'Offline',
+
+    'settings.title': '⚙️ System Settings',
+    'settings.language': 'Language',
+    'settings.esp32_com': 'ESP32 COM',
+    'settings.vlm': 'Holo VLM',
+    'settings.model': 'Main Model',
+    'settings.retries': 'Max Retries',
+    'settings.version': 'Version',
+
+    'sec.title': '🛡️ Security Chain (5 layers)',
+    'sec.gateway': '🚪 Security Gateway — IP whitelist + API key',
+    'sec.ratelimit': '⏱️ Rate Limiter — 60 req/min per IP',
+    'sec.sanitizer': '🧹 Input Sanitizer — XSS + injection filter',
+    'sec.audit_log': '📋 Audit Logger — security_audit.log',
+    'sec.permission': '🔐 Permission Check — operation whitelist',
+    'sec.footer': '✅ All 5 layers active · Default on boot · Zero config',
+
+    'audit.title': '🔍 Audit Dashboard',
+    'audit.daily': '📋 Daily Check',
+    'audit.deep': '🔬 Deep Audit',
+    'audit.running': '⏳ Auditing...',
+    'audit.fail': '❌ Audit failed. Only available via esp32_agent.py HTTP server.',
+
+    'hermes.title': '🔧 Hermes Integration (default off)',
+    'hermes.label': 'Hermes Voice/Notify',
+    'hermes.note': 'Does not affect core functions. ESP32 Agent runs independently.',
+
+    'sb.title': '🖥️ ESP32 Agent v1.0',
+    'sb.engine.connecting': 'Engine: SSE connecting...',
+    'sb.event': 'Last event: --',
+  }
+};
+
+const I18N = {
+  _lang: 'zh-HK',
+
+  t(key, args) {
+    const map = I18N_LANGS[this._lang] || I18N_LANGS['zh-HK'];
+    let val = map[key];
+    if (val === undefined) {
+      // fallback: try zh-HK
+      val = I18N_LANGS['zh-HK'][key];
+      if (val === undefined) val = key;
+    }
+    if (args) {
+      for (const [k, v] of Object.entries(args)) {
+        val = val.replace(new RegExp('\\{' + k + '\\}', 'g'), v);
+      }
+    }
+    return val;
+  },
+
+  setLang(lang) {
+    this._lang = lang;
+    localStorage.setItem('esp32-i18n-lang', lang);
+    document.documentElement.lang = lang;
+    this.apply();
+  },
+
+  init() {
+    const saved = localStorage.getItem('esp32-i18n-lang');
+    if (saved && I18N_LANGS[saved]) this._lang = saved;
+    document.documentElement.lang = this._lang;
+    // Set the dropdown if it exists
+    const sel = document.getElementById('lang-select');
+    if (sel) sel.value = this._lang;
+    // Apply placeholder for yt-url
+    const ytInput = document.getElementById('yt-url');
+    if (ytInput) ytInput.placeholder = this.t('yt.placeholder');
+    this.apply();
+  },
+
+  apply() {
+    // Walk all data-i18n elements
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (!key) return;
+      const val = this.t(key);
+      if (val !== undefined && val !== null) {
+        el.textContent = val;
+      }
+    });
+    // Update placeholder separately
+    const ytInput = document.getElementById('yt-url');
+    if (ytInput) ytInput.placeholder = this.t('yt.placeholder');
+  }
+};
+
 // ============ SINGLE SSE CONNECTION (節點驅動，零輪詢) ============
 const $ = id => document.getElementById(id);
 const state = {running:false, esp:false, steps:0, events:[]};
@@ -214,7 +492,7 @@ function connectSSE() {
       const m = JSON.parse(e.data);
       state.events.push(m.type);
       if (state.events.length > 20) state.events.shift();
-      $('sb-event').textContent = '事件: ' + m.type;
+      $('sb-event').textContent = I18N.t('sb.event');
 
       switch(m.type) {
         case 'connected':
@@ -266,9 +544,9 @@ window.addEventListener('message', e => {
 function updateESP(on) {
   state.esp = on;
   const b = $('esp-badge');
-  b.textContent = on ? '● ESP32 在線 (COM4)' : '● ESP32 離線';
+  b.textContent = on ? I18N.t('esp.online.com') : I18N.t('esp.offline');
   b.className = 'esp-status ' + (on ? 'esp-online' : 'esp-offline');
-  $('set-com').textContent = on ? 'COM4 (TinyUSB HID)' : '未連接';
+  $('set-com').textContent = on ? I18N.t('com.online') : I18N.t('hw.disconnected');
 }
 
 // ============ TAB SWITCHING (lazy iframe) ============
@@ -283,6 +561,7 @@ document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.page === 'log') loadLog();
     if (t.dataset.page === 'stats') loadStats();
     if (t.dataset.page === 'hardware') refreshHW();
+    if (t.dataset.page === 'settings') loadLicenseStatus();
   });
 });
 
@@ -299,8 +578,9 @@ async function loadLog() {
       else if (l.includes('⚠️')) c = 'log-warn';
       return '<span class="' + c + '">' + l.replace(/</g,'&lt;') + '</span>';
     }).join('\n');
-    if ($('log-full')) $('log-full').innerHTML = html || '<span class="log-info">尚無日誌</span>';
-    if ($('mini-log')) $('mini-log').innerHTML = html || '<span class="log-info">尚無日誌</span>';
+    const emptyHtml = '<span class="log-info">' + I18N.t('log.empty') + '</span>';
+    if ($('log-full')) $('log-full').innerHTML = html || emptyHtml;
+    if ($('mini-log')) $('mini-log').innerHTML = html || emptyHtml;
 
     // Parse stats
     const t = d.lines.join('\n');
@@ -326,11 +606,11 @@ async function loadStats() {
       html += '<tr><td style="padding:4px 12px 4px 0;color:var(--muted)">' + k + '</td><td style="font-weight:700">' + v + '</td></tr>';
     }
     html += '</table>';
-    html += '<p style="margin-top:12px;color:var(--teal)">🖱️ ESP32: ' + (s.esp_online ? '在線' : '離線') + '</p>';
+    html += '<p style="margin-top:12px;color:var(--teal)">🖱️ ESP32: ' + (s.esp_online ? I18N.t('stats.online') : I18N.t('stats.offline')) + '</p>';
     html += '<p style="color:var(--accent)">⚡ Workflow: ' + (s.workflow_running ? '執行中 (step ' + s.current_step + '/' + s.total_steps + ')' : '待命') + '</p>';
     $('stats-detail').innerHTML = html;
   } catch(e) {
-    $('stats-detail').innerHTML = '<span style="color:var(--red)">無法載入統計</span>';
+    $('stats-detail').innerHTML = '<span style="color:var(--red)">' + I18N.t('stats.error') + '</span>';
   }
 }
 
@@ -369,7 +649,7 @@ async function ytStart() {
       const r2 = await fetch('/api/youtube/status?' + Date.now());
       const d2 = await r2.json();
       if (d2.ready) {
-        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\'builder\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
+        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\\'builder\\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
         clearInterval(poll);
       }
     }, 3000);
@@ -389,9 +669,9 @@ async function refreshHW() {
     const r = await fetch('/api/hardware?' + Date.now());
     const d = await r.json();
     const on = d.esp_online;
-    $('hw-online').textContent = on ? '✅ 已連線' : '❌ 離線';
+    $('hw-online').textContent = on ? I18N.t('hw.online') : I18N.t('hw.offline');
     $('hw-online').style.color = on ? 'var(--green)' : 'var(--red)';
-    $('hw-port').textContent = on ? (d.port || 'COM?') : '未連接';
+    $('hw-port').textContent = on ? (d.port || 'COM?') : I18N.t('hw.disconnected');
     $('hw-latency').textContent = d.heartbeat_latency_ms ? d.heartbeat_latency_ms + 'ms' : '--';
     $('hw-uptime').textContent = d.uptime || '--';
     $('hw-move').textContent = d.actions?.move ?? 0;
@@ -400,7 +680,7 @@ async function refreshHW() {
     $('hw-combo').textContent = d.actions?.combo ?? 0;
     $('hw-extra').textContent = '總動作: ' + (d.total_actions || 0) + ' · 重連: ' + (d.reconnect_count || 0) + ' 次';
   } catch(e) {
-    $('hw-online').textContent = '❌ 無法連線';
+    $('hw-online').textContent = I18N.t('hw.error');
     $('hw-online').style.color = 'var(--red)';
   }
 }
@@ -409,7 +689,7 @@ async function refreshHW() {
 async function runAudit(mode) {
   const result = $('audit-result');
   result.style.display = 'block';
-  result.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">⏳ 審計中...</div>';
+  result.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">' + I18N.t('audit.running') + '</div>';
   try {
     const r = await fetch('/api/audit/' + mode + '?' + Date.now());
     const d = await r.json();
@@ -454,7 +734,136 @@ async function runAudit(mode) {
     html += '</div>';
     result.innerHTML = html;
   } catch(e) {
-    result.innerHTML = '<div style="padding:12px;color:var(--red);font-size:12px">❌ 審計失敗。只可在 esp32_agent.py HTTP server 下使用。</div>';
+    result.innerHTML = '<div style="padding:12px;color:var(--red);font-size:12px">' + I18N.t('audit.fail') + '</div>';
+  }
+}
+
+// License Management
+async function loadLicenseStatus() {
+  try {
+    const r = await fetch('/api/license/status?' + Date.now());
+    if (!r.ok) throw 0;
+    const s = await r.json();
+    renderLicense(s);
+  } catch(e) {
+    $('lic-tier').textContent = '⚠️ 無法載入授權狀態';
+    $('lic-tier').style.color = 'var(--red)';
+  }
+}
+
+function renderLicense(s) {
+  const activated = s.activated;
+  const tier = s.tier || 'Basic';
+  const expired = s.expired;
+
+  // Badge
+  $('lic-badge').textContent = activated ? '🔐' : '🔓';
+  $('lic-badge').style.background = activated
+    ? 'rgba(166,227,161,.2)'
+    : expired ? 'rgba(248,56,73,.15)' : 'rgba(249,226,175,.15)';
+
+  // Tier
+  $('lic-tier').textContent = activated
+    ? (tier === 'Pro' ? '🚀 ' + tier + ' 版' : '📦 ' + tier + ' 版')
+    : '📦 ' + tier + ' 版（未啟用）';
+  $('lic-tier').style.color = activated && tier === 'Pro' ? 'var(--green)' : activated ? 'var(--yellow)' : 'var(--muted)';
+
+  // Expiry
+  $('lic-expiry').textContent = s.expires_at
+    ? '到期 ' + s.expires_at.slice(0,10)
+    : tier === 'Basic' ? '永久免費' : '—';
+
+  // Detail
+  $('lic-detail').textContent = s.key ? '金鑰: ' + s.key : '設備: ' + (s.device_id || '');
+
+  // Status dot
+  const dot = $('lic-status-dot');
+  if (activated && tier === 'Pro') {
+    dot.style.background = 'var(--green)';
+  } else if (activated) {
+    dot.style.background = 'var(--yellow)';
+  } else {
+    dot.style.background = 'var(--red)';
+  }
+
+  // Show/hide activation area
+  $('lic-activate-area').style.display = activated ? 'none' : 'flex';
+
+  // Hide message
+  const msg = $('lic-msg');
+  msg.style.display = 'none';
+
+  // Load features
+  renderFeatures(tier, activated);
+}
+
+function renderFeatures(activeTier, activated) {
+  const features = [
+    {name: 'ESP32 HID 控制', basic: true, pro: true},
+    {name: 'SSE 實時事件推送', basic: true, pro: true},
+    {name: 'Web Dashboard + Workflow Builder', basic: true, pro: true},
+    {name: 'YouTube → Workflow', basic: true, pro: true},
+    {name: '單一 COM port', basic: true, pro: true, note: 'Basic'},
+    {name: '多 COM port 支援', basic: false, pro: true},
+    {name: 'Vision Engine (UIA/VLM)', basic: false, pro: true},
+    {name: '深度審計儀表板', basic: false, pro: true},
+    {name: 'SQLite 持久化統計', basic: false, pro: true},
+    {name: '優先技術支援', basic: false, pro: true},
+    {name: '授權期限', basic: '永久免費', pro: '按授權期限'},
+  ];
+
+  const isPro = activeTier === 'Pro' && activated;
+  let html = '';
+  for (const f of features) {
+    const enabled = isPro ? f.pro : f.basic;
+    const icon = enabled ? '✅' : '❌';
+    const val = f.note || (typeof f.basic === 'string' ? (isPro ? f.pro : f.basic) : '');
+    const color = enabled ? 'var(--green)' : 'var(--muted)';
+    html += '<div style="display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--border);font-size:10px">';
+    html += '<span style="flex-shrink:0;width:18px">' + icon + '</span>';
+    html += '<span style="flex:1;color:' + color + '">' + f.name + '</span>';
+    if (val) html += '<span style="color:var(--muted);font-size:9px">' + val + '</span>';
+    html += '</div>';
+  }
+  $('lic-feature-list').innerHTML = html;
+}
+
+async function activateLicense() {
+  const key = $('lic-input').value.trim();
+  const msg = $('lic-msg');
+  if (!key) {
+    msg.style.display = 'block';
+    msg.style.background = 'rgba(248,56,73,.1)';
+    msg.style.color = 'var(--red)';
+    msg.textContent = '請輸入授權金鑰 (格式: ESP32-XXXX-XXXX-XXXX-XXXX)';
+    return;
+  }
+  msg.style.display = 'block';
+  msg.style.background = 'rgba(249,226,175,.1)';
+  msg.style.color = 'var(--yellow)';
+  msg.textContent = '⏳ 正在啟用授權...';
+  try {
+    const r = await fetch('/api/license/activate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({key: key})
+    });
+    const result = await r.json();
+    if (result.success) {
+      msg.style.background = 'rgba(166,227,161,.1)';
+      msg.style.color = 'var(--green)';
+      msg.textContent = result.reason || '✅ 授權啟用成功';
+      $('lic-input').value = '';
+      setTimeout(loadLicenseStatus, 1000);
+    } else {
+      msg.style.background = 'rgba(248,56,73,.1)';
+      msg.style.color = 'var(--red)';
+      msg.textContent = '❌ ' + (result.reason || '啟用失敗');
+    }
+  } catch(e) {
+    msg.style.background = 'rgba(248,56,73,.1)';
+    msg.style.color = 'var(--red)';
+    msg.textContent = '❌ 請求失敗，請確認伺服器運行中';
   }
 }
 
@@ -468,6 +877,7 @@ function addDevLog(msg) {
 }
 
 // ============ INIT ============
+I18N.init();
 setInterval(() => { $('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
 const es = connectSSE();
 loadLog();

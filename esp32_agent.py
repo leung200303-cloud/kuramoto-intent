@@ -24,6 +24,11 @@ from datetime import datetime
 from urllib.parse import parse_qs, urlparse
 
 # ═══════════════════════════════════════════
+# LICENSE MODULE
+# ═══════════════════════════════════════════
+from license import check_license_status, activate_license, get_device_id
+
+# ═══════════════════════════════════════════
 # CONFIG
 # ═══════════════════════════════════════════
 VERSION = "1.0.0"
@@ -446,6 +451,49 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
+        # === LICENSE STATUS ===
+        if path == "/api/license/status":
+            self._json(check_license_status())
+            return
+
+        # === AUTO UPDATE ENDPOINTS ===
+        if path == "/api/update/check":
+            """檢查是否有新版本。GET. 回傳狀態同最新版本資訊。"""
+            try:
+                sys.path.insert(0, str(ROOT_DIR))
+                from updater import check_for_update
+                result = check_for_update(force=False)
+                self._json(result)
+            except Exception as e:
+                self._json({"status": "error", "message": f"更新檢查失敗: {e}"})
+            return
+
+        if path == "/api/update/apply":
+            """強制執行更新（適用於 major 強制更新 / minor-patch 直接更新）。
+               GET. 查詢參數 ?force=true 可繞過確認。
+            """
+            try:
+                qs = parse_qs(urlparse(self.path).query)
+                force = qs.get("force", [""])[0].lower() in ("true", "1", "yes")
+                sys.path.insert(0, str(ROOT_DIR))
+                from updater import apply_update_from_url
+                result = apply_update_from_url(force=force)
+
+                # 如果 update_type 係 major 但冇 force，返回 pending_approval
+                if result.get("status") == "pending_approval":
+                    self._json(result)
+                    return
+
+                # 如果更新成功，VERSION 已經改咗，重啟建議
+                if result["status"] == "ok" and result.get("update_available"):
+                    result["restart_required"] = True
+                    result["restart_hint"] = "請重啟 ESP32 Agent 以載入新版"
+
+                self._json(result)
+            except Exception as e:
+                self._json({"status": "error", "message": f"更新執行失敗: {e}"})
+            return
+
         # Static files
         if path == "/":
             path = "/app-shell.html"
@@ -522,6 +570,39 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             with sse_lock:
                 if client_queue in sse_clients:
                     sse_clients.remove(client_queue)
+
+    def do_POST(self):
+        """Handle POST requests — license activation."""
+        path = self.path.split("?")[0]
+
+        # 🛡️ Security check
+        ok, reason = security_check(self)
+        if not ok:
+            self.send_response(429 if "超限" in reason else 403)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "blocked", "reason": reason}, ensure_ascii=False).encode())
+            return
+
+        # Read body
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length) if content_length else b"{}"
+        try:
+            data = json.loads(body) if body else {}
+        except json.JSONDecodeError:
+            self._json({"success": False, "reason": "Invalid JSON body"})
+            return
+
+        if path == "/api/license/activate":
+            key = data.get("key", "").strip()
+            if not key:
+                self._json({"success": False, "reason": "請提供授權金鑰"})
+                return
+            result = activate_license(key)
+            self._json(result)
+            return
+
+        self._json({"error": "not found"})
 
     def _json(self, data):
         self.send_response(200)
