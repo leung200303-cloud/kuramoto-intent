@@ -76,6 +76,7 @@ def build():
         "--workpath", str(BUILD_DIR),
         "--specpath", str(ROOT),
         "--noconfirm",
+        "--icon", str(ROOT / "assets" / "icon.ico"),
     ]
 
     # Console / Windowed

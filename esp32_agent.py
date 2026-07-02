@@ -353,6 +353,44 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             self._json({"status": "ok", "command": cmd})
             return
 
+        # === SQLITE STATS ===
+        if path == "/api/stats/history":
+            qs = parse_qs(urlparse(self.path).query)
+            limit = min(int(qs.get("limit", ["50"])[0]), 500)
+            sys.path.insert(0, str(ROOT_DIR))
+            from workflow_esp32_agent import DB_FILE as _dbfile
+            import sqlite3
+            try:
+                conn = sqlite3.connect(str(_dbfile))
+                conn.row_factory = sqlite3.Row
+                c = conn.cursor()
+                c.execute("SELECT * FROM actions ORDER BY id DESC LIMIT ?", (limit,))
+                rows = [dict(r) for r in c.fetchall()]
+                c.execute("SELECT COUNT(*) as total FROM actions")
+                total = c.fetchone()["total"]
+                c.execute("SELECT status, COUNT(*) as cnt FROM actions GROUP BY status")
+                summary = {r["status"]: r["cnt"] for r in c.fetchall()}
+                conn.close()
+                self._json({"rows": rows, "total": total, "summary": summary})
+            except Exception as e:
+                self._json({"error": str(e), "rows": [], "total": 0})
+            return
+        if path == "/api/stats/workflows":
+            sys.path.insert(0, str(ROOT_DIR))
+            from workflow_esp32_agent import DB_FILE as _dbfile
+            import sqlite3
+            try:
+                conn = sqlite3.connect(str(_dbfile))
+                conn.row_factory = sqlite3.Row
+                c = conn.cursor()
+                c.execute("SELECT * FROM workflow_runs ORDER BY id DESC LIMIT 20")
+                rows = [dict(r) for r in c.fetchall()]
+                conn.close()
+                self._json(rows)
+            except Exception as e:
+                self._json({"error": str(e)})
+            return
+
         # === HARDWARE STATUS ===
         if path == "/api/hardware":
             self._json(get_hardware_status())

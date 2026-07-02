@@ -1,6 +1,6 @@
 {
   "mode": "深度審計",
-  "time": "2026-07-02T23:02:24.166255",
+  "time": "2026-07-02T23:04:15.165006",
   "pass": 40,
   "fail": 1,
   "skip": 0,
@@ -11,7 +11,7 @@
     {
       "name": "檔案存在: esp32_agent.py",
       "ok": true,
-      "detail": "16KB"
+      "detail": "17KB"
     },
     {
       "name": "檔案存在: workflow_esp32_agent.py",
@@ -21,7 +21,7 @@
     {
       "name": "檔案存在: app-shell.html",
       "ok": true,
-      "detail": "18KB"
+      "detail": "21KB"
     },
     {
       "name": "檔案存在: esp32-workflow-builder.html",

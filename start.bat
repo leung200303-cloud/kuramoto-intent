@@ -47,7 +47,15 @@ echo ✓ 依賴就緒
 
 :: ── Step 3: 啟動 ESP32 Agent ──
 echo [3/4] 🚀 啟動 ESP32 Agent 服務...
-start "ESP32 Agent" /B "%PYTHON%" "%ROOT%esp32_agent.py" --no-browser
+choice /C TN /N /M "[3/4] T:托盤模式(背景) / N:普通模式(有視窗)? " /T 5 /D N 2>nul
+if errorlevel 2 set TRAY=--tray
+if errorlevel 1 set TRAY=--tray
+if "%TRAY%"=="--tray" (
+    start "ESP32 Agent" /B "%PYTHON%" "%ROOT%tray.py"
+    echo   托盤模式已啟動 (右下角系統匣)
+) else (
+    start "ESP32 Agent" /B "%PYTHON%" "%ROOT%esp32_agent.py" --no-browser
+)
 if !errorlevel! neq 0 (
     echo ❌ 啟動失敗！
     pause

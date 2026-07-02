@@ -14,6 +14,9 @@ numpy>=1.24            # 數值計算 (np)
 # === 可選：語音 ===
 # edge-tts             # Edge TTS 語音朗讀（需要 ffmpeg 先有聲）
 
+# === 可選：系統托盤 ===
+pystray>=0.19           # 系統托盤圖標（後台駐留用）
+
 # === 可選：進階 ===
 # psutil                # 系統監控（CPU/GPU/RAM 顯示）
 # pywin32               # Windows UIA 自動化（vision_engine.py 需要）
