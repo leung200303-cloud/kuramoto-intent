@@ -1,0 +1,13 @@
+{
+  "rounds": 100,
+  "success_rate": 100.0,
+  "avg_latency_ms": 66,
+  "min_latency_ms": 60,
+  "max_latency_ms": 88,
+  "total_time_s": 39,
+  "vlm_checks_ok": 10,
+  "vlm_checks_fail": 0,
+  "heartbeats_ok": 53,
+  "heartbeats_fail": 4,
+  "total_sqlite_actions": 26
+}
