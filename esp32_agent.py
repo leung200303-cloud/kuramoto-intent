@@ -325,9 +325,18 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             self._json({"status": "ok", "command": cmd})
             return
 
-        # === AUDIT ENDPOINT ===
-        if path == "/api/audit":
-            self._json(self._run_audit())
+        # === AUDIT ENDPOINTS ===
+        if path == "/api/audit/daily":
+            sys.path.insert(0, str(ROOT_DIR))
+            from audit import run_audit as _run_audit
+            report = _run_audit(deep=False)
+            self._json(report)
+            return
+        if path == "/api/audit/deep":
+            sys.path.insert(0, str(ROOT_DIR))
+            from audit import run_audit as _run_audit
+            report = _run_audit(deep=True)
+            self._json(report)
             return
 
         # === VERSION INFO ===

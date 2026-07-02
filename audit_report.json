@@ -1,8 +1,230 @@
 {
   "mode": "深度審計",
-  "time": "2026-07-02T14:33:59.148115",
+  "time": "2026-07-02T23:02:24.166255",
   "pass": 40,
-  "fail": 0,
+  "fail": 1,
   "skip": 0,
-  "rate": "100%"
+  "total": 41,
+  "rate": "98%",
+  "score": "40/41",
+  "results": [
+    {
+      "name": "檔案存在: esp32_agent.py",
+      "ok": true,
+      "detail": "16KB"
+    },
+    {
+      "name": "檔案存在: workflow_esp32_agent.py",
+      "ok": true,
+      "detail": "28KB"
+    },
+    {
+      "name": "檔案存在: app-shell.html",
+      "ok": true,
+      "detail": "18KB"
+    },
+    {
+      "name": "檔案存在: esp32-workflow-builder.html",
+      "ok": true,
+      "detail": "48KB"
+    },
+    {
+      "name": "檔案存在: mobile.html",
+      "ok": true,
+      "detail": "8KB"
+    },
+    {
+      "name": "語法正確: audit.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: build.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: esp32_agent.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: github_auth_server.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: github_oauth_push.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: launcher.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: stress_test.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: test_long_workflow.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: test_suite.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: test_unity_compare.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: test_vision.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: vision_engine.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: workflow_esp32_agent.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: youtube_to_workflow.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: youtube_to_workflow_demo.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Script 配對: app-shell.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: dashboard.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: demo-recording.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: demo-showcase.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: esp32-agent-editor.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: esp32-workflow-builder.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: github_auth_popup.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: interactive-editor.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "Script 配對: landing.html",
+      "ok": true,
+      "detail": "0開/0關"
+    },
+    {
+      "name": "Script 配對: mobile.html",
+      "ok": true,
+      "detail": "1開/1關"
+    },
+    {
+      "name": "架構文檔: architecture.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "架構文檔: icon-recognition.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "執行日誌存在",
+      "ok": true,
+      "detail": "21 行"
+    },
+    {
+      "name": "✅ 成功率",
+      "ok": true,
+      "detail": "100%"
+    },
+    {
+      "name": "🧠 Brain 調用",
+      "ok": true,
+      "detail": "2 次"
+    },
+    {
+      "name": "👁️ Vision 調用",
+      "ok": true,
+      "detail": "1 次"
+    },
+    {
+      "name": "🖱️ Action 執行",
+      "ok": true,
+      "detail": "2 次"
+    },
+    {
+      "name": "近期錯誤率",
+      "ok": true,
+      "detail": "2 條 (最近50行)"
+    },
+    {
+      "name": "安全審計日誌",
+      "ok": true,
+      "detail": "20 條記錄"
+    },
+    {
+      "name": "  IP: 127.0.0.1",
+      "ok": true,
+      "detail": "20 次請求"
+    },
+    {
+      "name": "基線對照",
+      "ok": false,
+      "detail": "變更:4 新增:1 刪除:0"
+    }
+  ],
+  "items": [
+    {
+      "phase": "代碼掃描",
+      "pass": 15,
+      "fail": 0
+    },
+    {
+      "phase": "日誌分析",
+      "pass": 10,
+      "fail": 0
+    }
+  ],
+  "baseline": true
 }

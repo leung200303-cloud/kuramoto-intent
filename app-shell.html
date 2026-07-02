@@ -140,10 +140,13 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
     <div class="sec-layer"><span class="sec-dot on" id="sec-5"></span>🔐 Permission Check — operation whitelist</div>
     <p style="font-size:10px;color:var(--muted);margin-top:8px">✅ 五層全部啟用 · 開機預設 · 零配置</p>
 
-    <!-- Audit Panel -->
-    <h3 style="color:var(--yellow);margin:16px 0 8px">🔍 系統審計</h3>
-    <button class="btn" onclick="runAudit()" id="btn-audit">▶ 執行審計</button>
-    <div id="audit-result" style="margin-top:8px;font-family:monospace;font-size:10px;line-height:1.6;display:none"></div>
+    <!-- Audit Dashboard -->
+    <h3 style="color:var(--yellow);margin:16px 0 8px">🔍 審計儀表板</h3>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn" onclick="runAudit('daily')">📋 日常檢查</button>
+      <button class="btn go" onclick="runAudit('deep')">🔬 深度審計</button>
+    </div>
+    <div id="audit-result" style="display:none"></div>
 
     <!-- Hermes toggle (hidden) -->
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
@@ -316,38 +319,57 @@ async function quickPing() {
 
 function refreshAll() { loadLog(); loadStats(); quickPing(); }
 
-// Audit
-async function runAudit() {
-  const btn = $('btn-audit');
+// Audit Dashboard
+async function runAudit(mode) {
   const result = $('audit-result');
-  btn.textContent = '⏳ 審計中...';
-  btn.disabled = true;
   result.style.display = 'block';
-  result.innerHTML = '<span style="color:var(--muted)">掃描中...</span>';
+  result.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">⏳ 審計中...</div>';
   try {
-    const r = await fetch('/api/audit?' + Date.now());
+    const r = await fetch('/api/audit/' + mode + '?' + Date.now());
     const d = await r.json();
-    let html = '<div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px">';
-    html += '<b style="color:var(--accent)">📋 審計報告</b><br>';
-    html += '<span style="color:var(--muted)">' + d.timestamp + '</span><br><br>';
-    html += '🔌 ESP32: ' + (d.esp_online ? '<span style="color:var(--green)">✅ 在線</span>' : '<span style="color:var(--red)">❌ 離線</span>') + '<br>';
-    html += '⚡ Workflow: ' + (d.workflow_running ? '<span style="color:var(--yellow)">⏳ 執行中</span>' : '<span style="color:var(--green)">✅ 待命</span>') + '<br>';
-    html += '📦 Version: ' + d.version + '<br><br>';
-    html += '📁 檔案狀態:<br>';
-    for (const [f,ok] of Object.entries(d.files)) {
-      html += '&nbsp;&nbsp;' + (ok ? '✅' : '❌') + ' ' + f + '<br>';
+    let html = '<div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden">';
+
+    // Score banner
+    const pct = parseInt(d.rate);
+    const scoreColor = pct >= 90 ? 'var(--green)' : pct >= 70 ? 'var(--yellow)' : 'var(--red)';
+    html += '<div style="padding:16px;background:linear-gradient(135deg,#1a1a2e,#16213e);border-bottom:1px solid var(--border)">';
+    html += '<div style="display:flex;align-items:center;gap:16px">';
+    html += '<div style="width:64px;height:64px;border-radius:50%;border:4px solid ' + scoreColor + ';display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:' + scoreColor + '">' + d.score.split('/')[0] + '</div>';
+    html += '<div><div style="font-size:18px;font-weight:700;color:' + scoreColor + '">' + d.rate + '</div>';
+    html += '<div style="font-size:11px;color:var(--muted)">' + d.mode + ' · ' + d.time.slice(0,19).replace('T',' ') + '</div>';
+    html += '<div style="font-size:11px;color:var(--muted);margin-top:4px">✅ ' + d.pass + '  ❌ ' + d.fail + '  ⏭️ ' + d.skip + '</div></div></div></div>';
+
+    // Phase breakdown
+    if (d.items) for (const ph of d.items) {
+      const pc = ph.pass + ph.fail;
+      const pp = pc ? Math.round(ph.pass/pc*100) : 100;
+      html += '<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">';
+      html += '<div style="flex:1;font-size:12px;font-weight:600">' + ph.phase + '</div>';
+      html += '<div style="width:100px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden">';
+      html += '<div style="height:100%;width:' + pp + '%;background:' + (pp>=80?'var(--green)':pp>=50?'var(--yellow)':'var(--red)') + ';border-radius:3px;transition:.5s"></div></div>';
+      html += '<div style="font-size:11px;font-family:monospace;color:var(--muted)">' + ph.pass + '/' + pc + '</div></div>';
     }
-    html += '<br>📦 依賴狀態:<br>';
-    for (const [m,ok] of Object.entries(d.dependencies)) {
-      html += '&nbsp;&nbsp;' + (ok ? '✅' : '❌') + ' ' + m + '<br>';
+
+    // Detail items
+    if (d.results) {
+      html += '<div style="padding:12px 16px;border-bottom:1px solid var(--border)"><div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px">📋 詳細項目</div>';
+      for (const item of d.results) {
+        const ic = item.ok === true ? 'var(--green)' : item.ok === false ? 'var(--red)' : 'var(--muted)';
+        const ii = item.ok === true ? '✅' : item.ok === false ? '❌' : '⏭️';
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:10px;font-family:monospace">';
+        html += '<span style="flex-shrink:0">' + ii + '</span>';
+        html += '<span>' + item.name + '</span>';
+        if (item.detail) html += '<span style="color:var(--muted);margin-left:auto">' + item.detail + '</span>';
+        html += '</div>';
+      }
+      html += '</div>';
     }
+
     html += '</div>';
     result.innerHTML = html;
   } catch(e) {
-    result.innerHTML = '<span style="color:var(--red)">❌ 審計失敗。只可在 esp32_agent.py HTTP server 下使用。</span>';
+    result.innerHTML = '<div style="padding:12px;color:var(--red);font-size:12px">❌ 審計失敗。只可在 esp32_agent.py HTTP server 下使用。</div>';
   }
-  btn.textContent = '▶ 執行審計';
-  btn.disabled = false;
 }
 
 // Dev log helper
