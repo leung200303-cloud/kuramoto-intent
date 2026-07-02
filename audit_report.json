@@ -1,27 +1,27 @@
 {
-  "mode": "日常輕檢查",
-  "time": "2026-07-03T00:30:39.092595",
-  "pass": 43,
-  "fail": 1,
+  "mode": "深度審計",
+  "time": "2026-07-03T01:10:46.823779",
+  "pass": 49,
+  "fail": 3,
   "skip": 0,
-  "total": 44,
-  "rate": "98%",
-  "score": "43/44",
+  "total": 52,
+  "rate": "94%",
+  "score": "49/52",
   "results": [
     {
       "name": "檔案存在: esp32_agent.py",
       "ok": true,
-      "detail": "25KB"
+      "detail": "29KB"
     },
     {
       "name": "檔案存在: workflow_esp32_agent.py",
       "ok": true,
-      "detail": "28KB"
+      "detail": "30KB"
     },
     {
       "name": "檔案存在: app-shell.html",
       "ok": true,
-      "detail": "40KB"
+      "detail": "48KB"
     },
     {
       "name": "檔案存在: esp32-workflow-builder.html",
@@ -70,6 +70,11 @@
     },
     {
       "name": "語法正確: license.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語法正確: model_router.py",
       "ok": true,
       "detail": ""
     },
@@ -221,12 +226,47 @@
     {
       "name": "安全審計日誌",
       "ok": true,
-      "detail": "89 條記錄"
+      "detail": "581 條記錄"
     },
     {
       "name": "  IP: 127.0.0.1",
+      "ok": false,
+      "detail": "581 次請求"
+    },
+    {
+      "name": "基線對照",
+      "ok": false,
+      "detail": "變更:7 新增:6 刪除:0"
+    },
+    {
+      "name": "Git HEAD~1→HEAD 改動檔案",
       "ok": true,
-      "detail": "89 次請求"
+      "detail": "3 個檔案"
+    },
+    {
+      "name": "pyserial 環境一致性",
+      "ok": true,
+      "detail": ".venv=3.5 與 system=3.5 一致"
+    },
+    {
+      "name": "model_router 函數隔離",
+      "ok": true,
+      "detail": "cloud_refs=5 local_refs=8 ✅ 隔離良好"
+    },
+    {
+      "name": "esp32_agent 模型路由引用",
+      "ok": true,
+      "detail": "MODE_CLOUD=4 MODE_LOCAL=3 model_router引=8"
+    },
+    {
+      "name": "vision_engine VLM 隔離",
+      "ok": true,
+      "detail": "HoloVLM=✅ 存在 cloud_API=✅ 乾淨"
+    },
+    {
+      "name": "雙模型分支隔離總評",
+      "ok": true,
+      "detail": "✅ cloud ↔ local 完全隔離，無交叉污染"
     }
   ],
   "items": [
@@ -240,5 +280,6 @@
       "pass": 10,
       "fail": 0
     }
-  ]
+  ],
+  "baseline": true
 }
