@@ -75,14 +75,16 @@ def parse_stats():
 
 
 def check_esp32():
-    """Quick ESP32 presence check."""
+    """Quick ESP32 presence check (True/False)"""
     try:
         import serial.tools.list_ports
         for p in serial.tools.list_ports.comports():
             if p.vid == 0x303A and p.pid == 0x1001:
                 return True
-    except:
-        pass
+    except ImportError:
+        print("  ⚠️ check_esp32: pyserial not installed")
+    except Exception as e:
+        print(f"  ⚠️ check_esp32: {e}")
     return False
 
 

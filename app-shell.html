@@ -492,7 +492,7 @@ function connectSSE() {
       const m = JSON.parse(e.data);
       state.events.push(m.type);
       if (state.events.length > 20) state.events.shift();
-      $('sb-event').textContent = I18N.t('sb.event');
+      $('sb-event').textContent = I18N.t('sb.event') + ' ' + m.type;
 
       switch(m.type) {
         case 'connected':
@@ -649,7 +649,7 @@ async function ytStart() {
       const r2 = await fetch('/api/youtube/status?' + Date.now());
       const d2 = await r2.json();
       if (d2.ready) {
-        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\\'builder\\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
+        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\'builder\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
         clearInterval(poll);
       }
     }, 3000);

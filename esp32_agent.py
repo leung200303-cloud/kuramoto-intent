@@ -148,13 +148,16 @@ def get_local_ip():
 
 
 def check_esp32():
+    """Detect ESP32-S3 COM port (returns device name or None)"""
     try:
         import serial.tools.list_ports
         for p in serial.tools.list_ports.comports():
             if p.vid == 0x303A and p.pid == 0x1001:
                 return p.device
-    except:
-        pass
+    except ImportError:
+        print("  ⚠️ check_esp32: pyserial not installed")
+    except Exception as e:
+        print(f"  ⚠️ check_esp32: {e}")
     return None
 
 
