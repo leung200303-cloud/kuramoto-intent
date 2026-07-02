@@ -81,6 +81,7 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
   <div class="tab" data-page="builder">🔀 Workflow Builder</div>
   <div class="tab" data-page="log">📜 Log</div>
   <div class="tab" data-page="stats">📈 Stats</div>
+  <div class="tab" data-page="hardware" style="color:var(--teal)">🔌 Hardware</div>
   <div class="tab" data-page="settings">⚙️ Settings</div>
 </div>
 
@@ -120,6 +121,29 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
       <h3 style="color:var(--accent);margin-bottom:12px">📈 系統統計</h3>
       <p id="stats-detail" style="color:var(--muted)">載入中...</p>
     </div>
+  </div>
+
+  <!-- HARDWARE MONITOR -->
+  <div class="page" id="page-hardware" style="padding:20px">
+    <h3 style="color:var(--teal);margin-bottom:12px">🔌 硬體監控</h3>
+    <div id="hw-status" style="margin-bottom:12px">
+      <div class="stat-cards" style="padding:0">
+        <div class="stat-card"><div class="sc-label">🔗 連線狀態</div><div class="sc-value" id="hw-online" style="font-size:20px">檢測中...</div><div class="sc-sub" id="hw-port">--</div></div>
+        <div class="stat-card"><div class="sc-label">💓 心跳延遲</div><div class="sc-value c-action" id="hw-latency" style="font-size:20px">--</div><div class="sc-sub">ms</div></div>
+        <div class="stat-card"><div class="sc-label">⏱️ 運行時間</div><div class="sc-value" id="hw-uptime" style="font-size:20px">--</div><div class="sc-sub">伺服器已運行</div></div>
+      </div>
+      <div class="stat-cards" style="padding:0;margin-top:8px">
+        <div class="stat-card"><div class="sc-label">🖱️ 滑鼠移動</div><div class="sc-value c-brain" id="hw-move" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
+        <div class="stat-card"><div class="sc-label">🖱️ 滑鼠點擊</div><div class="sc-value c-vision" id="hw-click" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
+        <div class="stat-card"><div class="sc-label">⌨️ 鍵盤輸入</div><div class="sc-value c-action" id="hw-type" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
+        <div class="stat-card"><div class="sc-label">🔢 快捷鍵</div><div class="sc-value c-ok" id="hw-combo" style="font-size:20px">0</div><div class="sc-sub">次</div></div>
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px">
+      <button class="btn" onclick="refreshHW()">🔄 刷新</button>
+      <button class="btn go" onclick="refreshHW();setInterval(refreshHW, 3000)">▶ 自動刷新 (3s)</button>
+    </div>
+    <p style="font-size:10px;color:var(--muted);margin-top:8px" id="hw-extra"></p>
   </div>
 
   <!-- SETTINGS -->
@@ -248,6 +272,7 @@ document.querySelectorAll('.tab').forEach(t => {
       $('iframe-builder').src = 'esp32-workflow-builder.html';
     if (t.dataset.page === 'log') loadLog();
     if (t.dataset.page === 'stats') loadStats();
+    if (t.dataset.page === 'hardware') refreshHW();
   });
 });
 
@@ -318,6 +343,28 @@ async function quickPing() {
 }
 
 function refreshAll() { loadLog(); loadStats(); quickPing(); }
+
+// Hardware monitor
+async function refreshHW() {
+  try {
+    const r = await fetch('/api/hardware?' + Date.now());
+    const d = await r.json();
+    const on = d.esp_online;
+    $('hw-online').textContent = on ? '✅ 已連線' : '❌ 離線';
+    $('hw-online').style.color = on ? 'var(--green)' : 'var(--red)';
+    $('hw-port').textContent = on ? (d.port || 'COM?') : '未連接';
+    $('hw-latency').textContent = d.heartbeat_latency_ms ? d.heartbeat_latency_ms + 'ms' : '--';
+    $('hw-uptime').textContent = d.uptime || '--';
+    $('hw-move').textContent = d.actions?.move ?? 0;
+    $('hw-click').textContent = d.actions?.click ?? 0;
+    $('hw-type').textContent = d.actions?.type ?? 0;
+    $('hw-combo').textContent = d.actions?.combo ?? 0;
+    $('hw-extra').textContent = '總動作: ' + (d.total_actions || 0) + ' · 重連: ' + (d.reconnect_count || 0) + ' 次';
+  } catch(e) {
+    $('hw-online').textContent = '❌ 無法連線';
+    $('hw-online').style.color = 'var(--red)';
+  }
+}
 
 // Audit Dashboard
 async function runAudit(mode) {

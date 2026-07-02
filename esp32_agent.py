@@ -38,6 +38,34 @@ if "--port" in sys.argv:
 NO_BROWSER = "--no-browser" in sys.argv
 DEV_MODE = "--dev" in sys.argv
 
+# === HARDWARE MONITOR ===
+_hw_stats = {
+    "actions": {"move": 0, "click": 0, "type": 0, "combo": 0},
+    "heartbeat_latency_ms": 0,
+    "last_pong_age_s": 0,
+    "reconnect_count": 0,
+    "uptime_s": 0,
+    "_start": time.time(),
+}
+
+def track_action(atype):
+    if atype in _hw_stats["actions"]:
+        _hw_stats["actions"][atype] += 1
+
+def get_hardware_status():
+    _hw_stats["last_pong_age_s"] = _hw_stats.get("_last_pong", 0)
+    _hw_stats["uptime_s"] = int(time.time() - _hw_stats["_start"])
+    esp_port = check_esp32()
+    return {
+        "esp_online": esp_port is not None,
+        "port": esp_port,
+        "actions": dict(_hw_stats["actions"]),
+        "total_actions": sum(_hw_stats["actions"].values()),
+        "uptime_s": _hw_stats["uptime_s"],
+        "uptime": f"{_hw_stats['uptime_s']//60}m {_hw_stats['uptime_s']%60}s",
+        "reconnect_count": _hw_stats.get("reconnect_count", 0),
+    }
+
 # === WORKFLOW STATE (節點驅動核心) ===
 workflow_state = {
     "running": False,
@@ -323,6 +351,11 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             cmd = qs.get("cmd", [""])[0]
             push_event("task", {"command": cmd})
             self._json({"status": "ok", "command": cmd})
+            return
+
+        # === HARDWARE STATUS ===
+        if path == "/api/hardware":
+            self._json(get_hardware_status())
             return
 
         # === AUDIT ENDPOINTS ===
