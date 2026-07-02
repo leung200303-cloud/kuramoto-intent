@@ -529,6 +529,43 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
+        # === DEV MODE ENDPOINTS (僅 --dev 模式可用) ===
+        if path.startswith("/api/dev/"):
+            if not DEV_MODE:
+                self.send_response(403)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "blocked", "reason": "開發模式未啟用 (需 --dev flag)"}, ensure_ascii=False).encode())
+                return
+
+            if path == "/api/dev/status":
+                self._json({"dev_mode": DEV_MODE})
+                return
+
+            if path == "/api/dev/traceability":
+                fpath = ROOT_DIR / "traceability.md"
+                content = fpath.read_text(encoding="utf-8") if fpath.exists() else "# traceability.md 不存在"
+                self._json({"content": content, "path": "traceability.md"})
+                return
+
+            if path == "/api/dev/changelog":
+                fpath = ROOT_DIR / "change_log.md"
+                content = fpath.read_text(encoding="utf-8") if fpath.exists() else "# change_log.md 不存在"
+                self._json({"content": content, "path": "change_log.md"})
+                return
+
+            if path == "/api/dev/gitlog":
+                try:
+                    result = subprocess.run(
+                        ["git", "log", "--oneline", "-50"],
+                        capture_output=True, text=True, cwd=str(ROOT_DIR), timeout=10
+                    )
+                    lines = result.stdout.strip().split("\n") if result.stdout.strip() else []
+                    self._json({"log": lines, "count": len(lines)})
+                except Exception as e:
+                    self._json({"log": [], "error": str(e), "count": 0})
+                return
+
         # === MODEL ROUTER STATUS ===
         if path == "/api/model/status":
             status = model_router.get_status()

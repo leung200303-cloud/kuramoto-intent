@@ -42,6 +42,10 @@ build/
 *.exe
 ESP32_Agent_Setup.exe
 
+# Dev docs (出 release 唔跟)
+traceability.md
+change_log.md
+
 # Large binaries
 *.mp4
 *.jpg

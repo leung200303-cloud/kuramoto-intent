@@ -69,6 +69,39 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
 select.lang-select{background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:4px 8px;font-size:11px;cursor:pointer;outline:none}
 select.lang-select:focus{border-color:var(--accent)}
 .model-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(203,166,247,.15);color:var(--accent);transition:.3s;display:inline-flex;align-items:center;gap:4px}
+
+/* Dev modal */
+#dev-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+#dev-overlay.show{display:flex;opacity:1}
+#dev-modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:90vw;height:85vh;max-width:1000px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#dev-modal-head{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+#dev-modal-head .dev-title{font-weight:700;font-size:14px;color:var(--accent);flex:1}
+#dev-modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:4px}
+#dev-modal-close:hover{color:var(--text);background:var(--bg)}
+#dev-tabs{display:flex;flex-shrink:0;padding:0 16px;border-bottom:1px solid var(--border);gap:4px}
+.dev-tab{padding:8px 16px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:.15s}
+.dev-tab:hover{color:var(--text)}
+.dev-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+#dev-search-wrap{padding:10px 16px;flex-shrink:0}
+#dev-search{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:11px;outline:none}
+#dev-search:focus{border-color:var(--accent)}
+#dev-body{flex:1;overflow-y:auto;padding:12px 16px}
+.dev-panel{display:none}
+.dev-panel.active{display:block}
+.dev-collapse{margin-bottom:8px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.dev-collapse-head{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text);background:var(--bg);user-select:none;transition:.15s}
+.dev-collapse-head:hover{background:rgba(203,166,247,.08)}
+.dev-collapse-head .arrow{color:var(--muted);font-size:9px;transition:transform .2s;flex-shrink:0}
+.dev-collapse-head .arrow.open{transform:rotate(90deg)}
+.dev-collapse-body{display:none;padding:10px 12px;font-size:10px;font-family:monospace;line-height:1.7;color:var(--muted);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto}
+.dev-collapse-body.open{display:block}
+.dev-collapse-body .hl{background:rgba(203,166,247,.2);color:var(--accent);border-radius:2px;padding:0 2px}
+.dev-archive-boundary{border-top:2px dashed var(--yellow);margin:12px 0;padding-top:12px;position:relative}
+.dev-archive-boundary::before{content:"📦 歸檔區 — 超過30日";position:absolute;top:-10px;right:12px;background:var(--panel);padding:0 8px;font-size:9px;color:var(--yellow);font-weight:600}
+.dev-git-row{padding:3px 0;font-size:10px;font-family:monospace;color:var(--text);border-bottom:1px solid rgba(255,255,255,.03)}
+.dev-git-row .dev-git-hash{color:var(--accent);font-weight:600;margin-right:8px}
+.dev-git-row .dev-git-msg{color:var(--text)}
+.dev-count-badge{font-size:9px;padding:1px 6px;border-radius:8px;background:rgba(203,166,247,.12);color:var(--accent);margin-left:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -78,7 +111,10 @@ select.lang-select:focus{border-color:var(--accent)}
   <div class="logo"><div class="dot"></div>ESP32 Agent</div>
   <span class="esp-status esp-offline" id="esp-badge" data-i18n="esp.offline">● ESP32 離線</span>
   <span class="model-badge" id="model-badge">☁️ DeepSeek</span>
-  <span style="margin-left:auto;font-size:10px;color:var(--muted)" id="clock">--:--:--</span>
+  <span style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <button id="dev-btn" style="display:none;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;border-radius:4px;padding:2px 8px;font-size:13px;line-height:1" title="開發者工具">🔎</button>
+    <span style="font-size:10px;color:var(--muted)" id="clock">--:--:--</span>
+  </span>
 </div>
 
 <!-- TABS -->
@@ -269,6 +305,29 @@ select.lang-select:focus{border-color:var(--accent)}
   </div>
 </div>
 
+<!-- DEV MODAL (開發者工具) -->
+<div id="dev-overlay" onclick="if(event.target===this)closeDevModal()">
+  <div id="dev-modal">
+    <div id="dev-modal-head">
+      <div class="dev-title" data-i18n="dev.title">🔎 開發者工具</div>
+      <button id="dev-modal-close" onclick="closeDevModal()">✕</button>
+    </div>
+    <div id="dev-tabs">
+      <div class="dev-tab active" data-dev-tab="trace" data-i18n="dev.tab.trace" onclick="switchDevTab('trace')">📐 模塊架構速覽</div>
+      <div class="dev-tab" data-dev-tab="changelog" data-i18n="dev.tab.changelog" onclick="switchDevTab('changelog')">📝 修改變更摘要</div>
+      <div class="dev-tab" data-dev-tab="gitlog" data-i18n="dev.tab.gitlog" onclick="switchDevTab('gitlog')">🔗 Git log</div>
+    </div>
+    <div id="dev-search-wrap">
+      <input id="dev-search" type="text" data-i18n="dev.search.placeholder" placeholder="🔍 搜尋關鍵詞..." oninput="filterDevContent()">
+    </div>
+    <div id="dev-body">
+      <div class="dev-panel active" id="dev-panel-trace"><div style="text-align:center;color:var(--muted);padding:20px;font-size:11px" data-i18n="dev.loading">載入中...</div></div>
+      <div class="dev-panel" id="dev-panel-changelog"><div style="text-align:center;color:var(--muted);padding:20px;font-size:11px" data-i18n="dev.loading">載入中...</div></div>
+      <div class="dev-panel" id="dev-panel-gitlog"><div style="text-align:center;color:var(--muted);padding:20px;font-size:11px" data-i18n="dev.loading">載入中...</div></div>
+    </div>
+  </div>
+</div>
+
 <!-- STATUS BAR -->
 <div id="statusbar">
   <span data-i18n="sb.title">🖥️ ESP32 Agent v1.0</span>
@@ -382,6 +441,21 @@ const I18N_LANGS = {
     'sb.title': '🖥️ ESP32 Agent v1.0',
     'sb.engine.connecting': '引擎: SSE 連線中...',
     'sb.event': '最後事件: --',
+
+    'dev.title': '🔎 開發者工具',
+    'dev.tab.trace': '📐 模塊架構速覽',
+    'dev.tab.changelog': '📝 修改變更摘要',
+    'dev.tab.gitlog': '🔗 Git log',
+    'dev.search.placeholder': '🔍 搜尋關鍵詞...',
+    'dev.loading': '載入中...',
+    'dev.error': '❌ 載入失敗，需在 --dev 模式下運行',
+    'dev.collapse.arch': '📦 架構模塊',
+    'dev.collapse.deps': '🔗 依賴圖譜',
+    'dev.collapse.models': '🧠 雙模型分支',
+    'dev.collapse.all': '📋 全部提交',
+    'dev.collapse.recent30': '📅 最近30日',
+    'dev.collapse.archived': '📦 歸檔',
+    'dev.empty': '沒有符合的結果',
   },
   'en': {
     'esp.offline': '● ESP32 Offline',
@@ -485,6 +559,21 @@ const I18N_LANGS = {
     'sb.title': '🖥️ ESP32 Agent v1.0',
     'sb.engine.connecting': 'Engine: SSE connecting...',
     'sb.event': 'Last event: --',
+
+    'dev.title': '🔎 Dev Tools',
+    'dev.tab.trace': '📐 Module Architecture',
+    'dev.tab.changelog': '📝 Change Log',
+    'dev.tab.gitlog': '🔗 Git Log',
+    'dev.search.placeholder': '🔍 Search keywords...',
+    'dev.loading': 'Loading...',
+    'dev.error': '❌ Failed to load, requires --dev mode',
+    'dev.collapse.arch': '📦 Architecture Modules',
+    'dev.collapse.deps': '🔗 Dependency Graph',
+    'dev.collapse.models': '🧠 Dual Model Branches',
+    'dev.collapse.all': '📋 All Commits',
+    'dev.collapse.recent30': '📅 Last 30 Days',
+    'dev.collapse.archived': '📦 Archived',
+    'dev.empty': 'No matching results',
   }
 };
 
@@ -526,6 +615,8 @@ const I18N = {
     if (ytInput) ytInput.placeholder = this.t('yt.placeholder');
     const cmdInput = document.getElementById('cmd-input');
     if (cmdInput) cmdInput.placeholder = this.t('cmd.placeholder');
+    const devSearch = document.getElementById('dev-search');
+    if (devSearch) devSearch.placeholder = this.t('dev.search.placeholder');
     this.apply();
   },
 
@@ -542,6 +633,8 @@ const I18N = {
     // Update placeholder separately
     const ytInput = document.getElementById('yt-url');
     if (ytInput) ytInput.placeholder = this.t('yt.placeholder');
+    const devSearch = document.getElementById('dev-search');
+    if (devSearch) devSearch.placeholder = this.t('dev.search.placeholder');
   }
 };
 
@@ -1069,6 +1162,240 @@ async function switchModelMode(mode) {
   }
 }
 
+// ============ DEV MODAL (開發者工具，僅 --dev 模式) ============
+let devDataCache = {};
+
+async function openDevModal() {
+  const overlay = document.getElementById('dev-overlay');
+  overlay.classList.add('show');
+  // Reset to first tab
+  switchDevTab('trace');
+  document.getElementById('dev-search').value = '';
+  // Load all panels
+  loadDevTrace();
+  loadDevChangelog();
+  loadDevGitlog();
+}
+
+function closeDevModal() {
+  document.getElementById('dev-overlay').classList.remove('show');
+}
+
+function switchDevTab(name) {
+  document.querySelectorAll('.dev-tab').forEach(t => t.classList.toggle('active', t.dataset.devTab === name));
+  document.querySelectorAll('.dev-panel').forEach(p => p.classList.toggle('active', p.id === 'dev-panel-' + name));
+  // Re-apply filter on switch
+  filterDevContent();
+}
+
+function toggleDevCollapse(head) {
+  const arrow = head.querySelector('.arrow');
+  const body = head.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function filterDevContent() {
+  const q = (document.getElementById('dev-search').value || '').toLowerCase().trim();
+  const activePanel = document.querySelector('.dev-panel.active');
+  if (!activePanel) return;
+  
+  if (!q) {
+    // Show all collapse bodies but keep their open/closed state by resetting
+    activePanel.querySelectorAll('.dev-collapse-body').forEach(b => {
+      // Only show bodies that are explicitly "open"
+      if (b.classList.contains('open')) b.style.display = 'block';
+      else b.style.display = 'none';
+      b.style.removeProperty('display');
+    });
+    activePanel.querySelectorAll('.dev-collapse').forEach(c => c.style.display = '');
+    return;
+  }
+  
+  // Filter mode: show collapsed blocks and match
+  activePanel.querySelectorAll('.dev-collapse').forEach(c => {
+    const text = c.textContent.toLowerCase();
+    c.style.display = text.includes(q) ? '' : 'none';
+  });
+  activePanel.querySelectorAll('.dev-collapse-body').forEach(b => {
+    b.classList.add('open');
+    b.style.display = 'block';
+  });
+  activePanel.querySelectorAll('.dev-collapse-head .arrow').forEach(a => a.classList.add('open'));
+}
+
+async function loadDevTrace() {
+  const panel = document.getElementById('dev-panel-trace');
+  panel.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:11px">' + I18N.t('dev.loading') + '</div>';
+  try {
+    const r = await fetch('/api/dev/traceability?' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    // Parse markdown into collapsible sections
+    const lines = (d.content || '').split('\n');
+    const sections = [];
+    let current = null;
+    for (const line of lines) {
+      if (line.startsWith('## ')) {
+        if (current) sections.push(current);
+        current = {title: line.replace(/^##\s*/, ''), body: []};
+      } else if (current) {
+        current.body.push(line);
+      }
+    }
+    if (current) sections.push(current);
+    
+    let html = '';
+    for (const sec of sections) {
+      const bodyText = sec.body.join('\n').trim();
+      if (!bodyText) continue;
+      html += '<div class="dev-collapse">';
+      html += '<div class="dev-collapse-head" onclick="toggleDevCollapse(this)">';
+      html += '<span class="arrow">▶</span>';
+      html += '<span>' + escHtml(sec.title) + '</span>';
+      html += '</div>';
+      html += '<div class="dev-collapse-body">' + escHtml(bodyText) + '</div>';
+      html += '</div>';
+    }
+    panel.innerHTML = html || '<div style="padding:20px;color:var(--muted);font-size:11px;text-align:center">' + I18N.t('dev.empty') + '</div>';
+  } catch(e) {
+    panel.innerHTML = '<div style="padding:20px;color:var(--red);font-size:11px;text-align:center">' + I18N.t('dev.error') + '</div>';
+  }
+}
+
+async function loadDevChangelog() {
+  const panel = document.getElementById('dev-panel-changelog');
+  panel.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:11px">' + I18N.t('dev.loading') + '</div>';
+  try {
+    const r = await fetch('/api/dev/changelog?' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const lines = (d.content || '').split('\n');
+    
+    // Parse table rows from markdown
+    const rows = [];
+    let inTable = false;
+    for (const line of lines) {
+      if (line.startsWith('|') && line.includes('---')) { inTable = true; continue; }
+      if (inTable && line.startsWith('|')) {
+        const cols = line.split('|').map(c => c.trim()).filter(c => c);
+        if (cols.length >= 5) {
+          rows.push({num: cols[0], time: cols[1], file: cols[2], summary: cols[3], scope: cols[4], test: cols[5] || ''});
+        }
+      }
+    }
+    
+    // Split by 30-day boundary
+    const now = Date.now();
+    const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+    const recent = [], archived = [];
+    for (const row of rows) {
+      try {
+        const t = new Date(row.time.replace(/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}).*/, '$1T$2:00')).getTime();
+        if (now - t < thirtyDays) recent.push(row);
+        else archived.push(row);
+      } catch(e) {
+        recent.push(row);
+      }
+    }
+    
+    function renderRowTable(rdata, label) {
+      if (!rdata.length) return '';
+      let h = '<div class="dev-collapse">';
+      h += '<div class="dev-collapse-head" onclick="toggleDevCollapse(this)">';
+      h += '<span class="arrow">▶</span>';
+      h += '<span>' + label + ' <span class="dev-count-badge">' + rdata.length + '</span></span>';
+      h += '</div>';
+      h += '<div class="dev-collapse-body" style="white-space:normal;font-size:10px">';
+      for (const row of rdata) {
+        h += '<div style="padding:6px 0;border-bottom:1px solid var(--border)">';
+        h += '<div style="display:flex;gap:8px;align-items:flex-start">';
+        h += '<span style="color:var(--accent);font-weight:600;flex-shrink:0">#' + escHtml(row.num) + '</span>';
+        h += '<span style="color:var(--muted);flex-shrink:0;font-size:9px">' + escHtml(row.time) + '</span>';
+        h += '</div>';
+        h += '<div style="margin-top:2px;color:var(--text)"><strong>' + escHtml(row.summary) + '</strong></div>';
+        h += '<div style="color:var(--muted);font-size:9px;margin-top:2px">📁 ' + escHtml(row.file) + ' · 🎯 ' + escHtml(row.scope) + '</div>';
+        h += '</div>';
+      }
+      h += '</div></div>';
+      return h;
+    }
+    
+    let html = renderRowTable(recent, I18N.t('dev.collapse.recent30'));
+    if (archived.length) {
+      html += '<div class="dev-archive-boundary"></div>';
+      html += renderRowTable(archived, I18N.t('dev.collapse.archived'));
+    }
+    panel.innerHTML = html || '<div style="padding:20px;color:var(--muted);font-size:11px;text-align:center">' + I18N.t('dev.empty') + '</div>';
+  } catch(e) {
+    panel.innerHTML = '<div style="padding:20px;color:var(--red);font-size:11px;text-align:center">' + I18N.t('dev.error') + '</div>';
+  }
+}
+
+async function loadDevGitlog() {
+  const panel = document.getElementById('dev-panel-gitlog');
+  panel.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:11px">' + I18N.t('dev.loading') + '</div>';
+  try {
+    const r = await fetch('/api/dev/gitlog?' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const logLines = d.log || [];
+    
+    // Parse git log lines: "abc1234 commit message"
+    const commits = logLines.map(line => {
+      const m = line.match(/^([a-f0-9]+)\s+(.*)/);
+      return m ? {hash: m[1], msg: m[2]} : {hash: '', msg: line};
+    });
+    
+    function renderGitTable(data, label) {
+      if (!data.length) return '';
+      let h = '<div class="dev-collapse">';
+      h += '<div class="dev-collapse-head" onclick="toggleDevCollapse(this)">';
+      h += '<span class="arrow">▶</span>';
+      h += '<span>' + label + ' <span class="dev-count-badge">' + data.length + '</span></span>';
+      h += '</div>';
+      h += '<div class="dev-collapse-body" style="white-space:normal;font-size:10px;font-family:monospace">';
+      for (const c of data) {
+        h += '<div class="dev-git-row">';
+        h += '<span class="dev-git-hash">' + escHtml(c.hash) + '</span>';
+        h += '<span class="dev-git-msg">' + escHtml(c.msg) + '</span>';
+        h += '</div>';
+      }
+      h += '</div></div>';
+      return h;
+    }
+    
+    let html = renderGitTable(commits, I18N.t('dev.collapse.all'));
+    panel.innerHTML = html || '<div style="padding:20px;color:var(--muted);font-size:11px;text-align:center">' + I18N.t('dev.empty') + '</div>';
+  } catch(e) {
+    panel.innerHTML = '<div style="padding:20px;color:var(--red);font-size:11px;text-align:center">' + I18N.t('dev.error') + '</div>';
+  }
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Check dev mode on init and show dev button
+async function checkDevMode() {
+  try {
+    const r = await fetch('/api/dev/status?' + Date.now());
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.dev_mode) {
+      const btn = document.getElementById('dev-btn');
+      if (btn) {
+        btn.style.display = '';
+        btn.addEventListener('click', openDevModal);
+      }
+    }
+  } catch(e) {
+    // Dev mode not available — button stays hidden
+  }
+}
+
 // ============ INIT ============
 I18N.init();
 setInterval(() => { $('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
@@ -1076,6 +1403,7 @@ const es = connectSSE();
 loadLog();
 quickPing();
 loadModelStatus();
+checkDevMode();
 modelStatusInterval = setInterval(loadModelStatus, 30000);
 
 // Hermes toggle
