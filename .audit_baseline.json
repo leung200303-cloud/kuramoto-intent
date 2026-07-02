@@ -1,24 +1,29 @@
 {
   "files": {
     "audit.py": 8930,
-    "esp32_agent.py": 12913,
+    "esp32_agent.py": 13791,
     "github_auth_server.py": 2402,
     "github_oauth_push.py": 5638,
     "launcher.py": 6980,
+    "stress_test.py": 4934,
+    "test_long_workflow.py": 11574,
     "test_suite.py": 10541,
-    "workflow_esp32_agent.py": 12452,
+    "test_unity_compare.py": 10685,
+    "test_vision.py": 10098,
+    "vision_engine.py": 20713,
+    "workflow_esp32_agent.py": 29513,
     "youtube_to_workflow.py": 10943,
     "youtube_to_workflow_demo.py": 5538,
-    "app-shell.html": 18585,
+    "app-shell.html": 15559,
     "dashboard.html": 13089,
     "demo-recording.html": 10479,
     "demo-showcase.html": 14507,
-    "esp32-agent-editor.html": 29825,
-    "esp32-workflow-builder.html": 45806,
+    "esp32-agent-editor.html": 29828,
+    "esp32-workflow-builder.html": 49893,
     "github_auth_popup.html": 3440,
     "interactive-editor.html": 15090,
     "landing.html": 11454,
-    "mobile.html": 8716
+    "mobile.html": 8913
   },
-  "time": "2026-07-01T14:46:09.780625"
+  "time": "2026-07-02T14:16:38.057649"
 }
