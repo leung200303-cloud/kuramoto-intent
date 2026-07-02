@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Agent · GitHub 授權</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0d1117;color:#c9d1d9;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:32px;width:420px;text-align:center}
+  h1{font-size:20px;margin-bottom:8px;color:#a78bfa}
+  p{font-size:13px;color:#8b949e;margin-bottom:20px;line-height:1.6}
+  .steps{text-align:left;font-size:12px;color:#8b949e;margin-bottom:20px;line-height:2}
+  .steps span{color:#4ade80;font-weight:700;margin-right:8px}
+  a{color:#58a6fa;text-decoration:none}
+  a:hover{text-decoration:underline}
+  textarea{width:100%;height:60px;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#c9d1d9;padding:10px;font-family:monospace;font-size:11px;resize:none;margin-bottom:12px}
+  textarea:focus{outline:none;border-color:#a78bfa}
+  button{width:100%;padding:12px;background:#a78bfa;color:#000;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+  button:hover{background:#c4b5fd;transform:scale(1.02)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .note{font-size:10px;color:#555;margin-top:12px}
+  .done{display:none;color:#4ade80;font-size:14px;font-weight:700;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⚡ ESP32 Agent</h1>
+  <p>需要 GitHub 授權以自動建立 Repo 同 Push 代碼</p>
+
+  <div class="steps">
+    <div><span>1</span> <a href="https://github.com/settings/tokens/new?scopes=repo&description=ESP32+Agent" target="_blank">點此建立 GitHub Token →</a></div>
+    <div><span>2</span> Set Expiration: <b>No expiration</b></div>
+    <div><span>3</span> Click <b>Generate token</b></div>
+    <div><span>4</span> 複製 Token 貼落下面</div>
+  </div>
+
+  <textarea id="token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></textarea>
+  <button id="auth-btn" onclick="authorize()">🔐 授權 Agent</button>
+  <div class="done" id="done-msg">✅ 授權成功！Agent 正在建立 Repo + Push...</div>
+  <div class="note">Token 只儲存在本機，唔會上傳到任何第三方</div>
+</div>
+
+<script>
+async function authorize() {
+  var token = document.getElementById('token-input').value.trim();
+  if (!token || !token.startsWith('ghp_')) {
+    alert('請輸入有效的 GitHub Personal Access Token (ghp_開頭)');
+    return;
+  }
+
+  document.getElementById('auth-btn').disabled = true;
+  document.getElementById('auth-btn').textContent = '⏳ 授權中...';
+
+  // Send token to local server
+  try {
+    var resp = await fetch('http://localhost:9876/auth', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token: token})
+    });
+    if (resp.ok) {
+      document.getElementById('done-msg').style.display = 'block';
+      document.getElementById('token-input').style.display = 'none';
+      document.getElementById('auth-btn').style.display = 'none';
+    }
+  } catch(e) {
+    alert('無法連接 Agent Server。請確保 esp32_agent.py 已啟動。');
+    document.getElementById('auth-btn').disabled = false;
+    document.getElementById('auth-btn').textContent = '🔐 授權 Agent';
+  }
+}
+</script>
+</body>
+</html>

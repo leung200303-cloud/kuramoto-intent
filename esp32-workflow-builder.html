@@ -146,7 +146,8 @@
   <div id="canvas-html"></div>
 
   <div id="toolbar">
-    <button class="tb-btn run" onclick="runWorkflow()">▶ 執行流程</button>
+    <button class="tb-btn run" onclick="runWorkflow()">▶ 模擬執行</button>
+    <button class="tb-btn run" onclick="execOnESP32()" style="background:var(--teal);border-color:var(--teal);color:#000">⚡ ESP32 真機執行</button>
     <button class="tb-btn" onclick="loadCodexDemo()">🤖 Codex Demo</button>
     <button class="tb-btn" onclick="stopWorkflow()">⏹ 停止</button>
     <button class="tb-btn" onclick="clearCanvas()">🗑 清空</button>
@@ -403,12 +404,40 @@ function showProps(id) {
   const def = NODE_TYPES[node.type];
   const panel = document.getElementById('props-panel');
   panel.style.display = 'block';
+  
+  var paramsHtml = '';
+  if (node.type === 'action-click') {
+    paramsHtml = '<label>點擊按鈕</label><select onchange="updateNodeParam(\''+id+'\',\'btn\',this.value)" style="width:100%;margin-bottom:4px"><option '+(node.params?.btn==='left'?'selected':'')+'>left</option><option '+(node.params?.btn==='right'?'selected':'')+'>right</option><option '+(node.params?.btn==='middle'?'selected':'')+'>middle</option></select>';
+  } else if (node.type === 'action-type') {
+    paramsHtml = '<label>輸入文字</label><input value="'+(node.params?.text||'')+'" onchange="updateNodeParam(\''+id+'\',\'text\',this.value)" style="width:100%;margin-bottom:4px" placeholder="輸入文字內容">';
+  } else if (node.type === 'action-combo') {
+    paramsHtml = '<label>組合鍵</label><input value="'+(node.params?.combo||'ctrl+v')+'" onchange="updateNodeParam(\''+id+'\',\'combo\',this.value)" style="width:100%;margin-bottom:4px" placeholder="ctrl+v">';
+  } else if (node.type === 'action-wait') {
+    paramsHtml = '<label>延遲(ms)</label><input type="number" value="'+(node.params?.ms||500)+'" onchange="updateNodeParam(\''+id+'\',\'ms\',parseInt(this.value))" style="width:100%;margin-bottom:4px">';
+  } else if (node.type === 'control-loop') {
+    paramsHtml = '<label>最大重試</label><input type="number" value="'+(node.params?.max||3)+'" onchange="updateNodeParam(\''+id+'\',\'max\',parseInt(this.value))" style="width:100%;margin-bottom:4px">';
+  } else if (node.type === 'control-condition') {
+    paramsHtml = '<label>條件</label><input value="'+(node.params?.cond||'success')+'" onchange="updateNodeParam(\''+id+'\',\'cond\',this.value)" style="width:100%;margin-bottom:4px" placeholder="success / error">';
+  } else if (node.type === 'trigger-cron') {
+    paramsHtml = '<label>Cron 表達式</label><input value="'+(node.params?.cron||'*/5 * * * *')+'" onchange="updateNodeParam(\''+id+'\',\'cron\',this.value)" style="width:100%;margin-bottom:4px" placeholder="*/5 * * * *">';
+  } else if (node.type === 'trigger-command') {
+    paramsHtml = '<label>用戶指令</label><input value="'+(node.params?.cmd||'')+'" onchange="updateNodeParam(\''+id+'\',\'cmd\',this.value)" style="width:100%;margin-bottom:4px" placeholder="自然語言指令">';
+  }
+  
   document.getElementById('props-content').innerHTML = `
     <label>類型</label><div style="color:${def.color};font-weight:600">${def.label}</div>
     <label>分類</label><div style="color:var(--muted)">${def.cat}</div>
+    ${paramsHtml}
     <label>位置</label><div style="font-family:monospace">x:${node.x} y:${node.y}</div>
     <label>ID</label><div style="font-family:monospace;font-size:9px">${node.id}</div>
   `;
+}
+
+function updateNodeParam(id, key, value) {
+  const node = nodes.find(n => n.id === id);
+  if (!node) return;
+  if (!node.params) node.params = {};
+  node.params[key] = value;
 }
 
 function deleteNode() {
@@ -627,6 +656,11 @@ function addExecLog(msg, cls) {
   div.textContent = msg;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
+}
+
+function now() {
+  var d = new Date();
+  return d.toTimeString().slice(0,8) + '.' + String(d.getMilliseconds()).padStart(3,'0');
 }
 
 function addSecLog(msg, cls) {
@@ -907,6 +941,47 @@ setTimeout(() => {
 console.log('🟣 ESP32 Agent Visual Workflow Builder ready');
 console.log('N8N-style drag & drop workflow for ESP32 HID Agent');
 console.log('Dual-brain: 🧠 Main Model ⇄ 👁️ Holo Local ⇄ 🖱️ ESP32 Hardware');
+
+// ============ ESP32 EXECUTION ============
+async function execOnESP32() {
+  addExecLog('⚡ 觸發 ESP32 真機執行...', 'info');
+  
+  // Try parent window first (inside app-shell iframe)
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({type:'esp32-exec', workflow: exportJSON()}, '*');
+      addExecLog('✅ 工作流已推送至 ESP32 Agent 引擎', 'ok');
+      return;
+    }
+  } catch(e) {}
+  
+  // Direct HTTP call
+  try {
+    const resp = await fetch('/api/run?cmd=' + encodeURIComponent('Workflow Builder 觸發'));
+    if (resp.ok) {
+      const data = await resp.json();
+      addExecLog('✅ ESP32 工作流已觸發: ' + data.message, 'ok');
+    }
+  } catch(e) {
+    addExecLog('⚠️ 無法連接 ESP32 Agent server (需啟動 esp32_agent.py)', 'warn');
+  }
+}
+
+// ============ POSTMESSAGE BRIDGE ============
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'ssc-event') {
+    var m = e.data.data;
+    if (m.type === 'node_executed') {
+      addExecLog('📡 ' + m.data.label + ' (' + m.data.type + ')', m.data.result === 'ok' ? 'ok' : 'err');
+    } else if (m.type === 'hardware_change') {
+      addExecLog(m.data.esp_online ? '🔌 ESP32 已連線' : '⚠️ ESP32 離線', m.data.esp_online ? 'ok' : 'warn');
+    }
+  }
+});
+
+function exportJSON() {
+  return {nodes: nodes.map(n => ({id:n.id, type:n.type, x:n.x, y:n.y, params:n.params||{}})), connections: connections};
+}
 </script>
 </body>
 </html>

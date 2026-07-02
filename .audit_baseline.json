@@ -1,0 +1,24 @@
+{
+  "files": {
+    "audit.py": 8930,
+    "esp32_agent.py": 12913,
+    "github_auth_server.py": 2402,
+    "github_oauth_push.py": 5638,
+    "launcher.py": 6980,
+    "test_suite.py": 10541,
+    "workflow_esp32_agent.py": 12452,
+    "youtube_to_workflow.py": 10943,
+    "youtube_to_workflow_demo.py": 5538,
+    "app-shell.html": 18585,
+    "dashboard.html": 13089,
+    "demo-recording.html": 10479,
+    "demo-showcase.html": 14507,
+    "esp32-agent-editor.html": 29825,
+    "esp32-workflow-builder.html": 45806,
+    "github_auth_popup.html": 3440,
+    "interactive-editor.html": 15090,
+    "landing.html": 11454,
+    "mobile.html": 8716
+  },
+  "time": "2026-07-01T14:46:09.780625"
+}

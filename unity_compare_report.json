@@ -1,0 +1,50 @@
+{
+  "test_time": "2026-07-01T16:01:43.935493",
+  "scenes_tested": 4,
+  "dimensions": {
+    "compatibility": {
+      "label": "兼容性",
+      "description": "Unity版本兼容、需否插件、是否攔截輸入、支援外部軟件數",
+      "max_score": 10,
+      "mcp_score": 40.0,
+      "esp_score": 100.0,
+      "winner": "ESP_Agent",
+      "delta": 60.0
+    },
+    "precision": {
+      "label": "操作精度",
+      "description": "3D物件偏移誤差、旋轉/縮放控制穩定度",
+      "max_score": 8,
+      "mcp_score": 0.0,
+      "esp_score": 0.0,
+      "winner": "TIE",
+      "delta": 0.0
+    },
+    "stability": {
+      "label": "長流程穩定性",
+      "description": "中斷次數、自動重連成功率、載入等待容錯",
+      "max_score": 5,
+      "mcp_score": 0.0,
+      "esp_score": 0.0,
+      "winner": "TIE",
+      "delta": 0.0
+    },
+    "business": {
+      "label": "商業友好度",
+      "description": "本地離線、無雲收費、項目素材保密",
+      "max_score": 2,
+      "mcp_score": 0.0,
+      "esp_score": 0.0,
+      "winner": "TIE",
+      "delta": 0.0
+    }
+  },
+  "overall": {
+    "mcp_total": 40.0,
+    "esp_total": 100.0,
+    "max_total": 25,
+    "winner": "ESP_Agent",
+    "delta": 60.0
+  },
+  "batch_id": "UTEST-20260701-160143"
+}

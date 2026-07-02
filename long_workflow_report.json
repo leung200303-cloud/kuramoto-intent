@@ -1,0 +1,31 @@
+{
+  "test_time": "2026-07-01T16:01:44.530608",
+  "batch_id": "LTEST-20260701-160144",
+  "total_steps": 20,
+  "dry_run": true,
+  "summary": {
+    "total_steps": 20,
+    "completed": 19,
+    "failed": 1,
+    "success_rate": "95%",
+    "timeouts": 0,
+    "reconnects": 0,
+    "offset_avg_px": 0,
+    "offset_max_px": 0,
+    "duration_total_sec": 0.2,
+    "failure_categories": {
+      "asset_timeout": 0,
+      "offset_error": 0,
+      "engine_stall": 0,
+      "serial_disconnect": 0
+    },
+    "failure_details": [
+      [
+        13,
+        "unknown",
+        "匯入模型: 失敗"
+      ]
+    ]
+  },
+  "audit_passed": true
+}

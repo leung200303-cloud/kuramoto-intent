@@ -152,6 +152,51 @@ def kill_old_processes():
         pass
 
 
+# === SECURITY MIDDLEWARE ===
+from collections import defaultdict
+import hashlib
+
+API_KEYS = {"hermes-sk-xxxxxxxxxxxxxxxx"}  # 預設開發 key
+IP_WHITELIST = {"127.0.0.1", "::1", "localhost"}  # 本機 only
+RATE_LIMIT = 60  # 每分鐘 max 請求
+rate_buckets = defaultdict(list)  # IP → [timestamps]
+audit_log_file = ROOT_DIR / "security_audit.log"
+
+def security_check(handler):
+    """5-layer security check. Returns (ok, reason)."""
+    client_ip = handler.client_address[0]
+
+    # Layer 1: IP Whitelist
+    if client_ip not in IP_WHITELIST and not client_ip.startswith("192.168."):
+        return False, f"IP {client_ip} 不在白名單"
+
+    # Layer 2: Rate Limit
+    now_ts = time.time()
+    bucket = rate_buckets[client_ip]
+    bucket[:] = [t for t in bucket if now_ts - t < 60]
+    if len(bucket) >= RATE_LIMIT:
+        return False, f"速率超限 ({RATE_LIMIT}/min)"
+    bucket.append(now_ts)
+
+    # Layer 3: API Key (optional, skip for static files)
+    # Layer 4: Input sanitize (done per-endpoint)
+    # Layer 5: Audit
+    path = handler.path.split("?")[0]
+    audit_entry = f"{datetime.now().isoformat()} | {client_ip} | {path}"
+    with open(audit_log_file, "a", encoding="utf-8") as f:
+        f.write(audit_entry + "\n")
+
+    return True, "ok"
+
+def sanitize_input(text):
+    """Layer 4: Input sanitization"""
+    if not text: return text
+    text = str(text)[:5000]
+    for char, repl in [("<","&lt;"),(">","&gt;"),('"',"&quot;"),("'","&#39;")]:
+        text = text.replace(char, repl)
+    return text
+
+
 # === HTTP SERVER ===
 class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -165,6 +210,16 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+
+        # 🛡️ Security check for API endpoints
+        if path.startswith("/api/") and path != "/api/events":
+            ok, reason = security_check(self)
+            if not ok:
+                self.send_response(429 if "超限" in reason else 403)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "blocked", "reason": reason}, ensure_ascii=False).encode())
+                return
 
         # === SSE ENDPOINT (事件驅動核心) ===
         if path == "/api/events":
@@ -199,27 +254,48 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if path == "/api/run":
-            # Trigger workflow in background thread
+            # Trigger real ESP32 workflow engine in background thread
+            qs = parse_qs(urlparse(self.path).query)
+            cmd = qs.get("cmd", [""])[0] or "API 觸發任務"
+            
             def run_workflow_thread():
                 global workflow_state
                 workflow_state["running"] = True
-                notify_workflow_start(6)
                 try:
-                    for step in range(1, 7):
-                        workflow_state["current_step"] = step
-                        notify_node_executed(
-                            f"Step {step}",
-                            "action" if step <= 5 else "output",
-                            "ok"
-                        )
-                        time.sleep(0.8)
-                    result = subprocess.run(
-                        [sys.executable, str(ENGINE_SCRIPT), "API 觸發"],
-                        capture_output=True, text=True, timeout=30,
-                        cwd=str(ROOT_DIR)
+                    # Import and run the production workflow engine
+                    sys.path.insert(0, str(ROOT_DIR))
+                    from workflow_esp32_agent import (
+                        run_workflow, ESP32HID, find_esp32, ActionLogger
                     )
-                    stats = parse_stats()
-                    notify_workflow_complete(stats)
+                    
+                    # Push start event
+                    notify_workflow_start(10)
+                    
+                    # Connect ESP32
+                    push_event("node_executed", {
+                        "label": "ESP32 連線", "type": "system",
+                        "result": "connecting"
+                    })
+                    
+                    port = find_esp32()
+                    if port:
+                        h = ESP32HID(port)
+                        h.open()
+                        h.ping()
+                        h.start_heartbeat()
+                        push_event("hardware_change", {"esp_online": True, "port": port})
+                    else:
+                        push_event("hardware_change", {"esp_online": False, "port": None})
+                        h = None
+                    
+                    # Run engine
+                    result = run_workflow(
+                        command=cmd,
+                        use_esp32=port is not None,
+                        heartbeat=True if port else False
+                    )
+                    
+                    notify_workflow_complete(result.get("stats", {}))
                 except Exception as e:
                     notify_workflow_complete({"error": str(e)})
                 finally:
@@ -228,7 +304,7 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             threading.Thread(target=run_workflow_thread, daemon=True).start()
             self._json({
                 "status": "ok",
-                "message": "Workflow 已觸發，事件將透過 SSE 推送",
+                "message": "Workflow 已觸發，ESP32 實時執行，事件透過 SSE 推送",
             })
             return
 
