@@ -30,6 +30,12 @@ from urllib.parse import parse_qs, urlparse
 from license import check_license_status, activate_license, get_device_id
 
 # ═══════════════════════════════════════════
+# MODEL ROUTER (雙模型底層配置)
+# ═══════════════════════════════════════════
+from model_router import ModelRouter, MODE_CLOUD, MODE_LOCAL
+model_router = ModelRouter(mode=MODE_CLOUD)
+
+# ═══════════════════════════════════════════
 # CONFIG
 # ═══════════════════════════════════════════
 VERSION = "1.2.30"
@@ -523,6 +529,17 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
+        # === MODEL ROUTER STATUS ===
+        if path == "/api/model/status":
+            status = model_router.get_status()
+            # Add cloud key presence (masked)
+            from model_router import _get_deepseek_api_key, DEEPSEEK_DEFAULT_KEY
+            api_key = _get_deepseek_api_key()
+            status["cloud_key_configured"] = api_key != DEEPSEEK_DEFAULT_KEY
+            status["cloud_key_short"] = api_key[:8] + "..." if api_key != DEEPSEEK_DEFAULT_KEY else None
+            self._json(status)
+            return
+
         # === LICENSE STATUS ===
         if path == "/api/license/status":
             self._json(check_license_status())
@@ -674,6 +691,22 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             self._json(result)
             return
 
+        # === MODEL ROUTER SWITCH ===
+        if path == "/api/model/switch":
+            mode = data.get("mode", "").strip().lower()
+            if mode not in (MODE_CLOUD, MODE_LOCAL):
+                self._json({
+                    "status": "error",
+                    "error": f"Invalid mode: '{mode}'. Use '{MODE_CLOUD}' or '{MODE_LOCAL}'.",
+                })
+                return
+            result = model_router.switch_mode(mode)
+            # Enrich with full status after switching
+            if result.get("status") == "ok":
+                result["status_info"] = model_router.get_status()
+            self._json(result)
+            return
+
         self._json({"error": "not found"})
 
     def _json(self, data):
@@ -735,6 +768,17 @@ def main():
         print(f"  ✅ 硬件已連接，可執行完整工作流")
     else:
         print(f"  ⚠️  ESP32-S3: 未連接 (模擬模式)")
+    print()
+
+    # Model detection
+    print(f"  🧠 Model Router: 檢測本地 Holo 3.1...")
+    local_ok = model_router.detect_local_model()
+    current_mode = model_router.mode
+    if local_ok:
+        print(f"  ✅ Holo 3.1: 本地運行中 (127.0.0.1:1234)")
+    else:
+        print(f"  ℹ️  Holo 3.1: 未運行 (已切換至 DeepSeek 雲端)")
+    print(f"  🎯 當前模式: {current_mode.upper()}")
     print()
     
     # System status
