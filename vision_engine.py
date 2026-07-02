@@ -425,19 +425,55 @@ class VisionRouter:
         self.matcher = TemplateMatcher()
         self.vlm = HoloVLM() if enable_vlm else None
         self.stats = {"uia": 0, "template": 0, "vlm": 0, "miss": 0}
-    
+        # Idle sleep state (vision_engine.py idle_sleep)
+        self._last_call_time = time.time()
+        self._enable_vlm = enable_vlm
+        self._vlm_unloaded = False
+
+    def idle_sleep(self, idle_threshold: float = 60.0) -> bool:
+        """
+        Unload VLM model to free VRAM after continuous idle period.
+        The model is auto-reloaded on the next find() call.
+
+        Call this periodically from a background timer / event loop.
+        Returns True if the model was unloaded this call.
+
+        Args:
+            idle_threshold: Seconds of inactivity before unloading (default 60)
+        """
+        if self.vlm is None:
+            return False
+        now = time.time()
+        if now - self._last_call_time >= idle_threshold:
+            self.vlm = None        # Release VLM reference → frees VRAM
+            self._vlm_unloaded = True
+            return True
+        return False
+
+    def _ensure_vlm(self):
+        """Auto-reload VLM if it was unloaded by idle_sleep()."""
+        if self._vlm_unloaded and self._enable_vlm and self.vlm is None:
+            self.vlm = HoloVLM()
+            self._vlm_unloaded = False
+
     def find(self, target: str, enable_vlm: bool = True) -> Optional[Dict]:
         """
         Find a UI element by name/description.
         Auto-routes through the 3-tier pipeline.
-        
+
+        Note: if the VLM model was previously unloaded by idle_sleep(),
+        it is automatically reloaded here.
+
         Args:
             target: Element to find (e.g., "登录", "提交按钮", "搜索框")
             enable_vlm: Allow VLM fallback (set False to save GPU)
-        
+
         Returns:
             {"tier": "uia|template|vlm", "x": int, "y": int, ...}
         """
+        self._last_call_time = time.time()
+        self._ensure_vlm()
+
         # Tier 1: UIA
         result = self.uia.find_by_name(target, partial=True)
         if result:

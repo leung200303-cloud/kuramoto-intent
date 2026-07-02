@@ -16,8 +16,12 @@ if not exist "%VENV_DIR%" (
 )
 
 :: Install deps
-echo [2/3] Checking dependencies...
-"%PYTHON%" -m pip install -q -r "%ROOT%requirements.txt" --exists-action w
+echo [2/3] Installing dependencies...
+"%PYTHON%" -m pip install -r "%ROOT%requirements.txt" --exists-action w
+if %errorlevel% neq 0 (
+    echo [!] pip install failed. Check network or run manually.
+    echo     pip install -r "%ROOT%requirements.txt"
+)
 
 :: Start server in NEW window (won't die when this window closes)
 echo [3/3] Starting server...

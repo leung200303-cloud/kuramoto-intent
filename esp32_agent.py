@@ -54,6 +54,16 @@ _hw_stats = {
     "_start": time.time(),
 }
 
+# === HARDWARE FAULT PROTECTION (esp32_agent.py hardware_fault_protection) ===
+_hw_fault = {
+    "consecutive_failures": 0,
+    "simulation_mode": False,
+    "last_retry_time": 0,
+    "max_failures": 3,
+    "retry_interval": 30,
+}
+_hw_fault_lock = threading.Lock()
+
 def track_action(atype):
     if atype in _hw_stats["actions"]:
         _hw_stats["actions"][atype] += 1
@@ -149,17 +159,75 @@ def get_local_ip():
 
 
 def check_esp32():
-    """Detect ESP32-S3 COM port (returns device name or None)"""
+    """Detect ESP32-S3 COM port with hardware fault protection.
+    
+    連續 3 次 COM4 失敗 → 自動切模擬模式
+    之後每 30 秒先再試一次 real hardware
+    切換時 push hardware_change SSE event
+    """
+    global _hw_fault
+
+    with _hw_fault_lock:
+        # In simulation mode: only retry every retry_interval seconds
+        if _hw_fault["simulation_mode"]:
+            now = time.time()
+            if now - _hw_fault["last_retry_time"] < _hw_fault["retry_interval"]:
+                return None        # Stay in simulation mode
+            _hw_fault["last_retry_time"] = now
+
     try:
         import serial.tools.list_ports
-        for p in serial.tools.list_ports.comports():
-            if p.vid == 0x303A and p.pid == 0x1001:
-                return p.device
+        try:
+            for p in serial.tools.list_ports.comports():
+                if p.vid == 0x303A and p.pid == 0x1001:
+                    with _hw_fault_lock:
+                        was_sim = _hw_fault["simulation_mode"]
+                        _hw_fault["consecutive_failures"] = 0
+                        _hw_fault["simulation_mode"] = False
+                    if was_sim:
+                        try:
+                            notify_hardware_change(True, p.device)
+                        except Exception:
+                            pass
+                    return p.device
+            # No matching device found
+            try:
+                _record_hw_failure()
+            except Exception:
+                pass
+        except OSError as e:
+            print(f"  ⚠️ check_esp32: 串口枚舉錯誤 (OSError): {e}")
+            try:
+                _record_hw_failure()
+            except Exception:
+                pass
+        except PermissionError as e:
+            print(f"  ⚠️ check_esp32: 權限不足無法枚舉串口: {e}")
+            try:
+                _record_hw_failure()
+            except Exception:
+                pass
     except ImportError:
         print("  ⚠️ check_esp32: pyserial not installed")
     except Exception as e:
-        print(f"  ⚠️ check_esp32: {e}")
+        print(f"  ⚠️ check_esp32: 未知錯誤: {e}")
+        try:
+            _record_hw_failure()
+        except Exception:
+            pass
     return None
+
+
+def _record_hw_failure():
+    """Increment consecutive failure counter; switch to simulation mode if threshold reached."""
+    global _hw_fault
+    with _hw_fault_lock:
+        _hw_fault["consecutive_failures"] += 1
+        if _hw_fault["consecutive_failures"] >= _hw_fault["max_failures"] and not _hw_fault["simulation_mode"]:
+            _hw_fault["simulation_mode"] = True
+            _hw_fault["last_retry_time"] = time.time()
+            # Notify frontend via SSE
+            notify_hardware_change(False, None)
 
 
 def read_log(tail=30):

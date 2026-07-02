@@ -69,7 +69,37 @@ class ESP32HID:
         if not self.port:
             raise RuntimeError("ESP32-S3 not found. Check USB connection.")
         
-        self._ser = serial.Serial(self.port, BAUD_RATE, timeout=CMD_TIMEOUT)
+        # Attempt to open serial port, with PermissionError recovery
+        try:
+            self._ser = serial.Serial(self.port, BAUD_RATE, timeout=CMD_TIMEOUT)
+        except PermissionError as e:
+            print(f"  ⚠️ COM port {self.port} 被佔用: {e}")
+            print(f"  🔫 嘗試關閉已知佔用程序...")
+            # Try to kill known occupying processes
+            known_offenders = [
+                "putty.exe", "python.exe", "idevicesetup.exe",
+                "msvmon.exe", "mobaxterm.exe", "ttermpro.exe",
+                "serial_monitor.exe"
+            ]
+            for proc in known_offenders:
+                try:
+                    import subprocess as _sp
+                    _sp.run(["taskkill", "/F", "/IM", proc],
+                            capture_output=True, timeout=2)
+                except Exception:
+                    pass
+            print(f"  ⏳ 等待 2 秒後重試...")
+            time.sleep(2)
+            # Retry once
+            try:
+                self._ser = serial.Serial(self.port, BAUD_RATE, timeout=CMD_TIMEOUT)
+            except PermissionError as e2:
+                raise PermissionError(
+                    f"COM port {self.port} 被佔用且無法自動釋放。\n"
+                    f"請關閉可能使用此串口嘅程序 (putty / 串口監視器 / 其他 Python 進程)\n"
+                    f"原始錯誤: {e2}"
+                ) from e2
+
         time.sleep(1.5)  # Firmware boot time (~6s total, but we connect after replug)
         self._ser.reset_input_buffer()
         
@@ -221,7 +251,7 @@ class ESP32HID:
         return time.time() - self._last_pong
     
     def _heartbeat_loop(self, interval, logger=None):
-        """Background heartbeat with auto-reconnect + SQLite logging"""
+        """Background heartbeat with auto-reconnect + exponential backoff + SQLite logging"""
         fail_count = 0
         while self._heartbeat_running:
             time.sleep(interval)
@@ -238,7 +268,7 @@ class ESP32HID:
                 fail_count += 1
                 lat = -1
                 print(f"  ❌ Heartbeat error ({fail_count}/3): {e}")
-            
+
             # SQLite log
             if logger:
                 try:
@@ -250,10 +280,16 @@ class ESP32HID:
                         logger.log_action("RECONNECT", {"fail_count": fail_count},
                                          status="attempting")
                 except: pass
-            
+
+            # Exponential backoff on consecutive failures (capped at 30s)
+            if fail_count >= 1:
+                backoff = min(2 ** (fail_count - 1), 30)
+                print(f"  ⏳ Exponential backoff: waiting {backoff}s (fail_count={fail_count})")
+                time.sleep(backoff)
+
             # Auto-reconnect after 3 consecutive failures
             if fail_count >= 3:
-                print(f"  🔄 Attempting reconnect (backoff {RECONNECT_DELAY}s)...")
+                print(f"  🔄 Attempting reconnect (exponential backoff)...")
                 if self._attempt_reconnect():
                     fail_count = 0
                     if logger:
@@ -261,8 +297,6 @@ class ESP32HID:
                             logger.log_action("RECONNECT", {"port": self.port},
                                              status="ok", response="reconnected")
                         except: pass
-                else:
-                    time.sleep(RECONNECT_DELAY * 2)  # exponential backoff
     
     def _attempt_reconnect(self):
         """Try to reconnect ESP32 (returns True on success)"""
@@ -272,9 +306,10 @@ class ESP32HID:
                 except: pass
             self._ser = None
             self._connected = False
-            
+
+            # Cooling interval: at least 2s between consecutive reconnect attempts
             for attempt in range(1, 4):
-                time.sleep(RECONNECT_DELAY)
+                time.sleep(RECONNECT_DELAY)  # 2s cooling between attempts
                 self.port = find_esp32()
                 if not self.port:
                     print(f"    Reconnect attempt {attempt}/3: ESP32 not found")

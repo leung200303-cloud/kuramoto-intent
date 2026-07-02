@@ -115,6 +115,17 @@ select.lang-select:focus{border-color:var(--accent)}
         <div id="yt-status" style="font-size:10px;color:var(--muted);margin-top:6px"></div>
       </div>
     </div>
+    <!-- Command Input -->
+    <div style="padding:0 20px;margin-top:4px">
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--teal);margin-bottom:8px" data-i18n="cmd.heading">💬 指令輸入</div>
+        <div style="display:flex;gap:8px">
+          <input id="cmd-input" type="text" placeholder="" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-size:11px;font-family:monospace">
+          <button class="btn go" onclick="sendCommand()" style="flex-shrink:0" data-i18n="cmd.send">發送</button>
+        </div>
+        <div id="cmd-response" style="font-size:10px;color:var(--muted);margin-top:6px;font-family:monospace"></div>
+      </div>
+    </div>
     <div style="font-weight:600;font-size:11px;color:var(--muted);padding:0 20px" data-i18n="log.heading">📝 最新日誌</div>
     <div class="log-box" id="mini-log"><span class="log-info" data-i18n="yt.waiting">等待執行...</span></div>
   </div>
@@ -273,6 +284,10 @@ const I18N_LANGS = {
     'yt.analyze': '▶ 分析',
     'yt.waiting': '等待執行...',
 
+    'cmd.heading': '💬 指令輸入',
+    'cmd.send': '發送',
+    'cmd.placeholder': '輸入指令... (例如: 開啟記事本)',
+
     'log.heading': '📝 最新日誌',
     'log.loading': '載入中...',
     'log.empty': '尚無日誌',
@@ -362,6 +377,10 @@ const I18N_LANGS = {
     'yt.placeholder': 'Paste YouTube link...',
     'yt.analyze': '▶ Analyze',
     'yt.waiting': 'Waiting...',
+
+    'cmd.heading': '💬 Command',
+    'cmd.send': 'Send',
+    'cmd.placeholder': 'Enter command... (e.g. open notepad)',
 
     'log.heading': '📝 Latest Log',
     'log.loading': 'Loading...',
@@ -459,9 +478,11 @@ const I18N = {
     // Set the dropdown if it exists
     const sel = document.getElementById('lang-select');
     if (sel) sel.value = this._lang;
-    // Apply placeholder for yt-url
+    // Apply placeholder for yt-url and cmd-input
     const ytInput = document.getElementById('yt-url');
     if (ytInput) ytInput.placeholder = this.t('yt.placeholder');
+    const cmdInput = document.getElementById('cmd-input');
+    if (cmdInput) cmdInput.placeholder = this.t('cmd.placeholder');
     this.apply();
   },
 
@@ -644,16 +665,37 @@ async function ytStart() {
     const r = await fetch('/api/youtube?url=' + encodeURIComponent(url) + '&' + Date.now());
     const d = await r.json();
     st.textContent = d.status === 'processing' ? '✅ 分析已啟動，請稍候...' : '❌ ' + (d.error || '失敗');
-    // Poll for completion
-    let poll = setInterval(async () => {
-      const r2 = await fetch('/api/youtube/status?' + Date.now());
-      const d2 = await r2.json();
-      if (d2.ready) {
-        st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\'builder\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
-        clearInterval(poll);
+    // Adaptive polling — progressively reduce frequency to save resources
+    const pollStart = Date.now();
+    let pollTimer = null;
+    let pollCancelled = false;
+    function schedulePoll() {
+      if (pollCancelled) return;
+      const elapsed = (Date.now() - pollStart) / 1000;
+      let interval;
+      if (elapsed < 30) {
+        interval = 3000;       // 頭 30 秒：每 3 秒
+      } else if (elapsed < 90) {
+        interval = 10000;      // 30-90 秒：每 10 秒
+      } else {
+        interval = 30000;      // 90 秒後：每 30 秒
       }
-    }, 3000);
-    setTimeout(() => clearInterval(poll), 180000); // 3min timeout
+      if (elapsed >= 180) return; // 3 分鐘 timeout
+      pollTimer = setTimeout(async () => {
+        try {
+          const r2 = await fetch('/api/youtube/status?' + Date.now());
+          const d2 = await r2.json();
+          if (d2.ready) {
+            st.innerHTML = '✅ 完成！產生 ' + d2.nodes + ' 個節點 → 切換到 <a href="#" onclick="switchTab(\'builder\');return false" style="color:var(--accent)">Workflow Builder</a> 檢視';
+            pollCancelled = true;
+            return;
+          }
+        } catch(_) {}
+        schedulePoll();
+      }, interval);
+    }
+    schedulePoll();
+    setTimeout(() => { pollCancelled = true; if (pollTimer) clearTimeout(pollTimer); }, 180000); // 3min timeout
   } catch(e) {
     st.textContent = '❌ 請求失敗';
   }
@@ -661,6 +703,25 @@ async function ytStart() {
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.page === name));
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + name));
+}
+
+// Command Input
+async function sendCommand() {
+  const input = $('cmd-input');
+  const resp = $('cmd-response');
+  const cmd = input.value.trim();
+  if (!cmd) { resp.textContent = '❌ 請輸入指令'; return; }
+  resp.textContent = '⏳ 執行中...';
+  try {
+    const r = await fetch('/api/task?cmd=' + encodeURIComponent(cmd) + '&' + Date.now());
+    const d = await r.json();
+    resp.textContent = d.status === 'ok' ? '✅ ' + (d.message || '指令已發送') : '❌ ' + (d.error || '失敗');
+    input.value = '';
+    // Trigger workflow run via SSE
+    runWorkflow();
+  } catch(e) {
+    resp.textContent = '❌ 請求失敗: ' + e.message;
+  }
 }
 
 // Hardware monitor
