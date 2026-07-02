@@ -325,6 +325,20 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
             self._json({"status": "ok", "command": cmd})
             return
 
+        # === AUDIT ENDPOINT ===
+        if path == "/api/audit":
+            self._json(self._run_audit())
+            return
+
+        # === VERSION INFO ===
+        if path == "/api/version":
+            self._json({
+                "version": VERSION,
+                "build": "pyinstaller" if getattr(sys, 'frozen', False) else "source",
+                "python": sys.version.split()[0],
+            })
+            return
+
         # Static files
         if path == "/":
             path = "/app-shell.html"
@@ -335,6 +349,32 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
 
         self.path = path
         return super().do_GET()
+
+    def _run_audit(self):
+        """Run quick audit — check files, dependencies, ESP status."""
+        import datetime as dt
+        result = {
+            "timestamp": dt.datetime.now().isoformat(),
+            "version": VERSION,
+            "esp_online": check_esp32() is not None,
+            "workflow_running": workflow_state["running"],
+            "files": {},
+            "dependencies": {},
+        }
+        # Check key files exist
+        for f in ["app-shell.html", "mobile.html", "workflow_esp32_agent.py",
+                   "vision_engine.py", "youtube_to_workflow.py", "audit.py"]:
+            p = ROOT_DIR / f
+            result["files"][f] = p.exists()
+        # Check dependencies
+        for mod_name, import_name in [("pyserial", "serial"), ("opencv", "cv2"),
+                                       ("numpy", "numpy"), ("Pillow", "PIL")]:
+            try:
+                __import__(import_name)
+                result["dependencies"][mod_name] = True
+            except:
+                result["dependencies"][mod_name] = False
+        return result
 
     def _handle_sse(self):
         """SSE endpoint — 前端開一個長連線接收事件。"""

@@ -140,6 +140,11 @@ body{background:var(--bg);color:var(--text);font:13px -apple-system,BlinkMacSyst
     <div class="sec-layer"><span class="sec-dot on" id="sec-5"></span>🔐 Permission Check — operation whitelist</div>
     <p style="font-size:10px;color:var(--muted);margin-top:8px">✅ 五層全部啟用 · 開機預設 · 零配置</p>
 
+    <!-- Audit Panel -->
+    <h3 style="color:var(--yellow);margin:16px 0 8px">🔍 系統審計</h3>
+    <button class="btn" onclick="runAudit()" id="btn-audit">▶ 執行審計</button>
+    <div id="audit-result" style="margin-top:8px;font-family:monospace;font-size:10px;line-height:1.6;display:none"></div>
+
     <!-- Hermes toggle (hidden) -->
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
       <h4 style="color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🔧 Hermes 聯動 (預設關閉)</h4>
@@ -310,6 +315,40 @@ async function quickPing() {
 }
 
 function refreshAll() { loadLog(); loadStats(); quickPing(); }
+
+// Audit
+async function runAudit() {
+  const btn = $('btn-audit');
+  const result = $('audit-result');
+  btn.textContent = '⏳ 審計中...';
+  btn.disabled = true;
+  result.style.display = 'block';
+  result.innerHTML = '<span style="color:var(--muted)">掃描中...</span>';
+  try {
+    const r = await fetch('/api/audit?' + Date.now());
+    const d = await r.json();
+    let html = '<div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px">';
+    html += '<b style="color:var(--accent)">📋 審計報告</b><br>';
+    html += '<span style="color:var(--muted)">' + d.timestamp + '</span><br><br>';
+    html += '🔌 ESP32: ' + (d.esp_online ? '<span style="color:var(--green)">✅ 在線</span>' : '<span style="color:var(--red)">❌ 離線</span>') + '<br>';
+    html += '⚡ Workflow: ' + (d.workflow_running ? '<span style="color:var(--yellow)">⏳ 執行中</span>' : '<span style="color:var(--green)">✅ 待命</span>') + '<br>';
+    html += '📦 Version: ' + d.version + '<br><br>';
+    html += '📁 檔案狀態:<br>';
+    for (const [f,ok] of Object.entries(d.files)) {
+      html += '&nbsp;&nbsp;' + (ok ? '✅' : '❌') + ' ' + f + '<br>';
+    }
+    html += '<br>📦 依賴狀態:<br>';
+    for (const [m,ok] of Object.entries(d.dependencies)) {
+      html += '&nbsp;&nbsp;' + (ok ? '✅' : '❌') + ' ' + m + '<br>';
+    }
+    html += '</div>';
+    result.innerHTML = html;
+  } catch(e) {
+    result.innerHTML = '<span style="color:var(--red)">❌ 審計失敗。只可在 esp32_agent.py HTTP server 下使用。</span>';
+  }
+  btn.textContent = '▶ 執行審計';
+  btn.disabled = false;
+}
 
 // Dev log helper
 function addDevLog(msg) {
