@@ -12,6 +12,7 @@ _test_*
 
 # Logs (keep sample, ignore real)
 workflow_log.txt
+security_audit.log
 
 # IDE
 .vscode/
@@ -27,6 +28,19 @@ Desktop.ini
 # Output
 youtube_workflow_output.json
 test_results.json
+audit_report.json
+long_workflow_report.json
+stress_report.json
+unity_compare_report.json
+youtube_workflow_demo.json
+manifest.json
+
+# Build artifacts (Phase 2)
+dist/
+build/
+*.spec
+*.exe
+ESP32_Agent_Setup.exe
 
 # Large binaries
 *.mp4

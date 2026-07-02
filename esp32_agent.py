@@ -23,7 +23,10 @@ from pathlib import Path
 from datetime import datetime
 from urllib.parse import parse_qs, urlparse
 
-# === CONFIG ===
+# ═══════════════════════════════════════════
+# CONFIG
+# ═══════════════════════════════════════════
+VERSION = "1.0.0"
 PORT = 8080
 HOST = "0.0.0.0"
 ROOT_DIR = Path(__file__).parent
@@ -33,6 +36,7 @@ ENGINE_SCRIPT = ROOT_DIR / "workflow_esp32_agent.py"
 if "--port" in sys.argv:
     PORT = int(sys.argv[sys.argv.index("--port") + 1])
 NO_BROWSER = "--no-browser" in sys.argv
+DEV_MODE = "--dev" in sys.argv
 
 # === WORKFLOW STATE (節點驅動核心) ===
 workflow_state = {
@@ -380,37 +384,69 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
 
-# === MAIN ===
+# === MAIN (統一啟動入口) ===
+def check_dependencies():
+    missing = []
+    try: import serial; serial.__version__
+    except: missing.append("pyserial")
+    try: import cv2; cv2.__version__
+    except: missing.append("opencv-python")
+    try: import numpy; numpy.__version__
+    except: missing.append("numpy")
+    try: from PIL import Image; Image.__version__
+    except: missing.append("Pillow")
+    return missing
+
 def main():
     kill_old_processes()
     local_ip = get_local_ip()
-
-    print("=" * 60)
-    print("  ⚡ ESP32 Agent v1.0 — Event-Driven Architecture")
-    print("  節點事件驅動 · 閒置零請求 · 執行時實時推送")
-    print("=" * 60)
+    
+    # Dependencies check
+    missing_deps = check_dependencies()
+    
+    os.system("cls" if os.name == "nt" else "clear")
+    print("╔══════════════════════════════════════════════╗")
+    print("║     ⚡ ESP32 Agent v1.0                     ║")
+    print("║     實時可視化電腦操控，每一動作肉眼可見     ║")
+    print("║     雙擊開工 · 零配置                      ║")
+    print("╚══════════════════════════════════════════════╝")
+    print()
+    
+    if missing_deps:
+        print(f"  ⚠️  缺少依賴: {', '.join(missing_deps)}")
+        print(f"  💡 執行: pip install -r requirements.txt")
+        print()
+    
     print(f"  🌐 App:      http://localhost:{PORT}")
     print(f"  📱 Mobile:   http://{local_ip}:{PORT}/mobile.html")
-    print(f"  📡 SSE:      /api/events (前端被動接收)")
+    print(f"  📡 SSE:      /api/events (事件驅動)")
     print(f"  📝 Log:      {LOG_FILE}")
-    print("=" * 60)
-
+    print()
+    
+    # Hardware detection
     esp_port = check_esp32()
     if esp_port:
-        print(f"  🔌 ESP32-S3: {esp_port} ✓")
+        print(f"  🔌 ESP32-S3: {esp_port}")
+        print(f"  ✅ 硬件已連接，可執行完整工作流")
     else:
-        print("  ⚠️  ESP32-S3: 未連接 (模擬模式)")
-    print("=" * 60)
-    print("  ⚡ 閒置期間: 前端零 HTTP 請求")
-    print("  ⚡ 節點執行: SSE 實時推送 → 前端即時更新")
-    print("  Ctrl+C 停止")
+        print(f"  ⚠️  ESP32-S3: 未連接 (模擬模式)")
     print()
-
+    
+    # System status
+    print(f"  📦 VERSION   {VERSION}")
+    print(f"  🖥️  PLATFORM  Windows")
+    print(f"  🐍 PYTHON    {sys.version.split()[0]}")
+    print(f"  ⚡ 閒置期間: 前端零 HTTP 請求")
+    print(f"  ⚡ 節點執行: SSE 實時推送 → 前端即時更新")
+    print()
+    print("  Ctrl+C 停止服務")
+    print()
+    
     server = http.server.HTTPServer((HOST, PORT), ESP32AgentHandler)
-
+    
     if not NO_BROWSER:
         webbrowser.open(f"http://localhost:{PORT}")
-
+    
     try:
         server.serve_forever()
     except KeyboardInterrupt:

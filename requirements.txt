@@ -1,0 +1,19 @@
+# ═══════════════════════════════════════════
+# ESP32 Agent v1.0 — 依賴清單
+# 安裝：pip install -r requirements.txt
+# ═══════════════════════════════════════════
+
+# === 核心 ===
+pyserial>=3.5          # ESP32 串口通訊 (serial)
+Pillow>=10.0           # 圖像截取 (PIL)
+
+# === 視覺識別 ===
+opencv-python>=4.8     # 模板匹配 + 圖像處理 (cv2)
+numpy>=1.24            # 數值計算 (np)
+
+# === 可選：語音 ===
+# edge-tts             # Edge TTS 語音朗讀（需要 ffmpeg 先有聲）
+
+# === 可選：進階 ===
+# psutil                # 系統監控（CPU/GPU/RAM 顯示）
+# pywin32               # Windows UIA 自動化（vision_engine.py 需要）
