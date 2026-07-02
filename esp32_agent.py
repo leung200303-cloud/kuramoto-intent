@@ -19,6 +19,7 @@ import threading
 import webbrowser
 import subprocess
 import socket
+import socketserver
 from pathlib import Path
 from datetime import datetime
 from urllib.parse import parse_qs, urlparse
@@ -31,7 +32,7 @@ from license import check_license_status, activate_license, get_device_id
 # ═══════════════════════════════════════════
 # CONFIG
 # ═══════════════════════════════════════════
-VERSION = "1.0.0"
+VERSION = "1.2.30"
 PORT = 8080
 HOST = "0.0.0.0"
 ROOT_DIR = Path(__file__).parent
@@ -198,7 +199,7 @@ import hashlib
 
 API_KEYS = {"hermes-sk-xxxxxxxxxxxxxxxx"}  # 預設開發 key
 IP_WHITELIST = {"127.0.0.1", "::1", "localhost"}  # 本機 only
-RATE_LIMIT = 60  # 每分鐘 max 請求
+RATE_LIMIT = 600  # 每分鐘 max 請求
 rate_buckets = defaultdict(list)  # IP → [timestamps]
 audit_log_file = ROOT_DIR / "security_audit.log"
 
@@ -615,6 +616,11 @@ class ESP32AgentHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
 
+class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    """Multi-threaded HTTP server to handle SSE + API concurrently."""
+    pass
+
+
 # === MAIN (統一啟動入口) ===
 def check_dependencies():
     missing = []
@@ -673,7 +679,7 @@ def main():
     print("  Ctrl+C 停止服務")
     print()
     
-    server = http.server.HTTPServer((HOST, PORT), ESP32AgentHandler)
+    server = ThreadedHTTPServer((HOST, PORT), ESP32AgentHandler)
     
     if not NO_BROWSER:
         webbrowser.open(f"http://localhost:{PORT}")
