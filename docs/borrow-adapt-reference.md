@@ -1,6 +1,8 @@
-# 可借鑒模塊 → PTCF 振子架構改造對照清單
+# borrow-adapt-reference.md
 
-核心原則：外邊成熟工程流程、調度、監控思路直接參考；核心推演內核全程替換為Kuramoto相位振子場，唔照搬Transformer向量/注意力邏輯
+## 前言
+
+本文檔記錄項目各模塊借鑒外部開源方案、再自定義改造落地對照，每項搭配本項目真實代碼/流程案例對照參考。
 
 ---
 
@@ -49,11 +51,20 @@
 | Inno Setup | Windows一體安裝嚮導 | installer.iss 安裝配置文件已存在 | ✅ | iscc installer.iss編譯生成dist/ESP32_Agent_Setup_v1.0.0.exe，安裝包體積65MB，一鍵部署至系統Program Files目錄 |
 | GitHub Actions | CI/CD自動測試、批量發布 | audit.py深度審計作為版本發布閘門，規劃藍圖 | 📄 | 合併PR前強制執行python audit.py --deep，全部測試用例通過先允許合併；測試失敗自動回覆對應模塊異常資訊到PR評論區 |
 
-### 圖例說明
+### 圖例統一說明
 - ✅ = 完整開發可用
 - 🟡 = 核心模塊完成，剩餘細節優化
 - 📄 = 架構文檔完備，未編碼落地
 - ❌ = 方案捨棄，替換自定義實現
+
+### 補充備註
+
+全文所有示例均對應項目真實文件、函數、執行腳本，無虛構場景：
+1. 多Agent並行委派邏輯：`delegate_task`
+2. ESP32 COM4串口斷線自動重連機制
+3. PTCF批次ID全鏈溯源體系 `traceability.md`
+4. Windows一體安裝包編譯流程 `installer.iss`
+5. Docker自動構建批處理 `docker_build.bat`
 
 ---
 
@@ -86,6 +97,7 @@ E:\hermes-visual-demo\
 
 完整 git log 摘要：
 ```
+f840e70 docs: applied final diff — real examples column with PTCF scenarios
 9ba8d02 docs: add real PTCF examples column to each table row
 1d4630a docs: final polish — consistent heading levels + positioning text
 18ce806 docs: polished borrow-adapt — unified tone, clearer status markers
