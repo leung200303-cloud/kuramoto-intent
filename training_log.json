@@ -1,0 +1,26 @@
+{
+  "log_version": "1.0",
+  "agent": "采集Agent",
+  "created_at": "2026-07-03T11:30:34",
+  "sessions": [
+    {
+      "session_id": "session_20260703_113034",
+      "timestamp": "2026-07-03T11:30:34",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260703_002",
+        "sample_20260703_003",
+        "sample_20260703_004",
+        "sample_20260703_005",
+        "sample_20260703_006"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    }
+  ],
+  "last_updated": "2026-07-03T11:30:34"
+}
