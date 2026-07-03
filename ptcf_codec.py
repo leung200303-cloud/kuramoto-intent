@@ -229,14 +229,28 @@ def detect_input_mode(I: str) -> str:
 
 
 def nlp_tokenize(I: str) -> List[SemanticPrimitive]:
-    """自然語言 Tokenization (§1.3.1) — 改良版
+    """自然語言 Tokenization (§1.3.1) — 雙模式自動切換
     
-    將中文句子按字符拆成多個 SemanticPrimitive（每個中文字/詞一個 token），
-    每個 token 賦予不同 category（E/O/R/M/C）根據字符類型。
-    唔再將成句塞做一個 entity。
+    自動判斷句子係純漢字（>80% CJK）定中英混雜：
+    - 純漢字模式：全部 category='E'，減少相位干擾
+    - 混合模式：E/O/M/C 差異分類，保留英文語義區分度
     """
     import re
+    # Auto-detect: >80% CJK = pure Chinese mode
+    cjk_count = sum(1 for c in I if '\u4e00' <= c <= '\u9fff')
+    total = len(I.strip())
+    is_pure_cjk = (cjk_count / max(total, 1)) > 0.8 if total > 0 else True
+    
     primitives = []
+    
+    if is_pure_cjk:
+        # Pure CJK mode — all 'E', mark punctuation as 'M'
+        for i, ch in enumerate(I):
+            if ch in '，。！？；：,.!?;:…—、\'\"「」『』【】（）()':
+                primitives.append(SemanticPrimitive(text=ch, category='M', weight=0.3, position=i))
+            elif ch.strip():
+                primitives.append(SemanticPrimitive(text=ch, category='E', weight=0.4, position=i))
+        return primitives
     
     # 操作詞映射（英文操作詞）
     category_map = {
@@ -247,47 +261,68 @@ def nlp_tokenize(I: str) -> List[SemanticPrimitive]:
     # 控制詞
     control_words = {'if', 'loop', 'while', 'for', 'pause', 'stop', 'continue'}
     
-    # 將輸入拆分為: 逐個 CJK 字符 + 非 CJK 詞塊 + 標點
+    # 標點符號集合（ASCII + 全型）— 用嚟做分割點（category='M'）
+    punctuation_set = set('，。！？；：、,.!?;:…—')
+    # 空白字符集合
+    whitespace_set = set(' \t\n\r\u3000')
+    
+    # ================================================================
+    # Step 1: 字符級切分
+    # ================================================================
     tokens = []
     i = 0
     while i < len(I):
         ch = I[i]
-        # CJK 字符（中日韓統一表意文字 + 擴展區 + 全型符號）
-        if ('\u4e00' <= ch <= '\u9fff' or '\u3400' <= ch <= '\u4dbf' or
-            '\uff00' <= ch <= '\uffef'):
+        
+        # 1a. 標點符號 → 獨立 token（category='M'）
+        if ch in punctuation_set:
             tokens.append(ch)
             i += 1
+        
+        # 1b. CJK 字符（中日韓統一表意文字，唔再包含全型符號範圍）
+        elif ('\u4e00' <= ch <= '\u9fff' or '\u3400' <= ch <= '\u4dbf'):
+            tokens.append(ch)
+            i += 1
+        
+        # 1c. 空白 → 獨立 token（後續會 skip）
+        elif ch in whitespace_set:
+            tokens.append(ch)
+            i += 1
+        
+        # 1d. 英文/數字/底線詞塊（a-z A-Z 0-9 _）
         else:
-            # 英文/數字詞
             match = re.match(r'[a-zA-Z0-9_]+', I[i:])
             if match:
                 tokens.append(match.group(0))
                 i += len(match.group(0))
             else:
-                # 標點或空白 — 跳過（不產生 token）
+                # 其他字符（特殊符號等）— 跳過
                 i += 1
                 continue
     
+    # ================================================================
+    # Step 2: 分類賦值
+    # ================================================================
     pos = 0
     for token in tokens:
-        if not token.strip():
+        # 空白 token — 跳過唔生成 primitive
+        if token in whitespace_set:
             continue
+        
         token_lower = token.lower()
         
         if token_lower in control_words:
             cat = 'C'
         elif token_lower in category_map:
             cat = category_map[token_lower]
-        elif any('\u4e00' <= c <= '\u9fff' for c in token):
-            cat = 'E'  # 每個中文字視為一個實體
-        elif len(token) > 5:
-            cat = 'E'
+        elif token in punctuation_set:
+            cat = 'M'  # 標點符號 → 分割點
         else:
-            cat = 'M'
+            cat = 'E'  # CJK 字符 + ASCII 字母 + ASCII 數字 → 全部統一為 E
         
         primitives.append(SemanticPrimitive(
             text=token, category=cat,
-            weight=0.8 if cat in ('O', 'E') else 0.4,
+            weight=0.8 if cat in ('O', 'C') else 0.4,
             position=pos,
         ))
         pos += 1

@@ -649,6 +649,108 @@ class PTCFEngine:
         print(f"[run_segmented] ✓ 完成: \"{final_out}\" (conf={self.last_confidence:.4f})")
         return final_out
     
+    def run_smart_segmented(self, input_text: str, max_segment: int = 8, steps_per_segment: int = 20) -> str:
+        """語義分段解碼器（v2）— 按標點符號分割，取代機械式固定長度切段
+        
+        設計原理：
+        - 以標點符號（，。！？；：）、空白、換行做分割點
+        - 如果一段太長（>max_segment token）就按 mid-point 切半
+        - 每段開始前 trim 開頭標點
+        - 保持了 run_segmented 嘅場域連續性設計
+        
+        Args:
+            input_text:     輸入文本
+            max_segment:    每段最大 token 數（默認 8）
+            steps_per_segment: 每段運行步數（默認 20）
+        
+        Returns:
+            最終解碼輸出文本
+        """
+        # Step 1: Tokenize
+        token_objs = nlp_tokenize(input_text)
+        tokens = [t.text for t in token_objs]
+        total_tokens = len(tokens)
+        
+        if total_tokens == 0:
+            return ''
+        
+        self._last_tokens = tokens
+        
+        # Step 2: 語義分割 — 按標點符號分割
+        
+        # 分割點字符（遇到即切段）
+        split_chars = set('，。！？；：,.!?;:…—、\n\r')
+        # 每段開頭需要 trim 嘅字符
+        trim_chars = set('，。！？；：、,!?;:…—')
+        # 空白字符（遇到即切段）
+        whitespace_chars = set(' \t\n\r\u3000')
+        
+        # 第一輪：按分割點切分
+        raw_segments = []
+        current_seg = []
+        for token in tokens:
+            if token in split_chars:
+                # 標點符號作為分割點 — flush 當前段，唔包含標點
+                if current_seg:
+                    raw_segments.append(current_seg)
+                current_seg = []
+            elif token in whitespace_chars:
+                # 空白 — flush 當前段
+                if current_seg:
+                    raw_segments.append(current_seg)
+                current_seg = []
+            else:
+                current_seg.append(token)
+        
+        if current_seg:
+            raw_segments.append(current_seg)
+        
+        # Step 3: 如果一段太長（>max_segment），按 mid-point 遞迴切半
+        def _split_long(seg_tokens, max_sz):
+            if len(seg_tokens) <= max_sz:
+                return [seg_tokens]
+            mid = len(seg_tokens) // 2
+            return _split_long(seg_tokens[:mid], max_sz) + _split_long(seg_tokens[mid:], max_sz)
+        
+        final_segments = []
+        for seg in raw_segments:
+            # Trim 開頭標點
+            while seg and seg[0] in trim_chars:
+                seg = seg[1:]
+            if not seg:
+                continue
+            final_segments.extend(_split_long(seg, max_segment))
+        
+        # 轉為字符串
+        segment_strings = [''.join(s) for s in final_segments]
+        n_segments = len(segment_strings)
+        
+        print(f"[run_smart_segmented] 輸入 \"{input_text}\" → {total_tokens} tokens → {n_segments} 段, "
+              f"max_segment={max_segment}, steps_per_segment={steps_per_segment}")
+        for idx, seg in enumerate(segment_strings):
+            print(f"  段 {idx+1}: \"{seg}\"")
+        
+        # Step 4: 逐段處理（同 run_segmented 邏輯）
+        for seg_idx, seg_text in enumerate(segment_strings):
+            print(f"[run_smart_segmented] === 段 {seg_idx+1}/{n_segments}: \"{seg_text}\" (編碼→{steps_per_segment}步演化) ===")
+            
+            for step_idx in range(steps_per_segment):
+                inp = seg_text if step_idx == 0 else ''
+                _ = self.step(inp)
+                
+                # 保持完整 token 列表供解碼映射
+                if step_idx == 0 and inp:
+                    self._last_tokens = tokens
+            
+            seg_decoded = self.last_decoded_output
+            print(f"[run_smart_segmented]   段 {seg_idx+1} 解碼: \"{seg_decoded}\" "
+                  f"(conf={self.last_confidence:.4f}, "
+                  f"R={self.state.R:.4f}, S={self.state.S:.4f})")
+        
+        final_out = self.last_decoded_output
+        print(f"[run_smart_segmented] ✓ 完成: \"{final_out}\" (conf={self.last_confidence:.4f})")
+        return final_out
+    
     def get_brainwave(self) -> Dict[str, Any]:
         """輸出可視化AI腦電數值流 (§4.2, 編解碼規格)
         
