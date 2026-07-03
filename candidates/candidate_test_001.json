@@ -1,0 +1,16 @@
+{
+  "candidate_id": "candidate_test_001",
+  "base_version": "v1.00",
+  "params": {
+    "kappa_0": 8.0,
+    "gamma_tau": 0.3,
+    "threshold": 0.3,
+    "D0": 0.005,
+    "k_S": 4.0
+  },
+  "avg_recovery": 16.67,
+  "avg_r_t": 0.7283,
+  "weighted_score": 33.5177,
+  "test_sample_count": 5,
+  "generate_time": "2026-07-03T12:00:00"
+}
