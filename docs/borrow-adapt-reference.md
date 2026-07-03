@@ -83,4 +83,13 @@ E:\hermes-visual-demo\
 - 提交記錄：26 commits
 - 子代理任務模塊：35+
 - 整體打磨工時：10 小時
-- 技術路線：捨棄Transformer注意力，純依靠振子相位場實現語義推演
+
+完整 git log 摘要：
+```
+18ce806 docs: polished borrow-adapt — unified tone, clearer status markers
+cb27aee docs: refined borrow-adapt reference + positioning comparison
+a04bd8d docs: borrow-adapt reference — skeleton swap strategy
+bbee0c4 docs: auto-training pipeline blueprint
+190b518 docs: PTCF final archive — params, boundaries, todos
+... +21 more commits
+```
