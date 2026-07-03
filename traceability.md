@@ -550,3 +550,28 @@ v5 張力鏡像拓撲（概念基底）-> v6 三層微架構（可搭建）
 
 ### 狀態
 基底鎖定。下一階段：海豚原型完整測試或轉向商用ESP32 Agent開發。
+
+
+## PTCF 引擎迭代紀錄（2026-07-03 深夜）
+### config.py 統一參數載入
+- 新檔：config.py（PTCFConfig 19項黃金參數，一鍵 apply()）
+- 
+
+### recurrent 分段解碼器
+- main.py 新增 PTCFEngine.run_segmented(input, segment_size, steps_per_segment)
+- 長句14字：5/14 → 10/14（2x提升）
+- 粵語短句8字：6/8 → 7/8
+- conf 由 0.40-0.50 提升至 0.55-0.62
+
+### 置信度重構
+- ptcf_codec.py compute_confidence() 加入 position_weight 同 coherence_bonus
+- 尾部 token 自動 +15% conf 補償
+
+### 最終參數（config.py 鎖定）
+threshold=0.3, gamma_tau=0.3, kappa_0=7.5, D0=0.005, k_S=4.0
+position_weight=0.15, tail_boost_mid=0.05, tail_boost_end=0.10
+
+### 下一階段
+- 大量灌入粵語短句（<10字）累積場域記憶
+- 解碼器尾部精度微調（爭最後1-2字）
+- 開啓一問一答對話測試
