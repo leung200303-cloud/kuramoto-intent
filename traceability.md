@@ -575,3 +575,39 @@ position_weight=0.15, tail_boost_mid=0.05, tail_boost_end=0.10
 - 大量灌入粵語短句（<10字）累積場域記憶
 - 解碼器尾部精度微調（爭最後1-2字）
 - 開啓一問一答對話測試
+
+
+---
+
+## PTCF 引擎最終歸檔（2026-07-03 Session 完結）
+
+### 最終鎖定參數包
+| threshold=0.3 gamma_tau=0.3 kappa_0=7.5 D0=0.005 k_S=4.0 |
+| max_segment=7 steps_per_segment=20 position_weight=0.15 |
+| tail_boost=0.05/0.10 |
+
+### 純粵語還原邊界
+- ≤7字: 100% | 8字: ~87% | 10-12字: ~70-80% | 14+: ~50-60%
+
+### 歸檔檔案
+- ptcf_codec.py: 雙模式Tokenizer + tail boost + position_weight + confidence重構
+- main.py: run_smart_segmented + Codec接入 + OSS反向反饋
+- ptcf_math.py: CouplingMatrix分層 + IntrospectionMirror反饋 + P(x)非線性壓縮
+- config.py: (新檔) PTCFConfig 19項黃金參數一鍵載入
+- ptcf_trace.py: TraceabilityAPI 11接口 + SHA256鏈
+
+### 已知限制
+1. Kuramoto振子場無跨句記憶，重複輸入堆積相位雜訊
+2. 中英混合長句相位分類衝突待後續迭代
+3. steps_per_segment=20最佳，25步引起相位漂移
+4. 尾部±1字缺失屬threshold=0.3硬限制
+
+### 後續待辦
+- [ ] 解碼置信度重構（衝100%還原）
+- [ ] 中英混合長句相位分類優化
+- [ ] 記憶樹MemoryTree接入主循環
+- [ ] 52-byte脈衝完整接入DEV_MODE
+- [ ] 批量灌入粵語短句累積場域相位模式
+
+> Session ~35子代理, +26 commits, PTCF v1.0 — 7字內100%還原
+> 後續隨時可重啟DEV_MODE繼續打磨，不存在永久收工限制 🐬
