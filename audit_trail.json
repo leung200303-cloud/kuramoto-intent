@@ -1,0 +1,36 @@
+[
+  {
+    "candidate_id": "candidate_test_001",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_test_001.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 16.67% vs 閾值 17.93%；嚴重曲解: 1 個樣本",
+    "avg_recovery": 16.67,
+    "baseline_avg_recovery": 17.58,
+    "improvement_pct": -0.91,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=16.67% (需 > 17.58% × 1.02 = 17.93%), 實際提升=-0.91%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 5 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_005: recovery=0.0% < 基線×0.5 (17.6% × 0.5 = 8.8%)"
+      }
+    },
+    "params": {
+      "kappa_0": 8.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 5,
+    "crash_count": 0,
+    "timestamp": "2026-07-03T11:44:54",
+    "baseline_version": "v1.00"
+  }
+]

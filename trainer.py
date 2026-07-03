@@ -456,6 +456,14 @@ def run_training(
     if samples is None:
         samples = _load_all_samples()
 
+    # 確保 engine 已初始化（供後續 Step 6 審計用）
+    if engine is None:
+        from config import PTCFConfig
+        from main import PTCFEngine
+        cfg = PTCFConfig.load()
+        engine = PTCFEngine()
+        cfg.apply(engine)
+
     if not samples:
         print("[trainer] ❌ 無樣本可供訓練")
         return {"error": "no_samples", "total_samples": 0}
@@ -541,6 +549,16 @@ def run_training(
 
     # ── Step 5: 更新訓練日誌 ──
     _update_training_log(training_result)
+
+    # ── Step 6: 自動觸發 P3 審計Agent ──
+    try:
+        from auditor import audit_new_candidates
+        print(f"\n[ trainer → auditor ] 🔄 候選包已就緒，調度審計Agent...")
+        audit_new_candidates(engine=engine)
+    except ImportError:
+        print(f"[trainer] ⚠️ auditor.py 尚未就緒，跳過審計")
+    except Exception as audit_err:
+        print(f"[trainer] ⚠️ 審計Agent調度異常 (非致命): {audit_err}")
 
     print(f"\n{'#' * 60}")
     print(f"[trainer] ✅ 訓練流水線完成")
