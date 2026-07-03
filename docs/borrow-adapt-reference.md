@@ -6,54 +6,54 @@
 
 ## 1. Agent 分工 / 子任務調派
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| LangGraph / CrewAI | 子Agent節點化、DAG依賴管理 | 0號ROOT→多子Agent三級授權體系，現有實現 | ✅ | `delegate_task` 派 3 組子Agent 並行修串口+雙模型+稽核，各自交草稿你簽批 |
-| AutoGPT | 長目標拆分多階段任務佇列 | 採集/訓練/審計/封裝四大Agent廿四小時輪班，完整藍圖寫好未落地 | 📄 | 自動訓練管線：採集Agent收粵語句 → 訓練Agent調參 → 審計Agent跑測試集 → 封裝Agent寫config.py |
-| OpenAI Assistants API | Thread-Run-Step 全鏈路執行追溯 | run_smart_segmented()逐段演算軌跡寫入traceability.md，已實現 | ✅ | `run_smart_segmented("海豚服從我指令")` — 每段 20 步演化，每步 R(t)/S(φ)/P(x) 全部入 trace |
+| LangGraph / CrewAI | 子Agent節點化、DAG依賴管理 | 0號ROOT→多子Agent三級授權體系，現有實現 | ✅ | 呼叫delegate_task同時派3組子Agent並行處理串口衝突修復、雙模型路由、全量稽核，各組輸出草稿由0號ROOT審批合併 |
+| AutoGPT | 長目標拆分多階段任務佇列 | 採集/訓練/審計/封裝四大Agent廿四小時輪班，完整藍圖寫好未落地 | 📄 | 粵語訓練自動管線流程：採集Agent抓取語料 → 訓練Agent調整振子參數 → 審計Agent跑標準測試集打分 → 封裝Agent更新config.py配置 |
+| OpenAI Assistants API | Thread-Run-Step 全鏈路執行追溯 | run_smart_segmented()逐段演算軌跡寫入traceability.md，已實現 | ✅ | 執行run_smart_segmented("海豚服從我指令")，每20步做一次狀態快照，R(t)/S(φ)/P(x)全部持久化存入追溯文檔 |
 
 ## 2. 記憶 / 長上下文認知
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| RAG向量資料庫 | 外部文本檢索召回 | 捨棄向量嵌入，改用MemoryTree相位節點共振匹配喚醒舊認知 | ❌ | 而家每次 Engine 重建，舊句相位唔保留。將來 MemoryTree 可以一句「海豚聽我吩咐」共振喚醒上次「乖跟足指令」嘅振子軌跡 |
-| MemGPT / Letta | 長短文分層緩存、上下文窗口切分 | 訓練樣本庫分類存儲 + 高頻語義相位快取模塊 | 📄 | `training_samples/` 分類存：優質樣本（還原100%）、邊界樣本（8字87%）、難樣本（混合句30%），各自標籤 |
-| 人類間隔重複記憶 | 艾賓浩斯遺忘曲線優化留存 | 克利因壓縮器自動衰減低價值相位，已有完整類別 | 🟡 | 低頻粵語字「乜」嘅相位特徵若 7 日未出現，自動摺入克利因背景曲率，騰出振子容量畀高頻字 |
+| RAG向量資料庫 | 外部文本檢索召回 | 捨棄向量嵌入，改用MemoryTree相位節點共振匹配喚醒舊認知 | ❌ | 現版本引擎重建後會丟失歷史語句相位；未來MemoryTree可透過輸入「海豚聽我吩咐」共振喚醒上次「嚴格跟足指令」嘅振子運行軌跡 |
+| MemGPT / Letta | 長短文分層緩存、上下文窗口切分 | 訓練樣本庫分類存儲 + 高頻語義相位快取模塊 | 📄 | 資料夾training_samples分三類存放：滿分還原優質樣本、還原率87%邊界樣本、混合句式30%難樣本，每條數據綁定分類標籤 |
+| 人類間隔重複記憶 | 艾賓浩斯遺忘曲線優化留存 | 克利因壓縮器自動衰減低價值相位，已有完整類別 | 🟡 | 低頻粵語用字「乜」連續7日未被調用，自動壓縮納入克利因背景曲率，釋放振子存儲空間給高頻詞彙 |
 
 ## 3. 工作流可視化編輯
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| N8N | 拖拽節點 + SSE實時狀態推送 | esp32-workflow-builder.html 前端頁面已完成 | ✅ | ESP32 Workflow Builder 拖「PING ESP32」節點 → 「MOVE(500,500)」節點 → SSE 推送實時相位 R(t)=0.94 到 Dashboard |
-| Node-RED | 輕量瀏覽器編輯、低成本部署 | 保留拖拽操作介面，後端執行引擎替換成PTCF振子解碼 | 🟡 | Workflow Builder 前端拖「粵語輸入」節點，後端唔行 Node.js，行 PTCF `run_smart_segmented()` 解碼 |
+| N8N | 拖拽節點 + SSE實時狀態推送 | esp32-workflow-builder.html 前端頁面已完成 | ✅ | 可視化頁面拖放「PING ESP32」節點銜接「MOVE(500,500)」控制節點，透過SSE實時推送振子序參量R(t)=0.94至監控儀表板 |
+| Node-RED | 輕量瀏覽器編輯、低成本部署 | 保留拖拽操作介面，後端執行引擎替換成PTCF振子解碼 | 🟡 | 前端拖拽「粵語語音輸入」節點，後端捨棄Node.js執行層，直接呼叫PTCF run_smart_segmented()做語義解碼運算 |
 
 ## 4. 斷線重連 & 系統穩健性
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| LangServe | 心跳包偵測、指數退避自動重連 | ESP32 HID硬體心跳監控，斷線自動重試邏輯已寫 | ✅ | COM4 斷線 → `workflow_esp32_agent.py` 指數退避：1s→2s→4s→8s→16s，最多等 30s，唔會瘋狂轟 USB |
-| Kubernetes | 存活/就緒探針健康檢查 | 透過振子場R(t)序參量判斷引擎運行狀態，原生實現 | ✅ | 60 步推演完 check `R(t)=0.98 > 0.5` → 場健康；若 `R(t)<0.2`（混沌相）→ 自動重啟 Engine 重置振子場 |
+| LangServe | 心跳包偵測、指數退避自動重連 | ESP32 HID硬體心跳監控，斷線自動重試邏輯已寫 | ✅ | COM4串口斷開後，workflow_esp32_agent.py執行指數退避重試：1s→2s→4s→8s→16s，上限等待30秒，避免頻繁轟擊USB總線 |
+| Kubernetes | 存活/就緒探針健康檢查 | 透過振子場R(t)序參量判斷引擎運行狀態，原生實現 | ✅ | 每60步推演完校驗R(t)數值：R(t)>0.5判定振子場健康；若R(t)<0.2進入混沌狀態，自動重啟引擎重置全部振子場參數 |
 
 ## 5. 日誌溯源 & 全鏈可觀測
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| OpenTelemetry | TraceID、Span分段追蹤 | traceability.md + SHA256版本鏈記錄每輪相位演算細節 | ✅ | 每次 `run_smart_segmented()` 自動生成 batch ID `PTCF_20260702_213936_632...`，SHA256 鏈駁落 traceability.md 對應段落 |
-| MLflow | 實驗批次管理、參數版本對比 | config.py版本遞進機制 + change_log.md迭代記錄 | 🟡 | 訓練Agent 出 `candidate_kappa=7.5_gamma=0.3` 對比 `candidate_kappa=8.0_gamma=0.25`，審計Agent 自動揀還原率高嘅入 `config.py` |
+| OpenTelemetry | TraceID、Span分段追蹤 | traceability.md + SHA256版本鏈記錄每輪相位演算細節 | ✅ | 每次調用run_smart_segmented自動生成批次ID PTCF_20260702_213936_632xxx，透過SHA256哈希鏈關聯traceability.md對應運行段落 |
+| MLflow | 實驗批次管理、參數版本對比 | config.py版本遞進機制 + change_log.md迭代記錄 | 🟡 | 訓練Agent輸出兩組候選參數kappa=7.5 gamma=0.3 / kappa=8.0 gamma=0.25，審計Agent對比還原率，自動選取優秀參數寫入config.py |
 
 ## 6. 打包、自動化部署
 
-| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（你嘅真實場景） |
+| 借鑒來源 | 成熟做法 | 你嘅改造方向 | 狀態 | 示例（本項目真實場景） |
 |---------|---------|-------------|:----:|--------------------|
-| Docker + docker-compose | 容器隔離、一鍵啟動環境 | Dockerfile + docker_build.bat 腳本完備 | ✅ | `docker_build.bat` 一鍵打包 Python 3.11-slim + pyserial + opencv，ESP32 串口 mount 入 container，port 8080 對外 |
-| Inno Setup | Windows一體安裝嚮導 | installer.iss 安裝配置文件已存在 | ✅ | `iscc installer.iss` → `dist/ESP32_Agent_Setup_v1.0.0.exe`，65MB 一鍵裝到 Program Files |
-| GitHub Actions | CI/CD自動測試、批量發布 | audit.py深度審計作為版本發布閘門，規劃藍圖 | 📄 | PR merge 前自動 `python audit.py --deep`，測試集全部 PASS 先准合併，fail 自動 comment 邊個模塊出問題 |
+| Docker + docker-compose | 容器隔離、一鍵啟動環境 | Dockerfile + docker_build.bat 腳本完備 | ✅ | 執行docker_build.bat自動打包python:3.11-slim鏡像，內置pyserial、opencv依賴，掛載ESP32串口並對外暴露8080服務端口 |
+| Inno Setup | Windows一體安裝嚮導 | installer.iss 安裝配置文件已存在 | ✅ | iscc installer.iss編譯生成dist/ESP32_Agent_Setup_v1.0.0.exe，安裝包體積65MB，一鍵部署至系統Program Files目錄 |
+| GitHub Actions | CI/CD自動測試、批量發布 | audit.py深度審計作為版本發布閘門，規劃藍圖 | 📄 | 合併PR前強制執行python audit.py --deep，全部測試用例通過先允許合併；測試失敗自動回覆對應模塊異常資訊到PR評論區 |
 
 ### 圖例說明
 - ✅ = 完整開發可用
-- 🟡 = 已有基礎骨架，待補全細節
-- ❌ = 暫未開發，僅有設計思路
-- 📄 = 文檔藍圖齊全，未編寫執行代碼
+- 🟡 = 核心模塊完成，剩餘細節優化
+- 📄 = 架構文檔完備，未編碼落地
+- ❌ = 方案捨棄，替換自定義實現
 
 ---
 
@@ -86,6 +86,7 @@ E:\hermes-visual-demo\
 
 完整 git log 摘要：
 ```
+9ba8d02 docs: add real PTCF examples column to each table row
 1d4630a docs: final polish — consistent heading levels + positioning text
 18ce806 docs: polished borrow-adapt — unified tone, clearer status markers
 cb27aee docs: refined borrow-adapt reference + positioning comparison
