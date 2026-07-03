@@ -1,125 +1,153 @@
-# PTCF 自動訓練管線 — 骨架設計草稿
-> 0號ROOT坐鎮 · 子Agent全自動廿四乘七輪班
+# PTCF 自動訓練管線 — 可執行規格書
+> 0號ROOT坐鎮 · 四Agent廿四小時無人輪班 · 版本自動迭代
 
-## 一、整體架構
+---
+
+## 一、檔案結構
 
 ```
-┌─────────────────────────────────────────────────┐
-│                  0號 ROOT（你）                   │
-│  ─ 拋粵語句／落開發令／翻查紀錄／回滾版本         │
-└──────────────────────┬──────────────────────────┘
-                       │
-┌──────────────────────▼──────────────────────────┐
-│              調度中樞 (Orchestrator)              │
-│  接收指令 → 拆任務 → dispatch → 收集結果 → 彙報   │
-└──────┬──────────┬──────────┬──────────┬─────────┘
-       │          │          │          │
-┌──────▼──┐ ┌───▼────┐ ┌──▼─────┐ ┌──▼──────┐
-│ 採集Agent │ │ 訓練Agent│ │ 審計Agent│ │ 封裝Agent│
-│ (樣本庫)  │ │ (參數迭代)│ │ (質檢閘口)│ │ (版本管理)│
-└──────────┘ └────────┘ └────────┘ └─────────┘
+E:\hermes-visual-demo\
+├── training_samples/            # 採集Agent寫入
+│   ├──优质/                     # 還原≥90% 樣本
+│   ├──边界/                     # 還原60-89% 樣本
+│   └──困难/                     # 混合句 / 還原<60% 樣本
+├── candidates/                  # 訓練Agent輸出
+│   ├── candidate_001.json       # 候選參數包
+│   ├── candidate_002.json
+│   └── ...
+├── versions/                    # 封裝Agent管理
+│   ├── v1.00/                   # 初始版本
+│   ├── v1.01/                   # 升級版本
+│   └── active/ → v1.01         # 當前生效版本 symlink
+├── training_log.json            # 訓練Agent運行日誌
+├── audit_trail.json             # 審計Agent決策記錄
+├── config.py                    # 封裝Agent更新（黃金參數）
+├── change_log.md                # 封裝Agent更新（版本記錄）
+└── traceability.md              # 封裝Agent更新（溯源補充）
 ```
 
-## 二、四組子Agent職責
+---
 
-### 1. 採集Agent（樣本庫管理）
-- 常駐後台，監聽你拋出嘅粵語測試句
-- 自動執行 `run_smart_segmented()` 並記錄還原率、conf、矛盾數
-- 按質量打標籤：`✅優質` / `⚠️邊界` / `❌混合難`
-- 累積成專屬訓練庫：`training_samples/`目錄
-- 每條樣本附原始輸入、解碼輸出、場域快照
+## 二、四Agent合約（Input / Process / Output）
 
-**輸出格式：**
+### 1. 採集Agent
+
+| 項目 | 內容 |
+|------|------|
+| **觸發** | `delegate_task(goal="採集Agent: 搜集新樣本")` |
+| **Input** | `training_samples/` 目錄 + 當前 Engine 實例 |
+| **Process** | 1. 讀取 `training_samples/` 現有樣本清單<br>2. 執行 5 條預設測試句 + 用戶最新輸入（如有）<br>3. `run_smart_segmented()` 每句跑一次<br>4. 按還原率分類存檔 |
+| **Output** | 新樣本 `.json` 寫入對應 `优质/边界/困难` 子目錄 |
+| **頻率** | 每次新句輸入後自動觸發；閒置每 6 小時跑一次預設集 |
+
+**樣本格式：**
 ```json
 {
+  "id": "sample_20260703_001",
   "input": "海豚服從我指令",
   "output": "海豚服從我指令",
   "recovery": "7/7",
-  "confidence": 0.58,
-  "tags": ["pure_cjk", "short", "优质"]
+  "recovery_pct": 100.0,
+  "confidence": 0.5819,
+  "R": 0.9778,
+  "paradox": 8,
+  "tags": ["pure_cjk", "short", "优质"],
+  "timestamp": "2026-07-03T23:00:00Z",
+  "config_snapshot": {"kappa_0": 7.5, "gamma_tau": 0.3, "threshold": 0.3}
 }
 ```
 
-### 2. 訓練Agent（參數迭代）
-- 拎住樣本庫，按預設Kuramoto損失教程逐輪微調
-- 每輪修改一個參數維度：kappa_0 / gamma_tau / D0 / k_S / threshold
-- 自動跑完整壓力測試集對比新舊還原率
-- 輸出候選參數包到 `candidates/` 目錄
-- 閒置時休眠，新樣本入庫自動喚醒
+### 2. 訓練Agent
 
-**迭代策略：**
-- 第一優先級：提升 8-10 字句還原率（當前~70% 嘅瓶頸）
-- 第二優先級：優化混合句相位分類衝突
-- 第三優先級：全域conf均值穩定提升
+| 項目 | 內容 |
+|------|------|
+| **觸發** | `delegate_task(goal="訓練Agent: 迭代參數", context={base_params, scan_range})` |
+| **Input** | `training_samples/` 優質+邊界樣本 + 當前 `config.py` |
+| **Process** | 1. 從 `training_samples/` 抽測試集（優質×10 + 邊界×5）<br>2. 對每個候選參數：修改 config → 跑測試集 → 記錄 avg_recovery<br>3. 排序保留 Top 3<br>4. 輸出候選參數包 |
+| **Output** | `candidates/candidate_NNN.json` |
+| **掃描範圍預設** | `kappa_0`: [6.0, 7.0, 7.5, 8.0, 9.0]<br>`gamma_tau`: [0.2, 0.25, 0.3, 0.35, 0.4]<br>`threshold`: [0.25, 0.28, 0.3, 0.32, 0.35]<br>`D0`: [0.003, 0.005, 0.008]<br>`k_S`: [3.0, 3.5, 4.0, 4.5] |
 
-### 3. 審計Agent（質檢閘口）
-- 新參數包出爐即刻啟動全量壓力測試
-- 跑預設測試集（≤7字×5, 8字×5, 10-12字×5, 混合句×3）
-- 對比 ACTIVE 版本同 CANDIDATE 版本：
-  - 還原率提升 ≥5% → 合格
-  - conf均值唔跌 → 合格
-  - 矛盾/封裝唔暴增 → 合格
-- 全部合格 → 標記為 STAGING 版本
-- 任一不合格 → 自動廢棄 + 退回訓練隊列
-
-**閘門邏輯：**
-```
-CANDIDATE recovery > ACTIVE recovery * 1.05
-AND CANDIDATE conf > ACTIVE conf * 0.95
-AND CANDIDATE paradox < ACTIVE paradox * 1.2
-→ PASS → STAGING
+**候選包格式：**
+```json
+{
+  "candidate_id": "candidate_042",
+  "params": {"kappa_0": 7.5, "gamma_tau": 0.3, "threshold": 0.3, "D0": 0.005, "k_S": 4.0},
+  "test_results": {"avg_recovery": 85.3, "avg_conf": 0.52, "avg_paradox": 12},
+  "parent_version": "v1.00"
+}
 ```
 
-### 4. 封裝Agent（版本管理）
-- STAGING 版本通過 0 號確認後 → ACTIVE 版本
-- 自動更新 config.py 參數
-- 自動寫入 change_log.md + traceability.md
-- 備份舊版本到 `versions/` 目錄（可回滾）
-- 更新版本號（v1.01, v1.02...）
+### 3. 審計Agent
 
-## 三、雙訓練模式
+| 項目 | 內容 |
+|------|------|
+| **觸發** | 新 `candidates/candidate_NNN.json` 寫入後自動 |
+| **Input** | `candidates/candidate_NNN.json` + ACTIVE config |
+| **Process** | 1. 用 CANDIDATE 參數跑完整測試集（~23條）<br>2. 對比 ACTIVE 版本數據<br>3. 閘門判斷：recovery↑≥5% AND conf↓<5% AND paradox↑<20%<br>4. 合格 → STAGING；不合格 → 廢棄 + 寫原因入 audit_trail |
+| **Output** | `audit_trail.json` 新記錄 |
+| **拋棄原因記錄** | `{"candidate_id": "042", "verdict": "FAIL", "reason": "recovery +2% < +5% threshold"}` |
 
-### 模式1：自我訓練（自閉演化）
+### 4. 封裝Agent
+
+| 項目 | 內容 |
+|------|------|
+| **觸發** | `audit_trail.json` 出現新 STAGING 記錄後 |
+| **Input** | 對應嘅 CANDIDATE 參數包 + 審計報告 |
+| **Process** | 1. 拷貝現有 `config.py` 到 `versions/v{舊版}/`<br>2. 用新參數覆蓋 `config.py`<br>3. 更新 `change_log.md`（時間/參數變更/還原率變化）<br>4. 更新 `traceability.md` 補訓練記錄<br>5. 更新 `versions/active/` symlink<br>6. 遞交摘要俾 0 號 ROOT |
+| **Output** | 更新 config.py / change_log.md / traceability.md |
+
+---
+
+## 三、dispatch 調度範式
+
+### 首次啟用
 ```
-海豚引擎內嵌訓練骨架
-  → 讀取 training_samples/
-  → for each candidate_param:
-    → run_smart_segmented(test_set)
-    → 計算 avg_recovery
-    → 保留最佳
-  → 自動寫入 change_log.md + traceability.md
-  → 休眠（新樣本觸發喚醒）
+dispatch 採集Agent {
+  目標: 建立初始 training_samples/
+  用 config.py 黃金參數跑預設測試集（7條）
+}
+→ 採集完成 → dispatch 訓練Agent
 ```
 
-### 模式2：委派子Agent代工
+### 日常迭代
 ```
 dispatch 訓練Agent {
-  參數分支1: kappa_0 scan [6.0, 7.0, 7.5, 8.0, 9.0]
-  參數分支2: gamma_tau scan [0.2, 0.25, 0.3, 0.35]
-  參數分支3: threshold scan [0.25, 0.28, 0.3, 0.32]
+  參數掃描: [kappa_0, gamma_tau, threshold]
+  優先級: 提升 8-10字還原率
 }
-→ 並行跑 → 審計Agent篩選 → 合格版本合併
+→ 候選參數包出爐 → 自動觸發審計Agent
+→ 合格 → 自動觸發封裝Agent → 0號確認
+→ 不合格 → 廢棄，訓練Agent 下一輪
 ```
 
-## 四、0號ROOT操作清單（淨係呢三樣）
+### 0號ROOT 手動干預
+```
+訓練Agent，回滾到 version=v1.00
+訓練Agent，鎖定 kappa_0=7.5 唔掃
+訓練Agent，呢個 candidate_042 直接 promotion
+```
 
-| 操作 | 指令 |
-|------|------|
-| 拋樣本 | `python main.py --input "你句粵語"`（自動入庫） |
-| 翻紀錄 | 🔎 自查掣 → traceability.md |
-| 回滾版本 | `訓練Agent，回滾到 version=xxx` |
+---
 
-## 五、實作路徑（最小可行產品）
+## 四、與現有系統整合點
 
-1. **Phase 1**：建立 `training_samples/` 目錄 + 採集Agent（1日）
-2. **Phase 2**：訓練Agent基本迭代骨架（2日）
-3. **Phase 3**：審計Agent閘門邏輯（1日）
-4. **Phase 4**：封裝Agent版本管理（1日）
-5. **Phase 5**：全自動閉環聯調（2日）
+| 現有模塊 | 整合方式 |
+|---------|---------|
+| `config.py` · `PTCFConfig` | 封裝Agent直接更新值後 write |
+| `change_log.md` | 封裝Agent append 新記錄 |
+| `traceability.md` | 封裝Agent append 訓練段落 |
+| `audit.py` | 審計Agent import 並 call `run_audit(deep=True)` |
+| `main.py` · `run_smart_segmented()` | 採集/訓練/審計共用 |
+| `ptcf_math.py` · `PTCFDefaults` | 訓練Agent 修改參數後重建 Engine |
 
-## 六、風險控制
+---
 
-- 每次訓練前自動備份當前 ACTIVE 版本
-- 審計閘門不合格自動退回，唔會搞壞母體
-- 0號ROOT保留人工回滾最高權限
-- 訓練Agent無權改動 main.py / config.py 以外檔案
+## 五、實作 Phase 劃分
+
+| Phase | 內容 | 預計工時 | 交付物 |
+|-------|------|---------|--------|
+| **P1** | `training_samples/` 目錄 + 採集Agent 骨架 | 1 日 | 可自動收樣本 |
+| **P2** | 訓練Agent 參數掃描 + candidates 輸出 | 2 日 | 可自動出候選包 |
+| **P3** | 審計Agent 閘門邏輯 + audit_trail | 1 日 | 可自動篩選 |
+| **P4** | 封裝Agent 版本管理 + config.py 更新 | 1 日 | 可自動升級 |
+| **P5** | 全閉環聯調 + 0號ROOT確認介面 | 2 日 | 無人管線 ready |
