@@ -1,0 +1,14 @@
+{
+  "candidate_id": "verify_001",
+  "params": {
+    "kappa_0": 8.0,
+    "gamma_tau": 0.25,
+    "threshold": 0.28,
+    "D0": 0.003,
+    "k_S": 3.5
+  },
+  "avg_recovery": 97.2,
+  "avg_r_t": 0.912,
+  "baseline_version": "v1.00",
+  "target_version": "v9.99"
+}

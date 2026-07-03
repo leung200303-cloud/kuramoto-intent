@@ -1,0 +1,15 @@
+{
+  "candidate_id": "candidate_manual_test",
+  "params": {
+    "kappa_0": 7.5,
+    "gamma_tau": 0.3,
+    "threshold": 0.3,
+    "D0": 0.005,
+    "k_S": 4.0
+  },
+  "avg_recovery": 96.5,
+  "avg_r_t": 0.875,
+  "baseline_version": "v1.0",
+  "total_samples": 10,
+  "crash_count": 0
+}
