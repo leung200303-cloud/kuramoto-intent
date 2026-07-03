@@ -1,0 +1,49 @@
+{
+  "round": "R7",
+  "base": "3號 張力鏡像拓撲->PTCF 相位拓撲認知場",
+  "total_votes": 8,
+  "results": [
+    {
+      "team": "元認知自省鏡像場",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "場域通訊裂變設計",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "BRTA 歧振拓撲",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "PTCF 相位拓撲認知場",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "悖論衍生引擎",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "記憶樹團隊",
+      "votes": 1,
+      "voter": "3號"
+    },
+    {
+      "team": "QCF 量子化認知場",
+      "votes": 1,
+      "voter": "4號"
+    },
+    {
+      "team": "天樞 SOTF",
+      "votes": 1,
+      "voter": "4號"
+    }
+  ],
+  "final_ruling": "0號ROOT終極裁決：PTCF 相位拓撲認知場",
+  "reason": "底層承接R7 Kuramoto振子場論 + 兼容3號基底 + 可掛ΨE/Self-Mirror/記憶樹 + 轉代碼路徑最順"
+}

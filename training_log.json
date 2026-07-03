@@ -20,7 +20,86 @@
         "边界": 0,
         "困难": 5
       }
+    },
+    {
+      "session_id": "session_20260703_115714",
+      "timestamp": "2026-07-03T11:57:14",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260703_001",
+        "sample_20260703_002",
+        "sample_20260703_003",
+        "sample_20260703_004",
+        "sample_20260703_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
     }
   ],
-  "last_updated": "2026-07-03T11:30:34"
+  "last_updated": "2026-07-03T11:57:14",
+  "training_sessions": [
+    {
+      "session_id": "train_20260703_113735",
+      "timestamp": "2026-07-03T11:37:35",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 5,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5,
+        "total": 5
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_002",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 17.58,
+          "avg_r_t": 0.6951,
+          "weighted_score": 33.1591
+        },
+        {
+          "candidate_id": "candidate_003",
+          "rank": 2,
+          "params": {
+            "kappa_0": 8.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 17.58,
+          "avg_r_t": 0.6864,
+          "weighted_score": 32.8986
+        }
+      ],
+      "summary": {
+        "best_recovery": 17.58,
+        "best_r_t": 0.6951,
+        "best_score": 33.1591,
+        "candidate_count": 2
+      }
+    }
+  ]
 }

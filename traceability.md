@@ -611,3 +611,36 @@ position_weight=0.15, tail_boost_mid=0.05, tail_boost_end=0.10
 
 > Session ~35子代理, +26 commits, PTCF v1.0 — 7字內100%還原
 > 後續隨時可重啟DEV_MODE繼續打磨，不存在永久收工限制 🐬
+
+---
+
+## v1.01 訓練記錄
+
+- **時間**: 2026-07-03T11:49:39
+- **候選**: candidate_manual_test
+- **參數**: kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0
+- **avg_recovery**: 96.5%
+- **avg_r_t**: 0.8750
+- **SHA256**: config.json: a492e0e171e88541... / config.py: 683d1279d36067a8...
+
+---
+
+## v9.99 訓練記錄
+
+- **時間**: 2026-07-03T11:50:57
+- **候選**: verify_001
+- **參數**: kappa_0=8.0, gamma_tau=0.25, threshold=0.28, D0=0.003, k_S=3.5
+- **avg_recovery**: 97.2%
+- **avg_r_t**: 0.9120
+- **SHA256**: config.json: e178746c1c8155f5... / config.py: bf3127db7edab0f1...
+
+---
+
+## v1.01 訓練記錄
+
+- **時間**: 2026-07-03T11:50:57
+- **候選**: verify_002
+- **參數**: kappa_0=7.0, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0
+- **avg_recovery**: 95.0%
+- **avg_r_t**: 0.8800
+- **SHA256**: config.json: 698296ba9590e459... / config.py: 024af987a5497f68...
