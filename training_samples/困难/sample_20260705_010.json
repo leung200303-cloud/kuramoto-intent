@@ -1,0 +1,13 @@
+{
+  "id": "sample_20260705_010",
+  "input": "Hello 海豚 聽我指令",
+  "output": "Hello 豚 聽 (矛盾:(矛盾:我)) 令",
+  "recovery": "5/11",
+  "recovery_pct": 45.5,
+  "confidence": 0.9817,
+  "phase_sync_score": 1.0,
+  "scene_tag": "mixed_cn_en_hybrid",
+  "level_tag": "困难",
+  "timestamp": "2026-07-05T02:55:55",
+  "engine_version": "v1.00"
+}

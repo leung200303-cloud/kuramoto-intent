@@ -1,0 +1,19 @@
+{
+  "id": "sample_20260705_016",
+  "input": "海豚服從我指令",
+  "output": "海豚服從我指令",
+  "recovery": 1.0,
+  "recovery_pct": 100.0,
+  "level_tag": "优质",
+  "scene_tag": "mock",
+  "confidence": 0.9,
+  "phase_sync_score": 0.9,
+  "segment_text": "海豚服從我指令",
+  "segment_len": 7,
+  "threshold": 0.3,
+  "gamma_tau": 0.3,
+  "contradict_count": 0,
+  "timestamp": 1783188346.5617647,
+  "batch_id": "p5_mock_test",
+  "model_version": "Holo-3.1-4B.Q8_0.gguf"
+}

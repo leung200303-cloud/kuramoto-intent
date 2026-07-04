@@ -1,0 +1,13 @@
+{
+  "id": "sample_20260705_001",
+  "input": "海豚服從我指令",
+  "output": "海 服 (矛盾:(矛盾:從)) 我 令",
+  "recovery": "1/7",
+  "recovery_pct": 14.3,
+  "confidence": 1.0,
+  "phase_sync_score": 1.0,
+  "scene_tag": "pure_cantonese_short",
+  "level_tag": "困难",
+  "timestamp": "2026-07-05T02:55:47",
+  "engine_version": "v1.00"
+}

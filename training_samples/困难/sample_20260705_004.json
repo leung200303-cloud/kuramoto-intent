@@ -1,0 +1,13 @@
+{
+  "id": "sample_20260705_004",
+  "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+  "output": "海 所 參 (矛盾:(矛盾:從)) (矛盾:(矛盾:一))",
+  "recovery": "1/22",
+  "recovery_pct": 4.5,
+  "confidence": 0.8431,
+  "phase_sync_score": 0.99,
+  "scene_tag": "mixed_long_complex",
+  "level_tag": "困难",
+  "timestamp": "2026-07-05T02:55:48",
+  "engine_version": "v1.00"
+}

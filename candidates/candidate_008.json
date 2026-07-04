@@ -1,0 +1,61 @@
+{
+  "candidate_id": "candidate_008",
+  "rank": 2,
+  "base_version": "v1.00",
+  "params": {
+    "kappa_0": 7.0,
+    "gamma_tau": 0.3
+  },
+  "avg_recovery": 21.22,
+  "avg_r_t": 0.9887,
+  "weighted_score": 44.5114,
+  "test_sample_count": 5,
+  "detail": [
+    {
+      "id": "sample_20260705_006",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9818,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.836
+    },
+    {
+      "id": "sample_20260705_007",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9748,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3986
+    },
+    {
+      "id": "sample_20260705_008",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3307
+    },
+    {
+      "id": "sample_20260705_009",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9926,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7971
+    },
+    {
+      "id": "sample_20260705_010",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9945,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4048
+    }
+  ],
+  "generate_time": "2026-07-05T02:30:05"
+}

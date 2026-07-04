@@ -1,0 +1,2346 @@
+{
+  "metadata": {
+    "generated_by": "P1 採集Agent — phase_resonance_dict.json",
+    "generated_at": "2026-07-05T03:52:28",
+    "project": "E:/hermes-visual-demo/",
+    "n_primitives": 30,
+    "n_trials_per_primitive": 3,
+    "locked_params": {
+      "threshold": 0.3,
+      "gamma_tau": 0.3,
+      "kappa_0": 7.5,
+      "D0": 0.005,
+      "k_S": 4.0,
+      "position_weight": 0.15,
+      "max_segment": 7,
+      "steps_per_segment": 20
+    },
+    "description": "30條語義原語嘅穩定頻譜簽名映射庫。從真 PTCF 引擎採集，每條原語跑3次 run_smart_segmented 取統計均值/方差。"
+  },
+  "category_clusters": {
+    "command": {
+      "count": 4,
+      "R_mean_cluster": 0.8726,
+      "R_std_cluster": 0.094,
+      "confidence_mean_cluster": 0.8148,
+      "confidence_std_cluster": 0.0445,
+      "confidence_interval": {
+        "low": 0.7628,
+        "high": 0.8664
+      },
+      "primitive_names": [
+        "服從",
+        "執行",
+        "出海",
+        "聽令"
+      ]
+    },
+    "chat": {
+      "count": 4,
+      "R_mean_cluster": 0.8733,
+      "R_std_cluster": 0.0846,
+      "confidence_mean_cluster": 0.7682,
+      "confidence_std_cluster": 0.1159,
+      "confidence_interval": {
+        "low": 0.6322,
+        "high": 0.9138
+      },
+      "primitive_names": [
+        "今日",
+        "聽唔聽",
+        "講嘢",
+        "小助手"
+      ]
+    },
+    "tone": {
+      "count": 10,
+      "R_mean_cluster": 0.8817,
+      "R_std_cluster": 0.0905,
+      "confidence_mean_cluster": 0.835,
+      "confidence_std_cluster": 0.112,
+      "confidence_interval": {
+        "low": 0.6532,
+        "high": 0.9637
+      },
+      "primitive_names": [
+        "乖乖",
+        "寶寶",
+        "靜候",
+        "吩咐",
+        "喂",
+        "好嘢",
+        "係啦",
+        "唔該",
+        "得啦",
+        "明白"
+      ]
+    },
+    "casual_command": {
+      "count": 5,
+      "R_mean_cluster": 0.9045,
+      "R_std_cluster": 0.0692,
+      "confidence_mean_cluster": 0.848,
+      "confidence_std_cluster": 0.0792,
+      "confidence_interval": {
+        "low": 0.7304,
+        "high": 0.9185
+      },
+      "primitive_names": [
+        "過嚟",
+        "開工",
+        "收工",
+        "搞掂",
+        "睇下"
+      ]
+    },
+    "reply_ack": {
+      "count": 1,
+      "R_mean_cluster": 0.7643,
+      "R_std_cluster": 0.0,
+      "confidence_mean_cluster": 0.8003,
+      "confidence_std_cluster": 0.0,
+      "confidence_interval": {
+        "low": 0.8003,
+        "high": 0.8003
+      },
+      "primitive_names": [
+        "收到"
+      ]
+    },
+    "reply_status": {
+      "count": 2,
+      "R_mean_cluster": 0.9366,
+      "R_std_cluster": 0.0214,
+      "confidence_mean_cluster": 0.9094,
+      "confidence_std_cluster": 0.0307,
+      "confidence_interval": {
+        "low": 0.8818,
+        "high": 0.937
+      },
+      "primitive_names": [
+        "準備好",
+        "待命中"
+      ]
+    },
+    "reply_query": {
+      "count": 2,
+      "R_mean_cluster": 0.8481,
+      "R_std_cluster": 0.1457,
+      "confidence_mean_cluster": 0.7597,
+      "confidence_std_cluster": 0.1521,
+      "confidence_interval": {
+        "low": 0.6228,
+        "high": 0.8966
+      },
+      "primitive_names": [
+        "想問你",
+        "需唔需要"
+      ]
+    },
+    "reply_casual": {
+      "count": 2,
+      "R_mean_cluster": 0.9241,
+      "R_std_cluster": 0.0587,
+      "confidence_mean_cluster": 0.8333,
+      "confidence_std_cluster": 0.0073,
+      "confidence_interval": {
+        "low": 0.8267,
+        "high": 0.8399
+      },
+      "primitive_names": [
+        "冇問題",
+        "等陣先"
+      ]
+    }
+  },
+  "primitives": [
+    {
+      "primitive": "服從",
+      "category": "command",
+      "signature": {
+        "R_mean": 0.9154,
+        "R_std": 0.1167,
+        "S_mean": 0.061,
+        "S_std": 0.0861,
+        "confidence_mean": 0.8703,
+        "confidence_std": 0.1834,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.2917,
+          "gamma": 0.0417
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.4125,
+          "gamma": 0.0589
+        }
+      },
+      "samples": [
+        "海豚服從我指令",
+        "乖乖服從0號ROOT"
+      ],
+      "decoded_samples": [
+        "號 號 號 號 (矛盾:(矛盾:號)) (矛盾:(矛盾:號)) 號 號",
+        "海 服 從 我 (矛盾:(矛盾:令))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚服從我指令",
+          "decoded_text": "海 服 從 我 (矛盾:(矛盾:令))",
+          "confidence": 1.0,
+          "R_t": 0.998,
+          "S_phi": 0.0001,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "乖乖服從0號ROOT",
+          "decoded_text": "號 號 號 號 (矛盾:(矛盾:號)) (矛盾:(矛盾:號)) 號 號",
+          "confidence": 0.611,
+          "R_t": 0.7504,
+          "S_phi": 0.1827,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.875,
+            "gamma": 0.125
+          }
+        },
+        {
+          "trial": 3,
+          "input": "海豚服從我指令",
+          "decoded_text": "海 服 從 我 (矛盾:(矛盾:令))",
+          "confidence": 1.0,
+          "R_t": 0.9979,
+          "S_phi": 0.0002,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "執行",
+      "category": "command",
+      "signature": {
+        "R_mean": 0.9676,
+        "R_std": 0.0337,
+        "S_mean": 0.0106,
+        "S_std": 0.0083,
+        "confidence_mean": 0.8441,
+        "confidence_std": 0.1457,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚即刻執行任務",
+        "出海執行任務",
+        "執行我嘅指令"
+      ],
+      "decoded_samples": [
+        "即 執 (矛盾:(矛盾:任))",
+        "執 (矛盾:(矛盾:我)) 嘅 令",
+        "出 執 行 (矛盾:(矛盾:務))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚即刻執行任務",
+          "decoded_text": "即 執 (矛盾:(矛盾:任))",
+          "confidence": 0.6495,
+          "R_t": 0.921,
+          "S_phi": 0.021,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "執行我嘅指令",
+          "decoded_text": "執 (矛盾:(矛盾:我)) 嘅 令",
+          "confidence": 0.8829,
+          "R_t": 0.9822,
+          "S_phi": 0.0102,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "出海執行任務",
+          "decoded_text": "出 執 行 (矛盾:(矛盾:務))",
+          "confidence": 1.0,
+          "R_t": 0.9996,
+          "S_phi": 0.0007,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "出海",
+      "category": "command",
+      "signature": {
+        "R_mean": 0.7171,
+        "R_std": 0.1964,
+        "S_mean": 1.2966,
+        "S_std": 0.8802,
+        "confidence_mean": 0.7859,
+        "confidence_std": 0.0915,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "準備出海",
+        "出海執行探測",
+        "海豚出海聽令"
+      ],
+      "decoded_samples": [
+        "豚 出 海 (矛盾:(矛盾:聽)) 令",
+        "出 海 執 行 (矛盾:(矛盾:探))",
+        "準 備 海"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚出海聽令",
+          "decoded_text": "豚 出 海 (矛盾:(矛盾:聽)) 令",
+          "confidence": 0.88,
+          "R_t": 0.9645,
+          "S_phi": 0.054,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "出海執行探測",
+          "decoded_text": "出 海 執 行 (矛盾:(矛盾:探))",
+          "confidence": 0.8158,
+          "R_t": 0.7026,
+          "S_phi": 1.9814,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "準備出海",
+          "decoded_text": "準 備 海",
+          "confidence": 0.6619,
+          "R_t": 0.4841,
+          "S_phi": 1.8545,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "聽令",
+      "category": "command",
+      "signature": {
+        "R_mean": 0.8903,
+        "R_std": 0.1281,
+        "S_mean": 0.2045,
+        "S_std": 0.2808,
+        "confidence_mean": 0.7587,
+        "confidence_std": 0.095,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "聽令出發",
+        "全體聽令",
+        "海豚聽令集合"
+      ],
+      "decoded_samples": [
+        "聽 令 發",
+        "全 體 聽 (矛盾:(矛盾:令))",
+        "海 聽 令 合"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚聽令集合",
+          "decoded_text": "海 聽 令 合",
+          "confidence": 0.8791,
+          "R_t": 0.9767,
+          "S_phi": 0.01,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "聽令出發",
+          "decoded_text": "聽 令 發",
+          "confidence": 0.7502,
+          "R_t": 0.7092,
+          "S_phi": 0.6016,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "全體聽令",
+          "decoded_text": "全 體 聽 (矛盾:(矛盾:令))",
+          "confidence": 0.6469,
+          "R_t": 0.9849,
+          "S_phi": 0.0019,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "今日",
+      "category": "chat",
+      "signature": {
+        "R_mean": 0.8895,
+        "R_std": 0.0288,
+        "S_mean": 0.082,
+        "S_std": 0.0505,
+        "confidence_mean": 0.777,
+        "confidence_std": 0.1002,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "今日天氣點樣",
+        "今日有咩任務",
+        "海豚今日做乜嘢"
+      ],
+      "decoded_samples": [
+        "今 日 咩 任 (矛盾:(矛盾:務))",
+        "天 (矛盾:(矛盾:氣)) 點 樣",
+        "海 (矛盾:(矛盾:今)) 日 嘢"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚今日做乜嘢",
+          "decoded_text": "海 (矛盾:(矛盾:今)) 日 嘢",
+          "confidence": 0.8303,
+          "R_t": 0.91,
+          "S_phi": 0.1043,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "今日天氣點樣",
+          "decoded_text": "天 (矛盾:(矛盾:氣)) 點 樣",
+          "confidence": 0.6366,
+          "R_t": 0.8487,
+          "S_phi": 0.0121,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "今日有咩任務",
+          "decoded_text": "今 日 咩 任 (矛盾:(矛盾:務))",
+          "confidence": 0.8641,
+          "R_t": 0.9097,
+          "S_phi": 0.1297,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "聽唔聽",
+      "category": "chat",
+      "signature": {
+        "R_mean": 0.87,
+        "R_std": 0.0311,
+        "S_mean": 2.4918,
+        "S_std": 1.6944,
+        "confidence_mean": 0.7457,
+        "confidence_std": 0.077,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚聽唔聽到我講嘢",
+        "你聽唔聽明",
+        "聽唔聽到"
+      ],
+      "decoded_samples": [
+        "你 (矛盾:(矛盾:聽)) 唔 聽",
+        "豚 唔 (矛盾:(矛盾:到)) 講",
+        "聽 唔 聽"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚聽唔聽到我講嘢",
+          "decoded_text": "豚 唔 (矛盾:(矛盾:到)) 講",
+          "confidence": 0.8208,
+          "R_t": 0.8386,
+          "S_phi": 3.9106,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "你聽唔聽明",
+          "decoded_text": "你 (矛盾:(矛盾:聽)) 唔 聽",
+          "confidence": 0.6398,
+          "R_t": 0.859,
+          "S_phi": 3.4547,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "聽唔聽到",
+          "decoded_text": "聽 唔 聽",
+          "confidence": 0.7765,
+          "R_t": 0.9123,
+          "S_phi": 0.1101,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "講嘢",
+      "category": "chat",
+      "signature": {
+        "R_mean": 0.7479,
+        "R_std": 0.1971,
+        "S_mean": 0.6256,
+        "S_std": 0.8701,
+        "confidence_mean": 0.6122,
+        "confidence_std": 0.3299,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚你講嘢呀",
+        "你講咩嘢",
+        "講嘢俾我聽"
+      ],
+      "decoded_samples": [
+        "豚 講 嘢 (矛盾:(矛盾:呀))",
+        "(場處於混沌狀態，無穩定解碼)",
+        "講 嘢 俾 (矛盾:(矛盾:我)) 聽"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚你講嘢呀",
+          "decoded_text": "豚 講 嘢 (矛盾:(矛盾:呀))",
+          "confidence": 0.6428,
+          "R_t": 0.5167,
+          "S_phi": 1.856,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "你講咩嘢",
+          "decoded_text": "(場處於混沌狀態，無穩定解碼)",
+          "confidence": 0.1937,
+          "R_t": 0.7286,
+          "S_phi": 0.0196,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "講嘢俾我聽",
+          "decoded_text": "講 嘢 俾 (矛盾:(矛盾:我)) 聽",
+          "confidence": 1.0,
+          "R_t": 0.9984,
+          "S_phi": 0.0012,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "小助手",
+      "category": "chat",
+      "signature": {
+        "R_mean": 0.9857,
+        "R_std": 0.0098,
+        "S_mean": 0.023,
+        "S_std": 0.0183,
+        "confidence_mean": 0.9379,
+        "confidence_std": 0.044,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "小助手幫我做嘢",
+        "海豚你係我小助手",
+        "乖小助手"
+      ],
+      "decoded_samples": [
+        "小 手 (矛盾:(矛盾:幫)) 我 嘢",
+        "乖 小 助 手",
+        "海 你 我 助"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚你係我小助手",
+          "decoded_text": "海 你 我 助",
+          "confidence": 0.9049,
+          "R_t": 0.9764,
+          "S_phi": 0.0452,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "小助手幫我做嘢",
+          "decoded_text": "小 手 (矛盾:(矛盾:幫)) 我 嘢",
+          "confidence": 1.0,
+          "R_t": 0.9992,
+          "S_phi": 0.0003,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "乖小助手",
+          "decoded_text": "乖 小 助 手",
+          "confidence": 0.9087,
+          "R_t": 0.9816,
+          "S_phi": 0.0234,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "乖乖",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.8553,
+        "R_std": 0.1395,
+        "S_mean": 0.4694,
+        "S_std": 0.6492,
+        "confidence_mean": 0.8236,
+        "confidence_std": 0.1621,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "乖乖跟我指令",
+        "海豚乖乖聽話",
+        "乖乖唔好亂郁"
+      ],
+      "decoded_samples": [
+        "海 乖 乖 (矛盾:(矛盾:話))",
+        "乖 跟 我 (矛盾:(矛盾:令))",
+        "乖 乖 唔 (矛盾:(矛盾:好)) (矛盾:(矛盾:亂))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚乖乖聽話",
+          "decoded_text": "海 乖 乖 (矛盾:(矛盾:話))",
+          "confidence": 0.6086,
+          "R_t": 0.9015,
+          "S_phi": 0.0203,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "乖乖跟我指令",
+          "decoded_text": "乖 跟 我 (矛盾:(矛盾:令))",
+          "confidence": 1.0,
+          "R_t": 0.9982,
+          "S_phi": 0.0004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "乖乖唔好亂郁",
+          "decoded_text": "乖 乖 唔 (矛盾:(矛盾:好)) (矛盾:(矛盾:亂))",
+          "confidence": 0.8623,
+          "R_t": 0.6661,
+          "S_phi": 1.3875,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "寶寶",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.8735,
+        "R_std": 0.1782,
+        "S_mean": 0.379,
+        "S_std": 0.5355,
+        "confidence_mean": 0.9255,
+        "confidence_std": 0.1053,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "寶寶聽我話",
+        "寶寶唔好嘈",
+        "海豚寶寶真乖"
+      ],
+      "decoded_samples": [
+        "寶 寶 唔 (矛盾:(矛盾:好))",
+        "寶 寶 聽 (矛盾:(矛盾:我)) (矛盾:(矛盾:話))",
+        "海 寶 寶 (矛盾:(矛盾:乖))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚寶寶真乖",
+          "decoded_text": "海 寶 寶 (矛盾:(矛盾:乖))",
+          "confidence": 1.0,
+          "R_t": 0.9994,
+          "S_phi": 0.0004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "寶寶聽我話",
+          "decoded_text": "寶 寶 聽 (矛盾:(矛盾:我)) (矛盾:(矛盾:話))",
+          "confidence": 1.0,
+          "R_t": 0.9996,
+          "S_phi": 0.0003,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "寶寶唔好嘈",
+          "decoded_text": "寶 寶 唔 (矛盾:(矛盾:好))",
+          "confidence": 0.7766,
+          "R_t": 0.6215,
+          "S_phi": 1.1363,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "靜候",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.8478,
+        "R_std": 0.2059,
+        "S_mean": 0.0611,
+        "S_std": 0.0756,
+        "confidence_mean": 0.695,
+        "confidence_std": 0.3906,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚靜候我吩咐",
+        "喺度靜候",
+        "你靜候指令"
+      ],
+      "decoded_samples": [
+        "你 靜 候 (矛盾:(矛盾:指)) 令",
+        "(場處於混沌狀態，無穩定解碼)",
+        "海 靜 候 我 (矛盾:(矛盾:咐))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚靜候我吩咐",
+          "decoded_text": "海 靜 候 我 (矛盾:(矛盾:咐))",
+          "confidence": 1.0,
+          "R_t": 0.9991,
+          "S_phi": 0.0006,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "你靜候指令",
+          "decoded_text": "你 靜 候 (矛盾:(矛盾:指)) 令",
+          "confidence": 0.9413,
+          "R_t": 0.9877,
+          "S_phi": 0.015,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "喺度靜候",
+          "decoded_text": "(場處於混沌狀態，無穩定解碼)",
+          "confidence": 0.1437,
+          "R_t": 0.5567,
+          "S_phi": 0.1677,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "吩咐",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.9944,
+        "R_std": 0.0035,
+        "S_mean": 0.0052,
+        "S_std": 0.0049,
+        "confidence_mean": 0.9715,
+        "confidence_std": 0.0231,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "一切聽我吩咐",
+        "海豚聽從我吩咐",
+        "照我吩咐做"
+      ],
+      "decoded_samples": [
+        "海 聽 從 我 (矛盾:(矛盾:咐))",
+        "一 聽 (矛盾:(矛盾:我)) 咐",
+        "照 我 吩 咐 做"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚聽從我吩咐",
+          "decoded_text": "海 聽 從 我 (矛盾:(矛盾:咐))",
+          "confidence": 1.0,
+          "R_t": 0.999,
+          "S_phi": 0.0005,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "照我吩咐做",
+          "decoded_text": "照 我 吩 咐 做",
+          "confidence": 0.9435,
+          "R_t": 0.9906,
+          "S_phi": 0.0031,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "一切聽我吩咐",
+          "decoded_text": "一 聽 (矛盾:(矛盾:我)) 咐",
+          "confidence": 0.9709,
+          "R_t": 0.9937,
+          "S_phi": 0.012,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "喂",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.8495,
+        "R_std": 0.1856,
+        "S_mean": 0.8417,
+        "S_std": 1.1848,
+        "confidence_mean": 0.619,
+        "confidence_std": 0.3559,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚喂你喺唔喺度",
+        "喂你聽唔聽到",
+        "喂海豚聽到未"
+      ],
+      "decoded_samples": [
+        "喂 豚 (矛盾:(矛盾:聽)) 未",
+        "(場處於混沌狀態，無穩定解碼)",
+        "喂 聽 (矛盾:(矛盾:唔)) 到"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚喂你喺唔喺度",
+          "decoded_text": "(場處於混沌狀態，無穩定解碼)",
+          "confidence": 0.1437,
+          "R_t": 0.588,
+          "S_phi": 2.5172,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "喂海豚聽到未",
+          "decoded_text": "喂 豚 (矛盾:(矛盾:聽)) 未",
+          "confidence": 0.7132,
+          "R_t": 0.9608,
+          "S_phi": 0.0075,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "喂你聽唔聽到",
+          "decoded_text": "喂 聽 (矛盾:(矛盾:唔)) 到",
+          "confidence": 1.0,
+          "R_t": 0.9997,
+          "S_phi": 0.0004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "好嘢",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.9921,
+        "R_std": 0.0054,
+        "S_mean": 0.0029,
+        "S_std": 0.0021,
+        "confidence_mean": 0.9541,
+        "confidence_std": 0.0484,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚好嘢做得好",
+        "好嘢繼續努力",
+        "好嘢你做到喇"
+      ],
+      "decoded_samples": [
+        "海 好 嘢 做 (矛盾:(矛盾:好))",
+        "好 (矛盾:(矛盾:你)) 做 喇",
+        "好 繼 (矛盾:(矛盾:續)) 力"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚好嘢做得好",
+          "decoded_text": "海 好 嘢 做 (矛盾:(矛盾:好))",
+          "confidence": 0.9751,
+          "R_t": 0.9884,
+          "S_phi": 0.0047,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "好嘢你做到喇",
+          "decoded_text": "好 (矛盾:(矛盾:你)) 做 喇",
+          "confidence": 0.8871,
+          "R_t": 0.9882,
+          "S_phi": 0.0039,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "好嘢繼續努力",
+          "decoded_text": "好 繼 (矛盾:(矛盾:續)) 力",
+          "confidence": 1.0,
+          "R_t": 0.9998,
+          "S_phi": 0.0,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "係啦",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.6913,
+        "R_std": 0.4042,
+        "S_mean": 0.2273,
+        "S_std": 0.2871,
+        "confidence_mean": 0.8061,
+        "confidence_std": 0.1527,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "係啦就係咁",
+        "海豚係啦你啱",
+        "係啦唔好再問"
+      ],
+      "decoded_samples": [
+        "啦 唔 (矛盾:(矛盾:好))",
+        "海 豚 係 啦 (矛盾:(矛盾:你))",
+        "係 (矛盾:(矛盾:啦)) 就 係 咁"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚係啦你啱",
+          "decoded_text": "海 豚 係 啦 (矛盾:(矛盾:你))",
+          "confidence": 0.8777,
+          "R_t": 0.9591,
+          "S_phi": 0.0478,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "係啦就係咁",
+          "decoded_text": "係 (矛盾:(矛盾:啦)) 就 係 咁",
+          "confidence": 0.9467,
+          "R_t": 0.9948,
+          "S_phi": 0.0017,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "係啦唔好再問",
+          "decoded_text": "啦 唔 (矛盾:(矛盾:好))",
+          "confidence": 0.5939,
+          "R_t": 0.1201,
+          "S_phi": 0.6324,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "唔該",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.8119,
+        "R_std": 0.1285,
+        "S_mean": 1.1813,
+        "S_std": 1.0903,
+        "confidence_mean": 0.7573,
+        "confidence_std": 0.0876,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "唔該曬你幫手",
+        "唔該你行開啲",
+        "海豚唔該幫手"
+      ],
+      "decoded_samples": [
+        "唔 該 曬 (矛盾:(矛盾:你)) (矛盾:(矛盾:幫))",
+        "唔 (矛盾:(矛盾:該)) 你 開 啲",
+        "海 唔 (矛盾:(矛盾:該)) 手"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚唔該幫手",
+          "decoded_text": "海 唔 (矛盾:(矛盾:該)) 手",
+          "confidence": 0.8812,
+          "R_t": 0.9797,
+          "S_phi": 0.0111,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "唔該你行開啲",
+          "decoded_text": "唔 (矛盾:(矛盾:該)) 你 開 啲",
+          "confidence": 0.695,
+          "R_t": 0.6676,
+          "S_phi": 0.8968,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "唔該曬你幫手",
+          "decoded_text": "唔 該 曬 (矛盾:(矛盾:你)) (矛盾:(矛盾:幫))",
+          "confidence": 0.6956,
+          "R_t": 0.7884,
+          "S_phi": 2.636,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "得啦",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.9926,
+        "R_std": 0.0038,
+        "S_mean": 0.002,
+        "S_std": 0.002,
+        "confidence_mean": 0.9371,
+        "confidence_std": 0.0674,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚得啦收到",
+        "得啦我明啦",
+        "得啦唔使再講"
+      ],
+      "decoded_samples": [
+        "得 (矛盾:(矛盾:啦)) 我 明 啦",
+        "得 唔 使 講",
+        "海 (矛盾:(矛盾:得)) 啦 到"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚得啦收到",
+          "decoded_text": "海 (矛盾:(矛盾:得)) 啦 到",
+          "confidence": 0.9677,
+          "R_t": 0.9895,
+          "S_phi": 0.0004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "得啦唔使再講",
+          "decoded_text": "得 唔 使 講",
+          "confidence": 1.0,
+          "R_t": 0.9979,
+          "S_phi": 0.0009,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "得啦我明啦",
+          "decoded_text": "得 (矛盾:(矛盾:啦)) 我 明 啦",
+          "confidence": 0.8436,
+          "R_t": 0.9903,
+          "S_phi": 0.0048,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "明白",
+      "category": "tone",
+      "signature": {
+        "R_mean": 0.9083,
+        "R_std": 0.1138,
+        "S_mean": 0.1488,
+        "S_std": 0.1945,
+        "confidence_mean": 0.8608,
+        "confidence_std": 0.1053,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚明白我意思",
+        "明白收到指令",
+        "明白你講乜"
+      ],
+      "decoded_samples": [
+        "明 (矛盾:(矛盾:你)) 講 乜",
+        "明 收 (矛盾:(矛盾:到)) 令",
+        "海 (矛盾:(矛盾:明)) 白 我 思"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚明白我意思",
+          "decoded_text": "海 (矛盾:(矛盾:明)) 白 我 思",
+          "confidence": 0.9728,
+          "R_t": 0.9855,
+          "S_phi": 0.0199,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "明白你講乜",
+          "decoded_text": "明 (矛盾:(矛盾:你)) 講 乜",
+          "confidence": 0.7198,
+          "R_t": 0.7474,
+          "S_phi": 0.4237,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "明白收到指令",
+          "decoded_text": "明 收 (矛盾:(矛盾:到)) 令",
+          "confidence": 0.8897,
+          "R_t": 0.9919,
+          "S_phi": 0.0029,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "過嚟",
+      "category": "casual_command",
+      "signature": {
+        "R_mean": 0.9841,
+        "R_std": 0.0212,
+        "S_mean": 0.0213,
+        "S_std": 0.0291,
+        "confidence_mean": 0.9229,
+        "confidence_std": 0.0974,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "海豚過嚟我呢度",
+        "過嚟幫手做嘢",
+        "快啲過嚟"
+      ],
+      "decoded_samples": [
+        "過 幫 手 嘢",
+        "快 過 嚟",
+        "海 (矛盾:(矛盾:過)) 嚟 我 度"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚過嚟我呢度",
+          "decoded_text": "海 (矛盾:(矛盾:過)) 嚟 我 度",
+          "confidence": 0.9832,
+          "R_t": 0.9987,
+          "S_phi": 0.0013,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "過嚟幫手做嘢",
+          "decoded_text": "過 幫 手 嘢",
+          "confidence": 1.0,
+          "R_t": 0.9995,
+          "S_phi": 0.0002,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "快啲過嚟",
+          "decoded_text": "快 過 嚟",
+          "confidence": 0.7856,
+          "R_t": 0.9541,
+          "S_phi": 0.0625,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "開工",
+      "category": "casual_command",
+      "signature": {
+        "R_mean": 0.9191,
+        "R_std": 0.1141,
+        "S_mean": 0.7433,
+        "S_std": 1.0509,
+        "confidence_mean": 0.8987,
+        "confidence_std": 0.1433,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "準備開工",
+        "海豚開工做任務",
+        "開工啦唔好等"
+      ],
+      "decoded_samples": [
+        "開 工 啦 唔 (矛盾:(矛盾:好))",
+        "準 備 開 (矛盾:(矛盾:工))",
+        "海 開 工 做 (矛盾:(矛盾:務))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚開工做任務",
+          "decoded_text": "海 開 工 做 (矛盾:(矛盾:務))",
+          "confidence": 1.0,
+          "R_t": 0.9996,
+          "S_phi": 0.0004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "開工啦唔好等",
+          "decoded_text": "開 工 啦 唔 (矛盾:(矛盾:好))",
+          "confidence": 0.696,
+          "R_t": 0.7578,
+          "S_phi": 2.2296,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "準備開工",
+          "decoded_text": "準 備 開 (矛盾:(矛盾:工))",
+          "confidence": 1.0,
+          "R_t": 0.9999,
+          "S_phi": 0.0,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "收工",
+      "category": "casual_command",
+      "signature": {
+        "R_mean": 0.8184,
+        "R_std": 0.2372,
+        "S_mean": 0.5176,
+        "S_std": 0.7216,
+        "confidence_mean": 0.8066,
+        "confidence_std": 0.1316,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "收工休息",
+        "收工啦今日夠",
+        "海豚收工返嚟"
+      ],
+      "decoded_samples": [
+        "海 (矛盾:(矛盾:收)) 工 嚟",
+        "收 (矛盾:(矛盾:工)) 啦 今",
+        "收 (矛盾:(矛盾:工)) 休 息"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚收工返嚟",
+          "decoded_text": "海 (矛盾:(矛盾:收)) 工 嚟",
+          "confidence": 0.8798,
+          "R_t": 0.9778,
+          "S_phi": 0.0146,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "收工啦今日夠",
+          "decoded_text": "收 (矛盾:(矛盾:工)) 啦 今",
+          "confidence": 0.6218,
+          "R_t": 0.4831,
+          "S_phi": 1.538,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "收工休息",
+          "decoded_text": "收 (矛盾:(矛盾:工)) 休 息",
+          "confidence": 0.9181,
+          "R_t": 0.9944,
+          "S_phi": 0.0001,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "搞掂",
+      "category": "casual_command",
+      "signature": {
+        "R_mean": 0.8298,
+        "R_std": 0.1512,
+        "S_mean": 0.37,
+        "S_std": 0.4907,
+        "confidence_mean": 0.7113,
+        "confidence_std": 0.0442,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "快啲搞掂佢",
+        "海豚搞掂未呀",
+        "搞掂就匯報"
+      ],
+      "decoded_samples": [
+        "快 啲 搞 掂",
+        "搞 掂 (矛盾:(矛盾:就)) 匯 報",
+        "海 (矛盾:(矛盾:搞)) 掂 呀"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚搞掂未呀",
+          "decoded_text": "海 (矛盾:(矛盾:搞)) 掂 呀",
+          "confidence": 0.75,
+          "R_t": 0.8955,
+          "S_phi": 0.0318,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "搞掂就匯報",
+          "decoded_text": "搞 掂 (矛盾:(矛盾:就)) 匯 報",
+          "confidence": 0.7345,
+          "R_t": 0.9732,
+          "S_phi": 0.0142,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "快啲搞掂佢",
+          "decoded_text": "快 啲 搞 掂",
+          "confidence": 0.6494,
+          "R_t": 0.6208,
+          "S_phi": 1.0639,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "睇下",
+      "category": "casual_command",
+      "signature": {
+        "R_mean": 0.9709,
+        "R_std": 0.0397,
+        "S_mean": 1.4537,
+        "S_std": 2.0555,
+        "confidence_mean": 0.9007,
+        "confidence_std": 0.1404,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "睇下邊度有魚",
+        "你睇下呢度",
+        "海豚睇下周圍環境"
+      ],
+      "decoded_samples": [
+        "睇 邊 度 魚",
+        "海 睇 (矛盾:(矛盾:周)) 環",
+        "你 (矛盾:(矛盾:睇)) 下 呢 度"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "海豚睇下周圍環境",
+          "decoded_text": "海 睇 (矛盾:(矛盾:周)) 環",
+          "confidence": 1.0,
+          "R_t": 0.9984,
+          "S_phi": 0.0003,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "睇下邊度有魚",
+          "decoded_text": "睇 邊 度 魚",
+          "confidence": 1.0,
+          "R_t": 0.9996,
+          "S_phi": 0.0002,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "你睇下呢度",
+          "decoded_text": "你 (矛盾:(矛盾:睇)) 下 呢 度",
+          "confidence": 0.7021,
+          "R_t": 0.9148,
+          "S_phi": 4.3606,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "收到",
+      "category": "reply_ack",
+      "signature": {
+        "R_mean": 0.7643,
+        "R_std": 0.3041,
+        "S_mean": 0.2438,
+        "S_std": 0.3224,
+        "confidence_mean": 0.8003,
+        "confidence_std": 0.1359,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "收到清楚曬",
+        "收到你嘅指令",
+        "收到我會照做"
+      ],
+      "decoded_samples": [
+        "收 (矛盾:(矛盾:你)) 嘅 令",
+        "清 楚 曬",
+        "收 (矛盾:(矛盾:我)) 會 做"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "收到你嘅指令",
+          "decoded_text": "收 (矛盾:(矛盾:你)) 嘅 令",
+          "confidence": 0.7936,
+          "R_t": 0.9657,
+          "S_phi": 0.0191,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "收到我會照做",
+          "decoded_text": "收 (矛盾:(矛盾:我)) 會 做",
+          "confidence": 0.9701,
+          "R_t": 0.9926,
+          "S_phi": 0.0126,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "收到清楚曬",
+          "decoded_text": "清 楚 曬",
+          "confidence": 0.6373,
+          "R_t": 0.3345,
+          "S_phi": 0.6997,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "準備好",
+      "category": "reply_status",
+      "signature": {
+        "R_mean": 0.9581,
+        "R_std": 0.0589,
+        "S_mean": 0.0235,
+        "S_std": 0.0326,
+        "confidence_mean": 0.9401,
+        "confidence_std": 0.0848,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "準備好隨時出發",
+        "準備好做任務",
+        "準備好啦你話事"
+      ],
+      "decoded_samples": [
+        "準 備 好 隨 時",
+        "準 好 做 (矛盾:(矛盾:務))",
+        "準 好 啦 你 (矛盾:(矛盾:事))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "準備好隨時出發",
+          "decoded_text": "準 備 好 隨 時",
+          "confidence": 0.8202,
+          "R_t": 0.8748,
+          "S_phi": 0.0695,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "準備好做任務",
+          "decoded_text": "準 好 做 (矛盾:(矛盾:務))",
+          "confidence": 1.0,
+          "R_t": 0.9995,
+          "S_phi": 0.0009,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "準備好啦你話事",
+          "decoded_text": "準 好 啦 你 (矛盾:(矛盾:事))",
+          "confidence": 1.0,
+          "R_t": 1.0,
+          "S_phi": 0.0,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "待命中",
+      "category": "reply_status",
+      "signature": {
+        "R_mean": 0.9152,
+        "R_std": 0.1186,
+        "S_mean": 0.1237,
+        "S_std": 0.1744,
+        "confidence_mean": 0.8787,
+        "confidence_std": 0.1715,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "待命中一切正常",
+        "待命中隨時聽令",
+        "待命中等你指示"
+      ],
+      "decoded_samples": [
+        "待 中 隨 時 令",
+        "待 中 一 切 常",
+        "待 中 你 示"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "待命中隨時聽令",
+          "decoded_text": "待 中 隨 時 令",
+          "confidence": 1.0,
+          "R_t": 0.9996,
+          "S_phi": 0.0002,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "待命中等你指示",
+          "decoded_text": "待 中 你 示",
+          "confidence": 0.6362,
+          "R_t": 0.7474,
+          "S_phi": 0.3703,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "待命中一切正常",
+          "decoded_text": "待 中 一 切 常",
+          "confidence": 1.0,
+          "R_t": 0.9985,
+          "S_phi": 0.0006,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "想問你",
+      "category": "reply_query",
+      "signature": {
+        "R_mean": 0.9938,
+        "R_std": 0.0054,
+        "S_mean": 2.0445,
+        "S_std": 2.8888,
+        "confidence_mean": 0.9118,
+        "confidence_std": 0.0546,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "想問你需唔需要幫手",
+        "想問你下一步做咩",
+        "想問你清楚未"
+      ],
+      "decoded_samples": [
+        "想 你 清 (矛盾:(矛盾:未))",
+        "想 (矛盾:(矛盾:問)) 需 需 幫",
+        "想 你 一 做"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "想問你下一步做咩",
+          "decoded_text": "想 你 一 做",
+          "confidence": 0.9204,
+          "R_t": 0.9976,
+          "S_phi": 0.0022,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "想問你需唔需要幫手",
+          "decoded_text": "想 (矛盾:(矛盾:問)) 需 需 幫",
+          "confidence": 0.841,
+          "R_t": 0.9862,
+          "S_phi": 6.1298,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "想問你清楚未",
+          "decoded_text": "想 你 清 (矛盾:(矛盾:未))",
+          "confidence": 0.9739,
+          "R_t": 0.9975,
+          "S_phi": 0.0014,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "需唔需要",
+      "category": "reply_query",
+      "signature": {
+        "R_mean": 0.7024,
+        "R_std": 0.2282,
+        "S_mean": 0.283,
+        "S_std": 0.3785,
+        "confidence_mean": 0.6076,
+        "confidence_std": 0.3228,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "需唔需要繼續做",
+        "需唔需要再確認",
+        "需唔需要我幫手"
+      ],
+      "decoded_samples": [
+        "需 需 要 (矛盾:(矛盾:我)) (矛盾:(矛盾:手))",
+        "(場處於混沌狀態，無穩定解碼)",
+        "需 唔 繼 續 (矛盾:(矛盾:做))"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "需唔需要我幫手",
+          "decoded_text": "需 需 要 (矛盾:(矛盾:我)) (矛盾:(矛盾:手))",
+          "confidence": 0.9813,
+          "R_t": 0.9963,
+          "S_phi": 0.004,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "需唔需要再確認",
+          "decoded_text": "(場處於混沌狀態，無穩定解碼)",
+          "confidence": 0.1937,
+          "R_t": 0.6709,
+          "S_phi": 0.0269,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "需唔需要繼續做",
+          "decoded_text": "需 唔 繼 續 (矛盾:(矛盾:做))",
+          "confidence": 0.6477,
+          "R_t": 0.4399,
+          "S_phi": 0.8181,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "冇問題",
+      "category": "reply_casual",
+      "signature": {
+        "R_mean": 0.8654,
+        "R_std": 0.132,
+        "S_mean": 3.3846,
+        "S_std": 1.277,
+        "confidence_mean": 0.826,
+        "confidence_std": 0.1419,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "冇問題我搞得掂",
+        "冇問題交俾我",
+        "冇問題放心啦"
+      ],
+      "decoded_samples": [
+        "冇 問 題 (矛盾:(矛盾:交))",
+        "冇 題 我 (矛盾:(矛盾:搞)) 掂",
+        "冇 問 題 (矛盾:(矛盾:放)) 心"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "冇問題交俾我",
+          "decoded_text": "冇 問 題 (矛盾:(矛盾:交))",
+          "confidence": 0.6272,
+          "R_t": 0.6802,
+          "S_phi": 1.5789,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "冇問題我搞得掂",
+          "decoded_text": "冇 題 我 (矛盾:(矛盾:搞)) 掂",
+          "confidence": 0.9015,
+          "R_t": 0.9784,
+          "S_phi": 4.2597,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "冇問題放心啦",
+          "decoded_text": "冇 問 題 (矛盾:(矛盾:放)) 心",
+          "confidence": 0.9493,
+          "R_t": 0.9376,
+          "S_phi": 4.3152,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "等陣先",
+      "category": "reply_casual",
+      "signature": {
+        "R_mean": 0.9828,
+        "R_std": 0.0056,
+        "S_mean": 1.5271,
+        "S_std": 2.131,
+        "confidence_mean": 0.8406,
+        "confidence_std": 0.0552,
+        "band_power": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        },
+        "band_power_std": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "gamma": 0.0
+        }
+      },
+      "samples": [
+        "等陣先處理完話你知",
+        "等陣先我未準備好",
+        "等陣先唔好催我"
+      ],
+      "decoded_samples": [
+        "等 先 未 備",
+        "等 (矛盾:(矛盾:先)) 唔 好 我",
+        "等 陣 處 完 你"
+      ],
+      "raw_trials": [
+        {
+          "trial": 1,
+          "input": "等陣先我未準備好",
+          "decoded_text": "等 先 未 備",
+          "confidence": 0.773,
+          "R_t": 0.9749,
+          "S_phi": 0.0368,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 2,
+          "input": "等陣先處理完話你知",
+          "decoded_text": "等 陣 處 完 你",
+          "confidence": 0.8407,
+          "R_t": 0.9858,
+          "S_phi": 0.0038,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        },
+        {
+          "trial": 3,
+          "input": "等陣先唔好催我",
+          "decoded_text": "等 (矛盾:(矛盾:先)) 唔 好 我",
+          "confidence": 0.9082,
+          "R_t": 0.9877,
+          "S_phi": 4.5408,
+          "band_power": {
+            "alpha": 0.0,
+            "beta": 0.0,
+            "gamma": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -142,12 +142,12 @@ class DecodedOutput:
 # ============================================================
 
 # 編碼器常數
-KAPPA_0: float = 0.5
+KAPPA_0: float = 0.7
 LAMBDA_OMEGA: float = 0.2
 LAMBDA_POS: float = 3.0
 EPSILON_FREQ: float = 0.02
 PHI_NOISE_SCALE: float = np.pi / 36
-BASE_FREQ_RANGE: Tuple[float, float] = (0.1, 1.0)
+BASE_FREQ_RANGE: Tuple[float, float] = (0.2, 1.5)
 
 # 解碼器常數
 DBSCAN_EPSILON: float = np.pi / 6  # 30°
@@ -159,6 +159,11 @@ W_SYNC: float = 0.35
 W_COHERENCE: float = 0.25
 W_ENTROPY: float = 0.25
 W_STABILITY: float = 0.15
+
+# 語義標籤置信度閾值（方案A頻率集群法）
+SEMANTIC_LABEL_THRESHOLD: Dict[str, float] = {
+    "entity": 0.5, "operation": 0.4, "control": 0.6, "relation": 0.45,
+}
 
 # 頻帶邊界 (物理 Hz)
 ALPHA_MIN, ALPHA_MAX = 8.0, 12.0
@@ -249,7 +254,8 @@ def nlp_tokenize(I: str) -> List[SemanticPrimitive]:
             if ch in '，。！？；：,.!?;:…—、\'\"「」『』【】（）()':
                 primitives.append(SemanticPrimitive(text=ch, category='M', weight=0.3, position=i))
             elif ch.strip():
-                primitives.append(SemanticPrimitive(text=ch, category='E', weight=0.4, position=i))
+                position_factor = 0.4 + 0.05 * (i / max(len(I), 1))
+                primitives.append(SemanticPrimitive(text=ch, category='E', weight=position_factor, position=i))
         return primitives
     
     # 操作詞映射（英文操作詞）
@@ -364,11 +370,11 @@ def tokenize_input(I: str, mode: str = 'auto') -> List[SemanticPrimitive]:
 # ============================================================
 
 def _map_entity(s: SemanticPrimitive, base_freq_range: Tuple[float, float]) -> Tuple[np.ndarray, np.ndarray]:
-    """實體 (E): 1主振子 + 2-5個上下文振子"""
+    """實體 (E): 每個 token 1 個振子，消除 proportional mapping 偏差"""
     np.random.seed(hash(s.text) % (2**31))
-    n = 1 + np.random.randint(2, 5)
-    base = s.weight * (base_freq_range[0] + (base_freq_range[1] - base_freq_range[0]) * 0.3)
-    omega = np.array([base + 0.01 * hash(s.text + str(j)) % 0.2 for j in range(n)])
+    n = 1  # 每個 token 1 個振子
+    base = s.weight * (base_freq_range[0] + (base_freq_range[1] - base_freq_range[0]) * 0.5)
+    omega = np.array([base] * n)
     phi_0 = 2 * np.pi * np.random.random(n)
     return omega, phi_0
 
@@ -765,6 +771,217 @@ def detect_semantic_clusters(
     return clusters
 
 
+# ── 方案A：頻率集群法 — extract_semantic_labels ─────────────
+# 從 SemanticCluster 列表提取語義標籤（跳過 frequency_to_semantics 重建）
+# 根據 band_dominance 聚合聚類，coherence → 置信度權重
+# -----------------------------------------------------------------
+
+def compute_band_power_from_omega(omega: np.ndarray) -> Dict[str, float]:
+    """從固有頻率 omega 計算頻帶功率分佈 (alpha/beta/gamma)"""
+    bp = {'alpha': 0.0, 'beta': 0.0, 'gamma': 0.0}
+    for w in omega:
+        if w < 12.0:
+            bp['alpha'] += 1.0
+        elif w < 30.0:
+            bp['beta'] += 1.0
+        else:
+            bp['gamma'] += 1.0
+    total = sum(bp.values()) or 1.0
+    for k in bp:
+        bp[k] /= total
+    return bp
+
+
+def compute_phase_entropy(phi: np.ndarray) -> float:
+    """計算相位熵 S(φ) — 相位梯度方差（同 engine.state.S 定義）
+
+    S(φ) = var(grad(sort(φ)))
+    低 S → 相位聚攏（同步度高）
+    高 S → 相位分散（混沌度高）
+    """
+    if len(phi) <= 1:
+        return 0.0
+    sorted_phi = np.sort(phi % (2 * np.pi))
+    grads = np.diff(sorted_phi)
+    return float(np.var(grads))
+
+
+def classify_subtype(
+    R_local: float, S_entropy: float,
+    band_power: dict,
+) -> str:
+    """將 Kuramoto 場狀態分類為四類語義子類型
+
+    分類邏輯（P2 訓練Agent 多類別分簇）：
+
+    1. 初步分流（R + S）：
+       - high R (>0.95) + low S (<0.1)  → command
+       - mid  R (0.7-0.95) + mid S (0.1-0.5) → query/status
+       - low  R (<0.7) + high S (>0.5)  → casual
+
+    2. band_power 細分：
+       - alpha 主導 + R>0.95 → command
+       - beta 佔比 >0.3 → query
+       - gamma 佔比 >0.2 → status
+       - 混合無明顯主導 → casual
+
+    Args:
+        R_local:    同步序參量（0~1）
+        S_entropy:  相位熵（相位梯度方差）
+        band_power: 頻帶功率字典 {'alpha', 'beta', 'gamma'}
+
+    Returns:
+        "command" | "query" | "status" | "casual" | "entity"
+    """
+    alpha_p = band_power.get('alpha', 0.0)
+    beta_p = band_power.get('beta', 0.0)
+    gamma_p = band_power.get('gamma', 0.0)
+
+    # ── Step 1: R + S 初步分流 ──
+    if R_local > 0.95 and S_entropy < 0.1:
+        # 高同步 + 低熵 → 指令乾脆
+        if alpha_p > 0.5:
+            return "command"
+        elif beta_p > 0.3:
+            return "query"
+        elif gamma_p > 0.2:
+            return "status"
+        return "command"
+
+    elif R_local < 0.7 and S_entropy > 0.5:
+        # 低同步 + 高熵 → 閒談鬆散
+        return "casual"
+
+    else:
+        # 中同步 + 中熵 → query/status/command 邊界
+        # ── Step 2: band_power 細分 ──
+        if beta_p > 0.3:
+            # beta 主導 → 需要多頻段互動 → query
+            return "query"
+        elif gamma_p > 0.2:
+            # gamma 主導 → 高階認知 → status
+            return "status"
+        elif alpha_p > 0.5 and R_local > 0.90:
+            # alpha 主導 + 高同步 → command
+            return "command"
+        elif alpha_p > 0.5:
+            return "query"
+        else:
+            # 混合無明顯主導 → casual
+            return "casual"
+
+
+def extract_semantic_labels(
+    clusters: List[SemanticCluster],
+    threshold: Optional[Dict[str, float]] = None,
+    R_local: float = 0.0,
+    S_entropy: Optional[float] = None,
+    band_power: Optional[Dict[str, float]] = None,
+) -> List[Dict[str, Any]]:
+    """從語義聚類萃取語義標籤（方案A頻率集群法）— P2 多類別分簇版
+
+    將 DBSCAN 聚類結果映射到語義類別空間：
+    - 保留原有 band→label 映射作為 fallback
+    - 新增 subtype 分類（command/query/status/casual）基於 R, S, band_power
+    - label 字段改為 subtype 值，entity 做 fallback
+
+    coherence 決定置信度：
+      > 0.7 → 高置信度
+      0.3~0.7 → 中置信度
+      < 0.3 → "uncertain"
+
+    Args:
+        clusters:     detect_semantic_clusters() 輸出嘅 SemanticCluster 列表
+        threshold:    可選覆蓋 SEMANTIC_LABEL_THRESHOLD
+        R_local:      同步序參量（用於 subtype 分類）
+        S_entropy:    相位熵（用於 subtype 分類，None 則自動從 clusters 計算）
+        band_power:   頻帶功率字典 {'alpha','beta','gamma'}（用於 subtype 分類）
+
+    Returns:
+        List[Dict] 每個元素:
+            {"label": str, "confidence": float, "band": str, "n_osc": int,
+             "subtype": str}
+    """
+    # ── P2: 計算 subtype ────────────────────────────────────
+    # 若 band_power 未提供，從 clusters 推斷
+    if band_power is None:
+        bp_sum = {'alpha': 0.0, 'beta': 0.0, 'gamma': 0.0}
+        for c in clusters:
+            b = c.band_dominance
+            n = len(c.oscillator_indices)
+            if b == 'alpha':
+                bp_sum['alpha'] += n
+            elif b == 'beta':
+                bp_sum['beta'] += n
+            elif b == 'gamma':
+                bp_sum['gamma'] += n
+            else:
+                bp_sum['alpha'] += n * 0.5
+                bp_sum['beta'] += n * 0.3
+                bp_sum['gamma'] += n * 0.2
+        total = sum(bp_sum.values()) or 1.0
+        band_power = {k: v / total for k, v in bp_sum.items()}
+
+    # 若 S_entropy 未提供，從 clusters 中心相位計算
+    if S_entropy is None:
+        cluster_phases = np.array([c.center_phase for c in clusters])
+        S_entropy = compute_phase_entropy(cluster_phases) if len(cluster_phases) > 0 else 0.5
+
+    # 全局 subtype 分類
+    global_subtype = classify_subtype(R_local, S_entropy, band_power)
+
+    # ── 原有 band→label 映射（fallback 保留） ──
+    band_to_label = {
+        'alpha': 'entity',
+        'beta': 'operation',
+        'gamma': 'control',
+        'alpha-beta': 'relation',
+        'beta-gamma': 'control',
+    }
+
+    thresholds = threshold or SEMANTIC_LABEL_THRESHOLD
+    result = []
+
+    for cluster in clusters:
+        band = cluster.band_dominance
+        label = band_to_label.get(band, 'entity')
+        coherence = cluster.coherence
+        n_osc = len(cluster.oscillator_indices)
+
+        # coherence → confidence
+        if coherence > 0.7:
+            confidence = coherence  # 高置信：直接用相干度
+        elif coherence > 0.3:
+            confidence = coherence * 0.7  # 中置信：打七折
+        else:
+            label = 'uncertain'
+            confidence = coherence * 0.3
+
+        # 應用語義標籤置信度閾值過濾
+        label_min_conf = thresholds.get(label, 0.3)
+        if confidence < label_min_conf:
+            pass  # 保留以反映場結構，但 caller 可過濾
+
+        # ── P2: 每個 label 使用全局 subtype，但 label 字段保留 entity fallback ──
+        if global_subtype != 'entity' and label in ('entity', 'operation', 'control', 'relation'):
+            # 當有明確 subtype 分類時，label 改用 subtype 名稱
+            primary_label = global_subtype
+        else:
+            primary_label = label
+
+        result.append({
+            "label": primary_label,
+            "confidence": round(confidence, 4),
+            "band": band,
+            "n_osc": n_osc,
+            "subtype": global_subtype,
+        })
+
+    # 按置信度降序排列
+    result.sort(key=lambda x: x['confidence'], reverse=True)
+    return result
+
+
 def frequency_to_semantics(
     clusters: List[SemanticCluster],
     original_meta: dict,
@@ -925,7 +1142,8 @@ def decode_phase_to_semantic(
     codebook: dict = SEMANTIC_CODEBOOK,
     epsilon: float = DBSCAN_EPSILON,
     min_pts: int = DBSCAN_MIN_PTS,
-    original_tokens: Optional[List[str]] = None
+    original_tokens: Optional[List[str]] = None,
+    semantic_mode: bool = False,
 ) -> Tuple[List[DecodedSymbol], float, dict]:
     """將相位空間狀態解碼回語義結構 (§5.3.2) — 改良版
     
@@ -949,9 +1167,14 @@ def decode_phase_to_semantic(
         epsilon:          DBSCAN 半徑
         min_pts:          DBSCAN 最小點數
         original_tokens:  原始輸入 token 列表（可選，None=向後兼容）
+        semantic_mode:    若為 True，跳過 frequency_to_semantics 和 token 映射，
+                          直接輸出 extract_semantic_labels() 嘅語義標籤列表。
+                          預設 False 保持完全向後兼容。
     
     Returns:
         (decoded_symbols, confidence, debug_info)
+        當 semantic_mode=True 時，decoded_symbols 為空列表，debug_info 增加
+        'semantic_labels' 字段存放語義標籤列表。
     """
     # Step 1: 同步分析
     sync = analyze_synchrony(phi, omega)
@@ -959,7 +1182,45 @@ def decode_phase_to_semantic(
     # Step 2: 聚類
     clusters = detect_semantic_clusters(phi, omega, K_local, {'alpha': 0, 'beta': 0, 'gamma': 0})
     
-    # Step 3: 頻率→語義 (使用改良版)
+    # ── P2: 計算 phase entropy S(φ) + band_power ──
+    S_entropy_val = compute_phase_entropy(phi)
+    bp_val = compute_band_power_from_omega(omega)
+
+    # ── 方案A分支：semantic_mode=True 時直接輸出語義標籤 ──
+    if semantic_mode:
+        labels = extract_semantic_labels(
+            clusters,
+            R_local=sync['R_local'],
+            S_entropy=S_entropy_val,
+            band_power=bp_val,
+        )
+        # 整體置信度 = 標籤平均置信度（加權按 n_osc）
+        if labels:
+            total_weight = sum(l['n_osc'] for l in labels) or 1
+            weighted_conf = sum(l['confidence'] * l['n_osc'] for l in labels) / total_weight
+        else:
+            weighted_conf = 0.0
+
+        # 使用原有 compute_confidence 作為補充
+        field_state = PTCFFieldState(R=float(np.abs(np.mean(np.exp(1j * phi)))) if len(phi) > 0 else 0)
+        combined_conf = compute_confidence(sync, clusters, [], field_state)
+        confidence = max(weighted_conf, combined_conf)
+
+        debug_info = {
+            'R_local': sync['R_local'],
+            'S_entropy': S_entropy_val,
+            'band_power': bp_val,
+            'global_subtype': labels[0]['subtype'] if labels else 'entity',
+            'n_clusters': len(clusters),
+            'n_labels': len(labels),
+            'phase_clusters': sync['phase_clusters'],
+            'decoding_certainty': sync['decoding_certainty'],
+            'semantic_labels': labels,
+            'semantic_mode': True,
+        }
+        return [], confidence, debug_info
+    
+    # ── 以下為原有邏輯（semantic_mode=False）────────────────
     decoded = frequency_to_semantics(clusters, {})
     
     # Step 4: 置信度
@@ -1395,10 +1656,11 @@ __all__ = [
     'primitive_to_oscillators', 'init_local_K',
     'create_temporal_anchor', 'encode_input_to_particle',
     'readout_field_state', 'analyze_synchrony',
-    'detect_semantic_clusters', 'frequency_to_semantics',
+    'detect_semantic_clusters', 'extract_semantic_labels',
+    'frequency_to_semantics',
     'compute_confidence', 'decode_phase_to_semantic',
     'format_decoded_output',
     'create_dev_pulse', 'read_dev_pulse',
     'encode_semantic_to_phase',
-    'SEMANTIC_CODEBOOK',
+    'SEMANTIC_CODEBOOK', 'SEMANTIC_LABEL_THRESHOLD',
 ]

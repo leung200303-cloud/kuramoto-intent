@@ -1,0 +1,967 @@
+{
+  "metadata": {
+    "generated_by": "P1 採集Agent — collect_casual_query_status.py",
+    "generated_at": "2026-07-05T04:32:48",
+    "project": "E:\\hermes-visual-demo",
+    "n_primitives": 42,
+    "locked_params": {
+      "threshold": 0.3,
+      "gamma_tau": 0.3,
+      "kappa_0": 7.5,
+      "D0": 0.005,
+      "k_S": 4.0,
+      "position_weight": 0.15,
+      "max_segment": 7,
+      "steps_per_segment": 20
+    },
+    "description": "42條語義原語嘅相位詞彙索引庫。含擴充嘅casual/query/status簇。"
+  },
+  "vocab_index": [
+    {
+      "vocab": "服從",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.968937,
+        "band_power": {
+          "alpha": 0.8489,
+          "beta": 0.1341,
+          "gamma": 0.017
+        },
+        "confidence_range": [
+          0.68,
+          0.88
+        ]
+      },
+      "sha256": "e5d9ce8e95577da689b9a665293b2ee057dd3554f9f4b232b97901d0cfced518",
+      "source_primitive": "服從",
+      "sample_sentence": "海豚服從我指令"
+    },
+    {
+      "vocab": "執行",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.99477,
+        "band_power": {
+          "alpha": 0.8755,
+          "beta": 0.1163,
+          "gamma": 0.0082
+        },
+        "confidence_range": [
+          0.77,
+          0.97
+        ]
+      },
+      "sha256": "809c04db543b0c79d58273c4ba4c44aed9e7f0bdf3fd46ae8ea41c0f5945fdad",
+      "source_primitive": "執行",
+      "sample_sentence": "海豚即刻執行任務"
+    },
+    {
+      "vocab": "出海",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.605799,
+        "band_power": {
+          "alpha": 0.8076,
+          "beta": 0.1616,
+          "gamma": 0.0308
+        },
+        "confidence_range": [
+          0.54,
+          0.74
+        ]
+      },
+      "sha256": "659ae0352a5e9d3fca0b1a37504fccaf4a9ca20269e027cc69710d8e1bf8cab9",
+      "source_primitive": "出海",
+      "sample_sentence": "海豚出海聽令"
+    },
+    {
+      "vocab": "聽令",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.986024,
+        "band_power": {
+          "alpha": 0.8657,
+          "beta": 0.1229,
+          "gamma": 0.0114
+        },
+        "confidence_range": [
+          0.74,
+          0.94
+        ]
+      },
+      "sha256": "1e124058afd15a371cc755f6a607858cd0daedd21544c8822492cad3ef2a07c1",
+      "source_primitive": "聽令",
+      "sample_sentence": "海豚聽令集合"
+    },
+    {
+      "vocab": "今日",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.756143,
+        "band_power": {
+          "alpha": 0.4484,
+          "beta": 0.4484,
+          "gamma": 0.1033
+        },
+        "confidence_range": [
+          0.59,
+          0.79
+        ]
+      },
+      "sha256": "82af4212b33a96c0021bbc8b2b0166dad0014c64dad020b21dee8e839517cb01",
+      "source_primitive": "今日",
+      "sample_sentence": "海豚今日做乜嘢"
+    },
+    {
+      "vocab": "聽唔聽",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.462237,
+        "band_power": {
+          "alpha": 0.4144,
+          "beta": 0.4144,
+          "gamma": 0.1712
+        },
+        "confidence_range": [
+          0.04,
+          0.24
+        ]
+      },
+      "sha256": "bd11556fd29f87f0b0b42a5bb6f23ca40e0b6d2e5e29665479f5dd9331182ad6",
+      "source_primitive": "聽唔聽",
+      "sample_sentence": "海豚聽唔聽到我講嘢"
+    },
+    {
+      "vocab": "講嘢",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.997089,
+        "band_power": {
+          "alpha": 0.4615,
+          "beta": 0.4615,
+          "gamma": 0.0769
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "4ab0e50647874a3f7f54276682aea8c062810a713357204a1ca58fdde6ded6d5",
+      "source_primitive": "講嘢",
+      "sample_sentence": "海豚你講嘢呀"
+    },
+    {
+      "vocab": "小助手",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.965781,
+        "band_power": {
+          "alpha": 0.4499,
+          "beta": 0.4499,
+          "gamma": 0.1002
+        },
+        "confidence_range": [
+          0.62,
+          0.82
+        ]
+      },
+      "sha256": "b4717c20ce5d1cc8f4207b77e72ccf4ae8219d0fafd1fcb6962e0f0f344d81ec",
+      "source_primitive": "小助手",
+      "sample_sentence": "海豚你係我小助手"
+    },
+    {
+      "vocab": "乖乖",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.634663,
+        "band_power": {
+          "alpha": 0.6581,
+          "beta": 0.2613,
+          "gamma": 0.0806
+        },
+        "confidence_range": [
+          0.04,
+          0.24
+        ]
+      },
+      "sha256": "90fd609ce0c25b1c16871b28e04dea9e681f0a891ade7043202c83558addb329",
+      "source_primitive": "乖乖",
+      "sample_sentence": "海豚乖乖聽話"
+    },
+    {
+      "vocab": "寶寶",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.99786,
+        "band_power": {
+          "alpha": 0.9,
+          "beta": 0.1,
+          "gamma": 0.0
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "8e860da020bd40257b6233779f40c34e42366c319ef89b97560315a364ec25e3",
+      "source_primitive": "寶寶",
+      "sample_sentence": "海豚寶寶真乖"
+    },
+    {
+      "vocab": "靜候",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.998282,
+        "band_power": {
+          "alpha": 0.9,
+          "beta": 0.1,
+          "gamma": 0.0
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "5c07ade8438dc02da222885d6ed99d14538a7012539c16a4d5c97b3228823cdc",
+      "source_primitive": "靜候",
+      "sample_sentence": "海豚靜候我吩咐"
+    },
+    {
+      "vocab": "吩咐",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.789733,
+        "band_power": {
+          "alpha": 0.8231,
+          "beta": 0.1513,
+          "gamma": 0.0256
+        },
+        "confidence_range": [
+          0.59,
+          0.79
+        ]
+      },
+      "sha256": "f869525c06e7010724204669c4cb9d86caba272e3873219b15553b4180e1c48a",
+      "source_primitive": "吩咐",
+      "sample_sentence": "海豚聽從我吩咐"
+    },
+    {
+      "vocab": "喂",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.255326,
+        "band_power": {
+          "alpha": 0.6431,
+          "beta": 0.2713,
+          "gamma": 0.0856
+        },
+        "confidence_range": [
+          0.0,
+          0.19
+        ]
+      },
+      "sha256": "98a0c512ca74594fcf933b25c7c9fc13c19ffaec47775d891374f4397da61d16",
+      "source_primitive": "喂",
+      "sample_sentence": "海豚喂你喺唔喺度"
+    },
+    {
+      "vocab": "好嘢",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.712069,
+        "band_power": {
+          "alpha": 0.8194,
+          "beta": 0.1538,
+          "gamma": 0.0269
+        },
+        "confidence_range": [
+          0.58,
+          0.78
+        ]
+      },
+      "sha256": "6118e5eaeffd3cc4406d60fd65feb904946dee59fe88f5e356ca680bfc3ce5d3",
+      "source_primitive": "好嘢",
+      "sample_sentence": "海豚好嘢做得好"
+    },
+    {
+      "vocab": "係啦",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.965181,
+        "band_power": {
+          "alpha": 0.8613,
+          "beta": 0.1258,
+          "gamma": 0.0129
+        },
+        "confidence_range": [
+          0.72,
+          0.92
+        ]
+      },
+      "sha256": "1b350abc95cf25c5326a0434e020aa36f1cfc5eb4eb348445a87f5d5afe0243f",
+      "source_primitive": "係啦",
+      "sample_sentence": "海豚係啦你啱"
+    },
+    {
+      "vocab": "唔該",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.629701,
+        "band_power": {
+          "alpha": 0.8253,
+          "beta": 0.1498,
+          "gamma": 0.0249
+        },
+        "confidence_range": [
+          0.6,
+          0.8
+        ]
+      },
+      "sha256": "db584ac6c6296958d6601a9c43999a7bca769e58b833b481d3e31a39d1fcc2a6",
+      "source_primitive": "唔該",
+      "sample_sentence": "海豚唔該幫手"
+    },
+    {
+      "vocab": "得啦",
+      "category": "tone",
+      "phase_signature": {
+        "R_mean": 0.983046,
+        "band_power": {
+          "alpha": 0.865,
+          "beta": 0.1233,
+          "gamma": 0.0117
+        },
+        "confidence_range": [
+          0.73,
+          0.93
+        ]
+      },
+      "sha256": "5a4e629a8380454282d48540da6f2e0b60259379112ae82e188f6f907b015336",
+      "source_primitive": "得啦",
+      "sample_sentence": "海豚得啦收到"
+    },
+    {
+      "vocab": "明白",
+      "category": "reply",
+      "phase_signature": {
+        "R_mean": 0.998551,
+        "band_power": {
+          "alpha": 0.9,
+          "beta": 0.1,
+          "gamma": 0.0
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "6f0420e8e05ccf8938b3e16aa16366ecad446b12eb6e64812966835a7adcee79",
+      "source_primitive": "明白",
+      "sample_sentence": "海豚明白我意思"
+    },
+    {
+      "vocab": "過嚟",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.993141,
+        "band_power": {
+          "alpha": 0.4573,
+          "beta": 0.4573,
+          "gamma": 0.0854
+        },
+        "confidence_range": [
+          0.76,
+          0.96
+        ]
+      },
+      "sha256": "104b5df8ae5c2c48414345aeaa0b2d90456f57890bb7c6de4204dc142c6c1ac6",
+      "source_primitive": "過嚟",
+      "sample_sentence": "海豚過嚟我呢度"
+    },
+    {
+      "vocab": "開工",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.724299,
+        "band_power": {
+          "alpha": 0.4565,
+          "beta": 0.4565,
+          "gamma": 0.087
+        },
+        "confidence_range": [
+          0.75,
+          0.95
+        ]
+      },
+      "sha256": "c3ba2fc66e3f62a1e67eee1cb1e7f3b0d889cf92180fb9fbfc4495ef9cdaf840",
+      "source_primitive": "開工",
+      "sample_sentence": "海豚開工做任務"
+    },
+    {
+      "vocab": "收工",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.472151,
+        "band_power": {
+          "alpha": 0.4429,
+          "beta": 0.4429,
+          "gamma": 0.1143
+        },
+        "confidence_range": [
+          0.49,
+          0.69
+        ]
+      },
+      "sha256": "0ad9db3f25ac8f7f31928b97074b1387172bfff98822acb15c1e440dc70ef968",
+      "source_primitive": "收工",
+      "sample_sentence": "海豚收工返嚟"
+    },
+    {
+      "vocab": "搞掂",
+      "category": "command",
+      "phase_signature": {
+        "R_mean": 0.594209,
+        "band_power": {
+          "alpha": 0.4391,
+          "beta": 0.4391,
+          "gamma": 0.1218
+        },
+        "confidence_range": [
+          0.42,
+          0.62
+        ]
+      },
+      "sha256": "0933b548d089852f351e25d11551646dbc8de157ba41ae50bd613fe3215c532e",
+      "source_primitive": "搞掂",
+      "sample_sentence": "海豚搞掂未呀"
+    },
+    {
+      "vocab": "睇下",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.994061,
+        "band_power": {
+          "alpha": 0.4576,
+          "beta": 0.4576,
+          "gamma": 0.0849
+        },
+        "confidence_range": [
+          0.77,
+          0.97
+        ]
+      },
+      "sha256": "5600c6fdf0f65e7950f9024a7b3f0d747fe3af181dcaed7dae35ba6307a5ebb2",
+      "source_primitive": "睇下",
+      "sample_sentence": "海豚睇下周圍環境"
+    },
+    {
+      "vocab": "收到",
+      "category": "reply",
+      "phase_signature": {
+        "R_mean": 0.975683,
+        "band_power": {
+          "alpha": 0.8502,
+          "beta": 0.1332,
+          "gamma": 0.0166
+        },
+        "confidence_range": [
+          0.68,
+          0.88
+        ]
+      },
+      "sha256": "c1a72d174e3154051e97aeb7d66241300cc20772257446cb6ec7a63513e04b38",
+      "source_primitive": "收到",
+      "sample_sentence": "海豚收到我指令"
+    },
+    {
+      "vocab": "準備好",
+      "category": "reply",
+      "phase_signature": {
+        "R_mean": 0.999123,
+        "band_power": {
+          "alpha": 0.9,
+          "beta": 0.1,
+          "gamma": 0.0
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "556db88ce31d14ca3381b57c8253558e96ae6a8067cba4ee874f7c4a02db925a",
+      "source_primitive": "準備好",
+      "sample_sentence": "海豚準備好出發"
+    },
+    {
+      "vocab": "待命中",
+      "category": "reply",
+      "phase_signature": {
+        "R_mean": 0.997122,
+        "band_power": {
+          "alpha": 0.9,
+          "beta": 0.1,
+          "gamma": 0.0
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "0871561d80dc5f78ce7d8bb04d8974a8bab5f5df1505bb8518ea1eb8283a17d4",
+      "source_primitive": "待命中",
+      "sample_sentence": "海豚待命中聽令"
+    },
+    {
+      "vocab": "想問你",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.845071,
+        "band_power": {
+          "alpha": 0.2311,
+          "beta": 0.6415,
+          "gamma": 0.1274
+        },
+        "confidence_range": [
+          0.43,
+          0.63
+        ]
+      },
+      "sha256": "5867f73c8f590ad2d3451e11f607ccd1fb5f52438621007080b9073d2c8acf9d",
+      "source_primitive": "想問你",
+      "sample_sentence": "海豚想問你問題"
+    },
+    {
+      "vocab": "需唔需要",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.921842,
+        "band_power": {
+          "alpha": 0.246,
+          "beta": 0.6613,
+          "gamma": 0.0926
+        },
+        "confidence_range": [
+          0.76,
+          0.96
+        ]
+      },
+      "sha256": "ae900238f2eb18addcfcea76c9e2d4bbb90d58d2cda6f9c341eae7f8e8efc33c",
+      "source_primitive": "需唔需要",
+      "sample_sentence": "海豚需唔需要幫手"
+    },
+    {
+      "vocab": "冇問題",
+      "category": "reply",
+      "phase_signature": {
+        "R_mean": 0.84985,
+        "band_power": {
+          "alpha": 0.4586,
+          "beta": 0.4586,
+          "gamma": 0.0829
+        },
+        "confidence_range": [
+          0.79,
+          0.99
+        ]
+      },
+      "sha256": "41a67baacad299b03ad046544d396f49a79f097dd11421de2c9ab826615319f7",
+      "source_primitive": "冇問題",
+      "sample_sentence": "海豚冇問題照做"
+    },
+    {
+      "vocab": "等陣先",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.998275,
+        "band_power": {
+          "alpha": 0.4615,
+          "beta": 0.4615,
+          "gamma": 0.0769
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "715e094fa475f2b1d41447f26325894f390c886914871aa2ab7079fdbe43aead",
+      "source_primitive": "等陣先",
+      "sample_sentence": "海豚等陣先處理"
+    },
+    {
+      "vocab": "點解",
+      "category": "query",
+      "phase_signature": {
+        "R_mean": 0.982441,
+        "band_power": {
+          "alpha": 0.2435,
+          "beta": 0.658,
+          "gamma": 0.0985
+        },
+        "confidence_range": [
+          0.7,
+          0.9
+        ]
+      },
+      "sha256": "4c4eadeb5dad54139f67971ca6bdfd1f75b491a8d1e7736d62427cb4162ff25c",
+      "source_primitive": "點解",
+      "sample_sentence": "點解海豚唔覆我"
+    },
+    {
+      "vocab": "幾時",
+      "category": "query",
+      "phase_signature": {
+        "R_mean": 0.971772,
+        "band_power": {
+          "alpha": 0.2481,
+          "beta": 0.6641,
+          "gamma": 0.0879
+        },
+        "confidence_range": [
+          0.8,
+          1.0
+        ]
+      },
+      "sha256": "5a8a11355af0dd0cc1b06adf286445f45d6a4bbe737fba0f868af7d204884d96",
+      "source_primitive": "幾時",
+      "sample_sentence": "幾時有新指令"
+    },
+    {
+      "vocab": "邊度",
+      "category": "query",
+      "phase_signature": {
+        "R_mean": 0.999655,
+        "band_power": {
+          "alpha": 0.25,
+          "beta": 0.6667,
+          "gamma": 0.0833
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "ac991f9bcad37a4b83c50cc22308ed46235c8607e0af3cc7e467e167a9219233",
+      "source_primitive": "邊度",
+      "sample_sentence": "邊度有最新參數"
+    },
+    {
+      "vocab": "做咩",
+      "category": "query",
+      "phase_signature": {
+        "R_mean": 0.999535,
+        "band_power": {
+          "alpha": 0.25,
+          "beta": 0.6667,
+          "gamma": 0.0833
+        },
+        "confidence_range": [
+          0.85,
+          1.0
+        ]
+      },
+      "sha256": "45a2752cc43ca84cbd7a4580214ce3c875d72f55fdc87ebc2786fcc9795963ae",
+      "source_primitive": "做咩",
+      "sample_sentence": "做咩今日冇反應"
+    },
+    {
+      "vocab": "運作中",
+      "category": "status",
+      "phase_signature": {
+        "R_mean": 0.983754,
+        "band_power": {
+          "alpha": 0.8518,
+          "beta": 0.1321,
+          "gamma": 0.0161
+        },
+        "confidence_range": [
+          0.69,
+          0.89
+        ]
+      },
+      "sha256": "50392d499bd8bf656c8eb563d373d1d4836cb64f0257136e400cd444cabcd055",
+      "source_primitive": "運作中",
+      "sample_sentence": "系統正常運作中"
+    },
+    {
+      "vocab": "已完成",
+      "category": "status",
+      "phase_signature": {
+        "R_mean": 0.98577,
+        "band_power": {
+          "alpha": 0.8919,
+          "beta": 0.1054,
+          "gamma": 0.0027
+        },
+        "confidence_range": [
+          0.82,
+          1.0
+        ]
+      },
+      "sha256": "fe8e34a3410de13d6e685ba245ab9ca44474f6e98f05603d086b202f03223abe",
+      "source_primitive": "已完成",
+      "sample_sentence": "任務已執行完成"
+    },
+    {
+      "vocab": "處理中",
+      "category": "status",
+      "phase_signature": {
+        "R_mean": 0.996069,
+        "band_power": {
+          "alpha": 0.8758,
+          "beta": 0.1162,
+          "gamma": 0.0081
+        },
+        "confidence_range": [
+          0.77,
+          0.97
+        ]
+      },
+      "sha256": "1c30381ec159845d87c20651ef1e443a9e435185b43c86ef3a15a2fc18017732",
+      "source_primitive": "處理中",
+      "sample_sentence": "正在處理你嘅指令"
+    },
+    {
+      "vocab": "校準中",
+      "category": "status",
+      "phase_signature": {
+        "R_mean": 0.998936,
+        "band_power": {
+          "alpha": 0.895,
+          "beta": 0.1033,
+          "gamma": 0.0017
+        },
+        "confidence_range": [
+          0.83,
+          1.0
+        ]
+      },
+      "sha256": "33c980e1fccc16549080585f62ad9488f450bcbd057e0282728b95757def94b8",
+      "source_primitive": "校準中",
+      "sample_sentence": "振子參數校準中"
+    },
+    {
+      "vocab": "好吖",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.76366,
+        "band_power": {
+          "alpha": 0.448,
+          "beta": 0.448,
+          "gamma": 0.1041
+        },
+        "confidence_range": [
+          0.58,
+          0.78
+        ]
+      },
+      "sha256": "370a6339e95f41c68f44b4e845ba1722f7880b143d3a555ecd9bfd35a4c942f5",
+      "source_primitive": "好吖",
+      "sample_sentence": "好吖一齊去"
+    },
+    {
+      "vocab": "係咩",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.974318,
+        "band_power": {
+          "alpha": 0.4533,
+          "beta": 0.4533,
+          "gamma": 0.0934
+        },
+        "confidence_range": [
+          0.68,
+          0.88
+        ]
+      },
+      "sha256": "2fd111a0ea211fd5912adc4ea92eb1278d536151211f48ef720032c705662cbf",
+      "source_primitive": "係咩",
+      "sample_sentence": "係咩咁有趣"
+    },
+    {
+      "vocab": "唔緊要",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.993236,
+        "band_power": {
+          "alpha": 0.4562,
+          "beta": 0.4562,
+          "gamma": 0.0875
+        },
+        "confidence_range": [
+          0.74,
+          0.94
+        ]
+      },
+      "sha256": "297d326e6bf01c25c597885590c2db1bf1525e0cebef140747ce3a2c61e6a224",
+      "source_primitive": "唔緊要",
+      "sample_sentence": "唔緊要慢慢來"
+    },
+    {
+      "vocab": "得閒",
+      "category": "casual",
+      "phase_signature": {
+        "R_mean": 0.993438,
+        "band_power": {
+          "alpha": 0.4575,
+          "beta": 0.4575,
+          "gamma": 0.0849
+        },
+        "confidence_range": [
+          0.77,
+          0.97
+        ]
+      },
+      "sha256": "78e6f8595bfd347c4c98f5c540839347f0cbb4da409677697df8bb99dd6be07d",
+      "source_primitive": "得閒",
+      "sample_sentence": "得閒再傾"
+    }
+  ],
+  "clusters": {
+    "command": {
+      "label": "command",
+      "weight": 1.0,
+      "n": 8,
+      "signature": {
+        "R_mean": 0.7924,
+        "S_mean": 0.7438,
+        "confidence_mean": 0.7438,
+        "band_power": {
+          "alpha": 0.6492,
+          "beta": 0.2913,
+          "gamma": 0.0595
+        }
+      },
+      "vocabs": [
+        "服從",
+        "執行",
+        "出海",
+        "聽令",
+        "過嚟",
+        "開工",
+        "收工",
+        "搞掂"
+      ]
+    },
+    "reply": {
+      "label": "reply",
+      "weight": 0.9,
+      "n": 5,
+      "signature": {
+        "R_mean": 0.9641,
+        "S_mean": 0.889,
+        "confidence_mean": 0.889,
+        "band_power": {
+          "alpha": 0.8018,
+          "beta": 0.1784,
+          "gamma": 0.0199
+        }
+      },
+      "vocabs": [
+        "明白",
+        "收到",
+        "準備好",
+        "待命中",
+        "冇問題"
+      ]
+    },
+    "tone": {
+      "label": "tone",
+      "weight": 0.9,
+      "n": 9,
+      "signature": {
+        "R_mean": 0.774,
+        "S_mean": 0.645,
+        "confidence_mean": 0.645,
+        "band_power": {
+          "alpha": 0.8106,
+          "beta": 0.1596,
+          "gamma": 0.0298
+        }
+      },
+      "vocabs": [
+        "乖乖",
+        "寶寶",
+        "靜候",
+        "吩咐",
+        "喂",
+        "好嘢",
+        "係啦",
+        "唔該",
+        "得啦"
+      ]
+    },
+    "casual": {
+      "label": "casual",
+      "weight": 0.7,
+      "n": 12,
+      "signature": {
+        "R_mean": 0.8888,
+        "S_mean": 0.7358,
+        "confidence_mean": 0.7358,
+        "band_power": {
+          "alpha": 0.4155,
+          "beta": 0.4843,
+          "gamma": 0.1003
+        }
+      },
+      "vocabs": [
+        "今日",
+        "聽唔聽",
+        "講嘢",
+        "小助手",
+        "睇下",
+        "想問你",
+        "需唔需要",
+        "等陣先",
+        "好吖",
+        "係咩",
+        "唔緊要",
+        "得閒"
+      ]
+    },
+    "query": {
+      "label": "query",
+      "weight": 0.7,
+      "n": 4,
+      "signature": {
+        "R_mean": 0.9884,
+        "S_mean": 0.8875,
+        "confidence_mean": 0.8875,
+        "band_power": {
+          "alpha": 0.2479,
+          "beta": 0.6639,
+          "gamma": 0.0882
+        }
+      },
+      "vocabs": [
+        "點解",
+        "幾時",
+        "邊度",
+        "做咩"
+      ]
+    },
+    "status": {
+      "label": "status",
+      "weight": 0.9,
+      "n": 4,
+      "signature": {
+        "R_mean": 0.9911,
+        "S_mean": 0.8713,
+        "confidence_mean": 0.8713,
+        "band_power": {
+          "alpha": 0.8786,
+          "beta": 0.1143,
+          "gamma": 0.0072
+        }
+      },
+      "vocabs": [
+        "運作中",
+        "已完成",
+        "處理中",
+        "校準中"
+      ]
+    }
+  },
+  "version": "v3.1",
+  "total_vocabs": 42
+}

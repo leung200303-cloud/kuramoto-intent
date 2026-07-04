@@ -1,0 +1,395 @@
+{
+  "candidate_id": "candidate_006",
+  "rank": 2,
+  "base_version": "v1.00",
+  "params": {
+    "kappa_0": 7.5,
+    "gamma_tau": 0.3,
+    "threshold": 0.3,
+    "D0": 0.005,
+    "k_S": 4.0
+  },
+  "avg_recovery": 57.75,
+  "avg_r_t": 0.5054,
+  "weighted_score": 37.76,
+  "test_sample_count": 47,
+  "detail": [
+    {
+      "id": "sample_20260705_001",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.36590513633207866,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 36.59051363320786
+    },
+    {
+      "id": "sample_20260705_002",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.6596554198751872,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 57.719849239078876
+    },
+    {
+      "id": "sample_20260705_006",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.39399537400197027,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.399537400197026
+    },
+    {
+      "id": "sample_20260705_007",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.5648305286685327,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 49.42267125849661
+    },
+    {
+      "id": "sample_20260705_011",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.5848276879306861,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 58.48276879306861
+    },
+    {
+      "id": "sample_20260705_012",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.6954704298684725,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 60.853662613491345
+    },
+    {
+      "id": "sample_20260705_016",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.39945242374696355,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.945242374696356
+    },
+    {
+      "id": "sample_20260705_017",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.6863362034132264,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 60.05441779865731
+    },
+    {
+      "id": "sample_20260705_021",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.47330403626507284,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 47.330403626507284
+    },
+    {
+      "id": "sample_20260705_022",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.6509571419011824,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 56.958749916353455
+    },
+    {
+      "id": "sample_20260705_005",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.642890847239072,
+      "level_tag": "边界",
+      "weight": 1.0,
+      "score": 29.222311238139635
+    },
+    {
+      "id": "sample_20260705_010",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.5046500144411173,
+      "level_tag": "边界",
+      "weight": 1.0,
+      "score": 22.938637020050788
+    },
+    {
+      "id": "sample_20260705_015",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.616757258353476,
+      "level_tag": "边界",
+      "weight": 1.0,
+      "score": 28.034420834248905
+    },
+    {
+      "id": "sample_20260705_020",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.6715431811869523,
+      "level_tag": "边界",
+      "weight": 1.0,
+      "score": 30.524690053952376
+    },
+    {
+      "id": "sample_20260705_025",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.6015862666514418,
+      "level_tag": "边界",
+      "weight": 1.0,
+      "score": 27.344830302338263
+    },
+    {
+      "id": "sample_20260703_001",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.3157640995315526,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 31.57640995315526
+    },
+    {
+      "id": "sample_20260703_002",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.503816537209466,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 44.08394700582827
+    },
+    {
+      "id": "sample_20260703_003",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.36393163120230765,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 12.131054373410253
+    },
+    {
+      "id": "sample_20260703_004",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.3360947062362763,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 3.055406420329785
+    },
+    {
+      "id": "sample_20260703_005",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.5070883597961172,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 23.049470899823508
+    },
+    {
+      "id": "sample_20260703_006",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.35912844185265524,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 16.3240200842116
+    },
+    {
+      "id": "sample_20260704_001",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.3034268125512202,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 30.342681255122024
+    },
+    {
+      "id": "sample_20260704_002",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.43663813729967715,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 38.20583701372175
+    },
+    {
+      "id": "sample_20260704_003",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.5602581084726066,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 18.675270282420218
+    },
+    {
+      "id": "sample_20260704_004",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.4665174363505733,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 4.24106760318703
+    },
+    {
+      "id": "sample_20260704_005",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.4996201741061178,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 22.710007913914446
+    },
+    {
+      "id": "sample_20260704_006",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.6671573133813047,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 66.71573133813047
+    },
+    {
+      "id": "sample_20260704_007",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.3932908072456656,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 34.41294563399574
+    },
+    {
+      "id": "sample_20260704_008",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.6729035609477398,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 22.430118698257992
+    },
+    {
+      "id": "sample_20260704_009",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.47685743596634633,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 4.3350675996940575
+    },
+    {
+      "id": "sample_20260704_010",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.5169007738791921,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 23.495489721781457
+    },
+    {
+      "id": "sample_20260705_003",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.6539931622664581,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 21.7997720755486
+    },
+    {
+      "id": "sample_20260705_004",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.3410246385610737,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 3.1002239869188517
+    },
+    {
+      "id": "sample_20260705_008",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.37704298135827474,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 12.568099378609157
+    },
+    {
+      "id": "sample_20260705_009",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.6538416708378632,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 5.94401518943512
+    },
+    {
+      "id": "sample_20260705_011",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.32396192532172274,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 32.39619253217227
+    },
+    {
+      "id": "sample_20260705_012",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.3970488793936049,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 34.741776946940426
+    },
+    {
+      "id": "sample_20260705_013",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.3812155470738622,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 12.707184902462071
+    },
+    {
+      "id": "sample_20260705_014",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.6229759316134428,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 5.663417560122207
+    },
+    {
+      "id": "sample_20260705_015",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.41463945821787507,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 18.847248100812504
+    },
+    {
+      "id": "sample_20260705_016",
+      "recovery_pct": 100.0,
+      "phase_sync": 0.6842817249422799,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 68.428172494228
+    },
+    {
+      "id": "sample_20260705_017",
+      "recovery_pct": 87.5,
+      "phase_sync": 0.5260008465009463,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 46.025074068832794
+    },
+    {
+      "id": "sample_20260705_018",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.34721148659456263,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 11.573716219818753
+    },
+    {
+      "id": "sample_20260705_019",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.3719890327256323,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 3.38171847932393
+    },
+    {
+      "id": "sample_20260705_020",
+      "recovery_pct": 45.45454545454545,
+      "phase_sync": 0.6562845291309032,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 29.831114960495597
+    },
+    {
+      "id": "sample_20260705_023",
+      "recovery_pct": 33.33333333333333,
+      "phase_sync": 0.4795820181419059,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 15.98606727139686
+    },
+    {
+      "id": "sample_20260705_024",
+      "recovery_pct": 9.090909090909092,
+      "phase_sync": 0.6313494215208859,
+      "level_tag": "困难",
+      "weight": 1.0,
+      "score": 5.739540195644418
+    }
+  ],
+  "generate_time": "2026-07-05T02:01:46"
+}

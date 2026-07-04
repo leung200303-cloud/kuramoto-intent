@@ -1,7 +1,7 @@
 {
   "threshold": 0.3,
   "gamma_tau": 0.3,
-  "kappa_0": 7.0,
+  "kappa_0": 7.5,
   "D0": 0.005,
   "k_S": 4.0,
   "lam": 0.5,

@@ -38,9 +38,549 @@
         "边界": 0,
         "困难": 5
       }
+    },
+    {
+      "session_id": "session_20260704_222334",
+      "timestamp": "2026-07-04T22:23:34",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_001",
+        "sample_20260704_002",
+        "sample_20260704_003",
+        "sample_20260704_004",
+        "sample_20260704_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_223146",
+      "timestamp": "2026-07-04T22:31:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_001",
+        "sample_20260704_002",
+        "sample_20260704_003",
+        "sample_20260704_004",
+        "sample_20260704_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_224153",
+      "timestamp": "2026-07-04T22:41:53",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_001",
+        "sample_20260704_002",
+        "sample_20260704_003",
+        "sample_20260704_004",
+        "sample_20260704_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_232637",
+      "timestamp": "2026-07-04T23:26:37",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_001",
+        "sample_20260704_002",
+        "sample_20260704_003",
+        "sample_20260704_004",
+        "sample_20260704_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_232952",
+      "timestamp": "2026-07-04T23:29:52",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_006",
+        "sample_20260704_007",
+        "sample_20260704_008",
+        "sample_20260704_009",
+        "sample_20260704_010"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_234436",
+      "timestamp": "2026-07-04T23:44:36",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_001",
+        "sample_20260704_002",
+        "sample_20260704_003",
+        "sample_20260704_004",
+        "sample_20260704_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260704_235912",
+      "timestamp": "2026-07-04T23:59:12",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260704_006",
+        "sample_20260704_007",
+        "sample_20260704_008",
+        "sample_20260704_009",
+        "sample_20260704_010"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_000838",
+      "timestamp": "2026-07-05T00:08:38",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_011",
+        "sample_20260705_012",
+        "sample_20260705_013",
+        "sample_20260705_014",
+        "sample_20260705_015"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_001911",
+      "timestamp": "2026-07-05T00:19:11",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_016",
+        "sample_20260705_017",
+        "sample_20260705_018",
+        "sample_20260705_019",
+        "sample_20260705_020"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_015954",
+      "timestamp": "2026-07-05T01:59:54",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_015954",
+      "timestamp": "2026-07-05T01:59:54",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_015954",
+      "timestamp": "2026-07-05T01:59:54",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_011",
+        "sample_20260705_012",
+        "sample_20260705_013",
+        "sample_20260705_014",
+        "sample_20260705_015"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_015954",
+      "timestamp": "2026-07-05T01:59:54",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_016",
+        "sample_20260705_017",
+        "sample_20260705_018",
+        "sample_20260705_019",
+        "sample_20260705_020"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_015954",
+      "timestamp": "2026-07-05T01:59:54",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_021",
+        "sample_20260705_022",
+        "sample_20260705_023",
+        "sample_20260705_024",
+        "sample_20260705_025"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020143",
+      "timestamp": "2026-07-05T02:01:43",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020145",
+      "timestamp": "2026-07-05T02:01:45",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_011",
+        "sample_20260705_012",
+        "sample_20260705_013",
+        "sample_20260705_014",
+        "sample_20260705_015"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_016",
+        "sample_20260705_017",
+        "sample_20260705_018",
+        "sample_20260705_019",
+        "sample_20260705_020"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_021",
+        "sample_20260705_022",
+        "sample_20260705_023",
+        "sample_20260705_024",
+        "sample_20260705_025"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020531",
+      "timestamp": "2026-07-05T02:05:31",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020542",
+      "timestamp": "2026-07-05T02:05:42",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020546",
+      "timestamp": "2026-07-05T02:05:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_011",
+        "sample_20260705_012",
+        "sample_20260705_013",
+        "sample_20260705_014",
+        "sample_20260705_015"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020546",
+      "timestamp": "2026-07-05T02:05:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_016",
+        "sample_20260705_017",
+        "sample_20260705_018",
+        "sample_20260705_019",
+        "sample_20260705_020"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_020546",
+      "timestamp": "2026-07-05T02:05:46",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_021",
+        "sample_20260705_022",
+        "sample_20260705_023",
+        "sample_20260705_024",
+        "sample_20260705_025"
+      ],
+      "summary": {
+        "优质": 2,
+        "边界": 1,
+        "困难": 2
+      }
+    },
+    {
+      "session_id": "session_20260705_022853",
+      "timestamp": "2026-07-05T02:28:53",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_023004",
+      "timestamp": "2026-07-05T02:30:04",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_023027",
+      "timestamp": "2026-07-05T02:30:27",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_023035",
+      "timestamp": "2026-07-05T02:30:35",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_025548",
+      "timestamp": "2026-07-05T02:55:48",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_001",
+        "sample_20260705_002",
+        "sample_20260705_003",
+        "sample_20260705_004",
+        "sample_20260705_005"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
+    },
+    {
+      "session_id": "session_20260705_025555",
+      "timestamp": "2026-07-05T02:55:55",
+      "type": "standard_test",
+      "sample_count": 5,
+      "sample_ids": [
+        "sample_20260705_006",
+        "sample_20260705_007",
+        "sample_20260705_008",
+        "sample_20260705_009",
+        "sample_20260705_010"
+      ],
+      "summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5
+      }
     }
   ],
-  "last_updated": "2026-07-03T11:57:14",
+  "last_updated": "2026-07-05T02:55:56",
   "training_sessions": [
     {
       "session_id": "train_20260703_113735",
@@ -98,6 +638,1191 @@
         "best_recovery": 17.58,
         "best_r_t": 0.6951,
         "best_score": 33.1591,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260704_232811",
+      "timestamp": "2026-07-04T23:28:11",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 11,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 11,
+        "total": 11
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_001",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 15.57,
+          "avg_r_t": 0.6099,
+          "weighted_score": 29.1933
+        },
+        {
+          "candidate_id": "candidate_002",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 6.29,
+          "avg_r_t": 0.3602,
+          "weighted_score": 15.2118
+        }
+      ],
+      "summary": {
+        "best_recovery": 15.57,
+        "best_r_t": 0.6099,
+        "best_score": 29.1933,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260704_235906",
+      "timestamp": "2026-07-04T23:59:06",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 16,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 16,
+        "total": 16
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_001",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 13.64,
+          "avg_r_t": 0.3934,
+          "weighted_score": 21.3503
+        },
+        {
+          "candidate_id": "candidate_002",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 6.19,
+          "avg_r_t": 0.3496,
+          "weighted_score": 14.8181
+        }
+      ],
+      "summary": {
+        "best_recovery": 13.64,
+        "best_r_t": 0.3934,
+        "best_score": 21.3503,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_000352",
+      "timestamp": "2026-07-05T00:03:52",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 16,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 16,
+        "total": 16
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_003",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 18.63,
+          "avg_r_t": 0.4405,
+          "weighted_score": 26.2538
+        },
+        {
+          "candidate_id": "candidate_004",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 14.44,
+          "avg_r_t": 0.3765,
+          "weighted_score": 21.4002
+        }
+      ],
+      "summary": {
+        "best_recovery": 18.63,
+        "best_r_t": 0.4405,
+        "best_score": 26.2538,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_001905",
+      "timestamp": "2026-07-05T00:19:05",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 21,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 21,
+        "total": 21
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_003",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 12.87,
+          "avg_r_t": 0.3539,
+          "weighted_score": 19.6263
+        },
+        {
+          "candidate_id": "candidate_004",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 12.03,
+          "avg_r_t": 0.3621,
+          "weighted_score": 19.2831
+        }
+      ],
+      "summary": {
+        "best_recovery": 12.87,
+        "best_r_t": 0.3539,
+        "best_score": 19.6263,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_010928",
+      "timestamp": "2026-07-05T01:09:28",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 26,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 26,
+        "total": 26
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_005",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 12.61,
+          "avg_r_t": 0.3442,
+          "weighted_score": 19.1505
+        },
+        {
+          "candidate_id": "candidate_006",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 7.67,
+          "avg_r_t": 0.3015,
+          "weighted_score": 14.415
+        }
+      ],
+      "summary": {
+        "best_recovery": 12.61,
+        "best_r_t": 0.3442,
+        "best_score": 19.1505,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_005",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5095,
+          "weighted_score": 37.92
+        },
+        {
+          "candidate_id": "candidate_006",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5054,
+          "weighted_score": 37.76
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.5095,
+        "best_score": 37.92,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_007",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5019,
+          "weighted_score": 37.62
+        },
+        {
+          "candidate_id": "candidate_008",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4653,
+          "weighted_score": 36.14
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.5019,
+        "best_score": 37.62,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_009",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5045,
+          "weighted_score": 37.72
+        },
+        {
+          "candidate_id": "candidate_010",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4647,
+          "weighted_score": 36.11
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.5045,
+        "best_score": 37.72,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020146",
+      "timestamp": "2026-07-05T02:01:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_011",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4935,
+          "weighted_score": 37.28
+        },
+        {
+          "candidate_id": "candidate_012",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4838,
+          "weighted_score": 36.88
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.4935,
+        "best_score": 37.28,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020147",
+      "timestamp": "2026-07-05T02:01:47",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 32,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 32,
+        "total": 32
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_013",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 48.43,
+          "avg_r_t": 0.5055,
+          "weighted_score": 31.66
+        },
+        {
+          "candidate_id": "candidate_014",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 48.43,
+          "avg_r_t": 0.4943,
+          "weighted_score": 31.28
+        }
+      ],
+      "summary": {
+        "best_recovery": 48.43,
+        "best_r_t": 0.5055,
+        "best_score": 31.66,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020542",
+      "timestamp": "2026-07-05T02:05:42",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_015",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5139,
+          "weighted_score": 38.1
+        },
+        {
+          "candidate_id": "candidate_016",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5106,
+          "weighted_score": 37.97
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.5139,
+        "best_score": 38.1,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020546",
+      "timestamp": "2026-07-05T02:05:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_017",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.5314,
+          "weighted_score": 38.81
+        },
+        {
+          "candidate_id": "candidate_018",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4753,
+          "weighted_score": 36.54
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.5314,
+        "best_score": 38.81,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020546",
+      "timestamp": "2026-07-05T02:05:46",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_019",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.512,
+          "weighted_score": 38.02
+        },
+        {
+          "candidate_id": "candidate_020",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4669,
+          "weighted_score": 36.2
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.512,
+        "best_score": 38.02,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020547",
+      "timestamp": "2026-07-05T02:05:47",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 47,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 32,
+        "total": 47
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_021",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.4895,
+          "weighted_score": 37.11
+        },
+        {
+          "candidate_id": "candidate_022",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 57.75,
+          "avg_r_t": 0.479,
+          "weighted_score": 36.69
+        }
+      ],
+      "summary": {
+        "best_recovery": 57.75,
+        "best_r_t": 0.4895,
+        "best_score": 37.11,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_020547",
+      "timestamp": "2026-07-05T02:05:47",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 32,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 32,
+        "total": 32
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau",
+          "threshold",
+          "D0",
+          "k_S"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_023",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 48.43,
+          "avg_r_t": 0.477,
+          "weighted_score": 30.7
+        },
+        {
+          "candidate_id": "candidate_024",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3,
+            "threshold": 0.3,
+            "D0": 0.005,
+            "k_S": 4.0
+          },
+          "avg_recovery": 48.43,
+          "avg_r_t": 0.4757,
+          "weighted_score": 30.65
+        }
+      ],
+      "summary": {
+        "best_recovery": 48.43,
+        "best_r_t": 0.477,
+        "best_score": 30.7,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_022900",
+      "timestamp": "2026-07-05T02:29:00",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 50,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 35,
+        "total": 50
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_025",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 22.79,
+          "avg_r_t": 0.9867,
+          "weighted_score": 45.5545
+        },
+        {
+          "candidate_id": "candidate_026",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 22.79,
+          "avg_r_t": 0.9863,
+          "weighted_score": 45.543
+        }
+      ],
+      "summary": {
+        "best_recovery": 22.79,
+        "best_r_t": 0.9867,
+        "best_score": 45.5545,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_023005",
+      "timestamp": "2026-07-05T02:30:05",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 5,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5,
+        "total": 5
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_007",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 21.22,
+          "avg_r_t": 0.989,
+          "weighted_score": 44.5219
+        },
+        {
+          "candidate_id": "candidate_008",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 21.22,
+          "avg_r_t": 0.9887,
+          "weighted_score": 44.5114
+        }
+      ],
+      "summary": {
+        "best_recovery": 21.22,
+        "best_r_t": 0.989,
+        "best_score": 44.5219,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_023035",
+      "timestamp": "2026-07-05T02:30:35",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 53,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 38,
+        "total": 53
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_009",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 15.84,
+          "avg_r_t": 0.9669,
+          "weighted_score": 40.0973
+        },
+        {
+          "candidate_id": "candidate_010",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 15.84,
+          "avg_r_t": 0.9669,
+          "weighted_score": 40.0972
+        }
+      ],
+      "summary": {
+        "best_recovery": 15.84,
+        "best_r_t": 0.9669,
+        "best_score": 40.0973,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_023036",
+      "timestamp": "2026-07-05T02:30:36",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 5,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5,
+        "total": 5
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_011",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 14.72,
+          "avg_r_t": 0.9766,
+          "weighted_score": 39.6044
+        },
+        {
+          "candidate_id": "candidate_012",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 14.72,
+          "avg_r_t": 0.9763,
+          "weighted_score": 39.5951
+        }
+      ],
+      "summary": {
+        "best_recovery": 14.72,
+        "best_r_t": 0.9766,
+        "best_score": 39.6044,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_025555",
+      "timestamp": "2026-07-05T02:55:55",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 53,
+      "sample_summary": {
+        "优质": 10,
+        "边界": 5,
+        "困难": 38,
+        "total": 53
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_013",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 18.85,
+          "avg_r_t": 0.9906,
+          "weighted_score": 42.9106
+        },
+        {
+          "candidate_id": "candidate_014",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 18.85,
+          "avg_r_t": 0.9905,
+          "weighted_score": 42.9074
+        }
+      ],
+      "summary": {
+        "best_recovery": 18.85,
+        "best_r_t": 0.9906,
+        "best_score": 42.9106,
+        "candidate_count": 2
+      }
+    },
+    {
+      "session_id": "train_20260705_025556",
+      "timestamp": "2026-07-05T02:55:56",
+      "type": "full_training",
+      "base_version": "v1.00",
+      "total_samples": 5,
+      "sample_summary": {
+        "优质": 0,
+        "边界": 0,
+        "困难": 5,
+        "total": 5
+      },
+      "params_scan": {
+        "parameter_names": [
+          "kappa_0",
+          "gamma_tau"
+        ],
+        "total_combinations": 2
+      },
+      "top_candidates": [
+        {
+          "candidate_id": "candidate_015",
+          "rank": 1,
+          "params": {
+            "kappa_0": 7.5,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 15.36,
+          "avg_r_t": 0.9834,
+          "weighted_score": 40.2522
+        },
+        {
+          "candidate_id": "candidate_016",
+          "rank": 2,
+          "params": {
+            "kappa_0": 7.0,
+            "gamma_tau": 0.3
+          },
+          "avg_recovery": 15.36,
+          "avg_r_t": 0.9831,
+          "weighted_score": 40.242
+        }
+      ],
+      "summary": {
+        "best_recovery": 15.36,
+        "best_r_t": 0.9834,
+        "best_score": 40.2522,
         "candidate_count": 2
       }
     }

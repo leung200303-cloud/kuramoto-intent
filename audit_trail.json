@@ -32,5 +32,1019 @@
     "crash_count": 0,
     "timestamp": "2026-07-03T11:44:54",
     "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_001",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_001.json",
+    "verdict": "FAIL",
+    "reason": "嚴重曲解: 1 個樣本",
+    "avg_recovery": 21.0,
+    "baseline_avg_recovery": 15.57,
+    "improvement_pct": 5.43,
+    "checks": {
+      "recovery_improvement": {
+        "pass": true,
+        "detail": "候選 avg_recovery=21.00% (需 > 15.57% × 1.02 = 15.88%), 實際提升=+5.43%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 11 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260704_004: recovery=0.0% < 基線×0.5 (15.6% × 0.5 = 7.8%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 11,
+    "crash_count": 0,
+    "timestamp": "2026-07-04T23:28:58",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_002",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_002.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 15.15% vs 閾值 15.88%；嚴重曲解: 4 個樣本",
+    "avg_recovery": 15.15,
+    "baseline_avg_recovery": 15.57,
+    "improvement_pct": -0.42,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=15.15% (需 > 15.57% × 1.02 = 15.88%), 實際提升=-0.42%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 11 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260704_001: recovery=0.0% < 基線×0.5 (14.3% × 0.5 = 7.1%) | sample_20260704_004: recovery=0.0% < 基線×0.5 (15.6% × 0.5 = 7.8%) | sample_20260704_005: recovery=0.0% < 基線×0.5 (15.6% × 0.5 = 7.8%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 11,
+    "crash_count": 0,
+    "timestamp": "2026-07-04T23:29:46",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_003",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_003.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 10.79% vs 閾值 19.00%；嚴重曲解: 7 個樣本",
+    "avg_recovery": 10.79,
+    "baseline_avg_recovery": 18.63,
+    "improvement_pct": -7.84,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=10.79% (需 > 18.63% × 1.02 = 19.00%), 實際提升=-7.84%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 16 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260703_006: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260704_001: recovery=0.0% < 基線×0.5 (14.3% × 0.5 = 7.1%) | sample_20260704_003: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260704_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260704_008: recovery=0.0% < 基線×0.5 (18.6% × 0.5 = 9.3%) | sample_20260704_010: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 16,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T00:06:12",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_004",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_004.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 10.01% vs 閾值 19.00%；嚴重曲解: 8 個樣本",
+    "avg_recovery": 10.01,
+    "baseline_avg_recovery": 18.63,
+    "improvement_pct": -8.62,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=10.01% (需 > 18.63% × 1.02 = 19.00%), 實際提升=-8.62%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 16 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260703_006: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260704_002: recovery=0.0% < 基線×0.5 (12.5% × 0.5 = 6.2%) | sample_20260704_003: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260704_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260704_005: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260704_006: recovery=0.0% < 基線×0.5 (14.3% × 0.5 = 7.1%) | sample_20260704_008: recovery=0.0% < 基線×0.5 (18.6% × 0.5 = 9.3%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 16,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T00:08:32",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_005",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_005.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 8.88% vs 閾值 12.86%；嚴重曲解: 15 個樣本",
+    "avg_recovery": 8.88,
+    "baseline_avg_recovery": 12.61,
+    "improvement_pct": -3.73,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=8.88% (需 > 12.61% × 1.02 = 12.86%), 實際提升=-3.73%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 26 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260704_001: recovery=0.0% < 基線×0.5 (14.3% × 0.5 = 7.1%) | sample_20260704_004: recovery=0.0% < 基線×0.5 (4.5% × 0.5 = 2.3%) | sample_20260704_005: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260704_006: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_007: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_008: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_009: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_012: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_013: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260705_015: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260705_017: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_018: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260705_019: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_020: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 26,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T01:19:33",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_006",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_006.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 11.59% vs 閾值 12.86%；嚴重曲解: 9 個樣本",
+    "avg_recovery": 11.59,
+    "baseline_avg_recovery": 12.61,
+    "improvement_pct": -1.02,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=11.59% (需 > 12.61% × 1.02 = 12.86%), 實際提升=-1.02%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 26 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260704_005: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260704_007: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_009: recovery=4.5% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_010: recovery=0.0% < 基線×0.5 (45.5% × 0.5 = 22.7%) | sample_20260705_013: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260705_017: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_018: recovery=0.0% < 基線×0.5 (11.1% × 0.5 = 5.6%) | sample_20260705_019: recovery=4.5% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_020: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 26,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T01:29:39",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_quicktest",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_quicktest.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 10.14% vs 閾值 12.86%；嚴重曲解: 16 個樣本",
+    "avg_recovery": 10.14,
+    "baseline_avg_recovery": 12.61,
+    "improvement_pct": -2.47,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=10.14% (需 > 12.61% × 1.02 = 12.86%), 實際提升=-2.47%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 26 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": false,
+        "detail": "sample_20260703_004: recovery=4.5% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260703_006: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_001: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_002: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_004: recovery=4.5% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_006: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_007: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_008: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260704_009: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_011: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_014: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_015: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_016: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_017: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_018: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%) | sample_20260705_019: recovery=0.0% < 基線×0.5 (12.6% × 0.5 = 6.3%)"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 26,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T01:39:50",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "p5_mock_candidate",
+    "candidate_path": "",
+    "verdict": "STAGING",
+    "reason": "",
+    "avg_recovery": 65.0,
+    "baseline_avg_recovery": 60.0,
+    "improvement_pct": 5.0,
+    "checks": {
+      "recovery_improvement": {
+        "pass": true
+      },
+      "no_crashes": {
+        "pass": true
+      },
+      "no_severe_misinterpret": {
+        "pass": true
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 5,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T01:39:50",
+    "baseline_version": "v1.01",
+    "deploy_status": "DEPLOYED",
+    "deployed_version": "v1.02",
+    "deploy_timestamp": "2026-07-05T01:39:50"
+  },
+  {
+    "candidate_id": "p5_mock",
+    "candidate_path": "",
+    "verdict": "STAGING",
+    "reason": "",
+    "avg_recovery": 65.0,
+    "baseline_avg_recovery": 60.0,
+    "improvement_pct": 5.0,
+    "checks": {
+      "recovery_improvement": {
+        "pass": true
+      },
+      "no_crashes": {
+        "pass": true
+      },
+      "no_severe_misinterpret": {
+        "pass": true
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 5,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:01:46",
+    "baseline_version": "v1.02",
+    "deploy_status": "DEPLOYED",
+    "deployed_version": "v1.04",
+    "deploy_timestamp": "2026-07-05T02:05:47"
+  },
+  {
+    "candidate_id": "p5_mock",
+    "candidate_path": "",
+    "verdict": "STAGING",
+    "reason": "",
+    "avg_recovery": 65.0,
+    "baseline_avg_recovery": 60.0,
+    "improvement_pct": 5.0,
+    "checks": {
+      "recovery_improvement": {
+        "pass": true
+      },
+      "no_crashes": {
+        "pass": true
+      },
+      "no_severe_misinterpret": {
+        "pass": true
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 5,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:05:47",
+    "baseline_version": "v1.03",
+    "deploy_status": "DEPLOYED",
+    "deployed_version": "v1.04",
+    "deploy_timestamp": "2026-07-05T02:05:47"
+  },
+  {
+    "candidate_id": "candidate_007",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_007.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:03",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_008",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_008.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:06",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_009",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_009.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:10",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_010",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_010.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:13",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_011",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_011.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:16",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_012",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_012.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:19",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_013",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_013.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:22",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_014",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_014.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:26",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_015",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_015.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:29",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_016",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_016.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:32",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_017",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_017.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:35",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_018",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_018.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:38",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_019",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_019.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:41",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_020",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_020.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:45",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_021",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_021.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:48",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_022",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_022.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:51",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_023",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_023.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:54",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_024",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_024.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3,
+      "threshold": 0.3,
+      "D0": 0.005,
+      "k_S": 4.0
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:29:57",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_025",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_025.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.5,
+      "gamma_tau": 0.3
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:30:01",
+    "baseline_version": "v1.00"
+  },
+  {
+    "candidate_id": "candidate_026",
+    "candidate_path": "E:\\hermes-visual-demo\\candidates\\candidate_026.json",
+    "verdict": "FAIL",
+    "reason": "還原率提升不足: 22.95% vs 閾值 23.25%",
+    "avg_recovery": 22.95,
+    "baseline_avg_recovery": 22.79,
+    "improvement_pct": 0.16,
+    "checks": {
+      "recovery_improvement": {
+        "pass": false,
+        "detail": "候選 avg_recovery=22.95% (需 > 22.79% × 1.02 = 23.25%), 實際提升=+0.16%"
+      },
+      "no_crashes": {
+        "pass": true,
+        "detail": "全部 50 個樣本無崩潰"
+      },
+      "no_severe_misinterpret": {
+        "pass": true,
+        "detail": "全部樣本 recovery >= 基線×0.5"
+      }
+    },
+    "params": {
+      "kappa_0": 7.0,
+      "gamma_tau": 0.3
+    },
+    "total_samples": 50,
+    "crash_count": 0,
+    "timestamp": "2026-07-05T02:30:04",
+    "baseline_version": "v1.00"
   }
 ]

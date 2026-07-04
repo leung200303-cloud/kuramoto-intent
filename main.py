@@ -97,6 +97,10 @@ from ptcf_trace import (
     ChangeType,
 )
 
+# ptcf_postproc & memory_router — 後處理 & 語言路由
+from ptcf_postproc import recover_text, recover_multi_segment
+from memory_router import detect_language
+
 
 # ============================================================
 # PTCFEngine 類 — 完整運行閉環 (§伍, 定量場論規格書; §6.2, 耦合規格)
@@ -648,7 +652,49 @@ class PTCFEngine:
         final_out = self.last_decoded_output
         print(f"[run_segmented] ✓ 完成: \"{final_out}\" (conf={self.last_confidence:.4f})")
         return final_out
-    
+
+    # ================================================================
+    # 語言分片輔助（Patch 2：中英混合輸入預處理）
+    # ================================================================
+
+    @staticmethod
+    def _split_by_language(text: str) -> list[str]:
+        """按語言連續段分割文字。e.g. 「靜候 ROOT 出海」 → ['靜候', 'ROOT', '出海']
+
+        用正則分離 CJK 與 ASCII 連續段，然後合併連續嘅同語言片段。
+
+        Args:
+            text: 輸入文字
+
+        Returns:
+            按語言分割嘅片段列表
+        """
+        import re
+        # 分離 CJK、ASCII字母數字、其他字符
+        parts = re.findall(
+            r'[\u4e00-\u9fff\u3400-\u4dbf]+|[a-zA-Z0-9]+|[^\u4e00-\u9fff\u3400-\u4dbfa-zA-Z0-9]',
+            text
+        )
+        # 合併連續嘅同語言片段
+        result = []
+        current = ''
+        current_lang: str | None = None
+        for p in parts:
+            p_lang = 'cjk' if re.match(r'[\u4e00-\u9fff\u3400-\u4dbf]', p) else 'other'
+            if current_lang is None:
+                current = p
+                current_lang = p_lang
+            elif p_lang == current_lang:
+                current += p
+            else:
+                if current.strip():
+                    result.append(current.strip())
+                current = p
+                current_lang = p_lang
+        if current.strip():
+            result.append(current.strip())
+        return result
+
     def run_smart_segmented(self, input_text: str, max_segment: int = 8, steps_per_segment: int = 20) -> str:
         """語義分段解碼器（v2）— 按標點符號分割，取代機械式固定長度切段
         
@@ -673,6 +719,26 @@ class PTCFEngine:
         
         if total_tokens == 0:
             return ''
+        
+        # ===== Patch 2: 中英混合輸入預處理 =====
+        lang = detect_language(input_text)
+        if lang in ('mixed', 'en'):
+            # 按語言分片，英文段直接直出，中文段走引擎
+            lang_segments = self._split_by_language(input_text)
+            mixed_results = []
+            for ls in lang_segments:
+                ls_lang = detect_language(ls)
+                if ls_lang in ('mixed', 'en'):
+                    # 英文/ASCII段：直接用原文（引擎唔擅長孤立英文token）
+                    mixed_results.append(ls)
+                else:
+                    # 粵語/中文段：正常走分段引擎
+                    seg_out = self.run_segmented(ls, max_segment, steps_per_segment)
+                    corrected = recover_text(ls, seg_out)
+                    mixed_results.append(corrected)
+            final_out = ' '.join(mixed_results)
+            print(f"[run_smart_segmented] ✓ 中英混合完成: \"{final_out}\"")
+            return final_out
         
         self._last_tokens = tokens
         
@@ -730,25 +796,54 @@ class PTCFEngine:
         for idx, seg in enumerate(segment_strings):
             print(f"  段 {idx+1}: \"{seg}\"")
         
-        # Step 4: 逐段處理（同 run_segmented 邏輯）
+        # Step 4: 逐段處理（同 run_segmented 邏輯）+ 相位歸零 + 矛盾回收 + 硬截斷
+        # ===== Patch 1: 分段輸出累加 =====
+        segment_outputs = []
         for seg_idx, seg_text in enumerate(segment_strings):
             print(f"[run_smart_segmented] === 段 {seg_idx+1}/{n_segments}: \"{seg_text}\" (編碼→{steps_per_segment}步演化) ===")
+            
+            # ===== 修改1：分段前強制相位歸零 =====
+            self.oscillator_pool = KuramotoPhaseOscillator(n_oscillators=0)
+            self.field = PTCFField()
+            print(f"[run_smart_segmented]   段 {seg_idx+1} 相位歸零 ✓")
             
             for step_idx in range(steps_per_segment):
                 inp = seg_text if step_idx == 0 else ''
                 _ = self.step(inp)
                 
+                # ===== 修改2：矛盾節點即時回收 =====
+                if hasattr(self, 'last_decoded_output') and '矛盾' in str(self.last_decoded_output):
+                    contradict_count = str(self.last_decoded_output).count('矛盾')
+                    if contradict_count > 5:
+                        n_current = self.oscillator_pool.N
+                        if n_current > 5:
+                            new_n = max(n_current // 2, 3)
+                            old_phi = self.oscillator_pool.phi[:new_n].copy()
+                            old_omega = self.oscillator_pool.omega[:new_n].copy()
+                            self.oscillator_pool = KuramotoPhaseOscillator(n_oscillators=new_n)
+                            self.oscillator_pool.phi[:] = old_phi
+                            self.oscillator_pool.omega[:] = old_omega
+                            print(f"[run_smart_segmented]   矛盾回收: {n_current}→{new_n} 振子 ✓")
+                
                 # 保持完整 token 列表供解碼映射
                 if step_idx == 0 and inp:
                     self._last_tokens = tokens
             
+            # ===== 修改3：20步硬截斷+重置 =====
+            self.oscillator_pool = KuramotoPhaseOscillator(n_oscillators=0)
+            self.field = PTCFField()
+            print(f"[run_smart_segmented]   段 {seg_idx+1} 硬截斷重置 ✓")
+            
             seg_decoded = self.last_decoded_output
+            segment_outputs.append(seg_decoded)  # Patch 1: 存起每段輸出
             print(f"[run_smart_segmented]   段 {seg_idx+1} 解碼: \"{seg_decoded}\" "
                   f"(conf={self.last_confidence:.4f}, "
                   f"R={self.state.R:.4f}, S={self.state.S:.4f})")
         
-        final_out = self.last_decoded_output
-        print(f"[run_smart_segmented] ✓ 完成: \"{final_out}\" (conf={self.last_confidence:.4f})")
+        # Patch 1: 拼接所有段輸出（空格分隔） + recover_multi_segment 後處理
+        joined_out = ' '.join(segment_outputs)
+        final_out = recover_multi_segment(input_text, segment_outputs)
+        print(f"[run_smart_segmented] ✓ 完成: \"{final_out}\" (空間拼接: \"{joined_out}\") (conf={self.last_confidence:.4f})")
         return final_out
     
     def get_brainwave(self) -> Dict[str, Any]:

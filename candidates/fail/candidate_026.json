@@ -1,0 +1,466 @@
+{
+  "candidate_id": "candidate_026",
+  "rank": 2,
+  "base_version": "v1.00",
+  "params": {
+    "kappa_0": 7.0,
+    "gamma_tau": 0.3
+  },
+  "avg_recovery": 22.79,
+  "avg_r_t": 0.9863,
+  "weighted_score": 45.543,
+  "test_sample_count": 50,
+  "detail": [
+    {
+      "id": "sample_20260705_001",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9839,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.5183
+    },
+    {
+      "id": "sample_20260705_002",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9752,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 38.0072
+    },
+    {
+      "id": "sample_20260705_006",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9817,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.452
+    },
+    {
+      "id": "sample_20260705_007",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9752,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 38.0053
+    },
+    {
+      "id": "sample_20260705_011",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9837,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.5116
+    },
+    {
+      "id": "sample_20260705_012",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9754,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 38.0127
+    },
+    {
+      "id": "sample_20260705_016",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9836,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.5069
+    },
+    {
+      "id": "sample_20260705_017",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9754,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 38.011
+    },
+    {
+      "id": "sample_20260705_021",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9838,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 39.5139
+    },
+    {
+      "id": "sample_20260705_022",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9751,
+      "level_tag": "优质",
+      "weight": 1.0,
+      "score": 38.0031
+    },
+    {
+      "id": "sample_20260705_005",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9942,
+      "level_tag": "边界",
+      "weight": 0.7,
+      "score": 47.6059
+    },
+    {
+      "id": "sample_20260705_010",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9946,
+      "level_tag": "边界",
+      "weight": 0.7,
+      "score": 47.6136
+    },
+    {
+      "id": "sample_20260705_015",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9952,
+      "level_tag": "边界",
+      "weight": 0.7,
+      "score": 47.6267
+    },
+    {
+      "id": "sample_20260705_020",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9946,
+      "level_tag": "边界",
+      "weight": 0.7,
+      "score": 47.6136
+    },
+    {
+      "id": "sample_20260705_025",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9956,
+      "level_tag": "边界",
+      "weight": 0.7,
+      "score": 47.6352
+    },
+    {
+      "id": "sample_20260703_001",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.984,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8563
+    },
+    {
+      "id": "sample_20260703_002",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9749,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3994
+    },
+    {
+      "id": "sample_20260703_003",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3303
+    },
+    {
+      "id": "sample_20260703_004",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9921,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7923
+    },
+    {
+      "id": "sample_20260703_005",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9956,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4145
+    },
+    {
+      "id": "sample_20260703_006",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9959,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4177
+    },
+    {
+      "id": "sample_20260704_001",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9826,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8435
+    },
+    {
+      "id": "sample_20260704_002",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9751,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.4006
+    },
+    {
+      "id": "sample_20260704_003",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3305
+    },
+    {
+      "id": "sample_20260704_004",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9928,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7992
+    },
+    {
+      "id": "sample_20260704_005",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9954,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4133
+    },
+    {
+      "id": "sample_20260704_006",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9854,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8684
+    },
+    {
+      "id": "sample_20260704_007",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9764,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.4125
+    },
+    {
+      "id": "sample_20260704_008",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9969,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3051
+    },
+    {
+      "id": "sample_20260704_009",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9924,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7952
+    },
+    {
+      "id": "sample_20260704_010",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9965,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4228
+    },
+    {
+      "id": "sample_20260705_001",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9824,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8416
+    },
+    {
+      "id": "sample_20260705_002",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9759,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.4084
+    },
+    {
+      "id": "sample_20260705_003",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3306
+    },
+    {
+      "id": "sample_20260705_004",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9928,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7988
+    },
+    {
+      "id": "sample_20260705_005",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9949,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4087
+    },
+    {
+      "id": "sample_20260705_008",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3307
+    },
+    {
+      "id": "sample_20260705_009",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9927,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7982
+    },
+    {
+      "id": "sample_20260705_011",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9851,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8657
+    },
+    {
+      "id": "sample_20260705_012",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.9761,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.41
+    },
+    {
+      "id": "sample_20260705_013",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9966,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3028
+    },
+    {
+      "id": "sample_20260705_014",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9927,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7979
+    },
+    {
+      "id": "sample_20260705_015",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9955,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.4144
+    },
+    {
+      "id": "sample_20260705_016",
+      "input": "海豚服從我指令",
+      "recovery_pct": 14.29,
+      "phase_sync": 0.9844,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.8593
+    },
+    {
+      "id": "sample_20260705_017",
+      "input": "海豚即刻聽我吩咐",
+      "recovery_pct": 12.5,
+      "phase_sync": 0.975,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3998
+    },
+    {
+      "id": "sample_20260705_018",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9997,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3306
+    },
+    {
+      "id": "sample_20260705_019",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9927,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.798
+    },
+    {
+      "id": "sample_20260705_020",
+      "input": "Hello 海豚 聽我指令",
+      "recovery_pct": 54.55,
+      "phase_sync": 0.9936,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 20.397
+    },
+    {
+      "id": "sample_20260705_023",
+      "input": "海豚聽唔聽明我講乜",
+      "recovery_pct": 11.11,
+      "phase_sync": 0.9968,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.3041
+    },
+    {
+      "id": "sample_20260705_024",
+      "input": "海豚記低所有調校參數，聽從0號ROOT一切指令",
+      "recovery_pct": 13.64,
+      "phase_sync": 0.9926,
+      "level_tag": "困难",
+      "weight": 0.3,
+      "score": 11.7972
+    }
+  ],
+  "generate_time": "2026-07-05T02:29:00"
+}

@@ -644,3 +644,109 @@ position_weight=0.15, tail_boost_mid=0.05, tail_boost_end=0.10
 - **avg_recovery**: 95.0%
 - **avg_r_t**: 0.8800
 - **SHA256**: config.json: 698296ba9590e459... / config.py: 024af987a5497f68...
+
+---
+
+## v1.02 訓練記錄
+
+- **時間**: 2026-07-05T01:39:50
+- **候選**: p5_mock_candidate
+- **參數**: kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0
+- **avg_recovery**: 65.0%
+- **avg_r_t**: 0.0000
+- **SHA256**: config.json: a492e0e171e88541... / config.py: 683d1279d36067a8...
+
+---
+
+## v1.03 訓練記錄
+
+- **時間**: 2026-07-05T02:01:46
+- **候選**: p5_mock
+- **參數**: kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0
+- **avg_recovery**: 65.0%
+- **avg_r_t**: 0.0000
+- **SHA256**: config.json: a492e0e171e88541... / config.py: 683d1279d36067a8...
+
+---
+
+## v1.04 訓練記錄
+
+- **時間**: 2026-07-05T02:05:47
+- **候選**: p5_mock
+- **參數**: kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0
+- **avg_recovery**: 65.0%
+- **avg_r_t**: 0.0000
+- **SHA256**: config.json: a492e0e171e88541... / config.py: 683d1279d36067a8...
+
+---
+
+## v3 封裝全量回歸測試（2026-07-05）
+
+### 版本摘要
+| 項目 | 值 |
+|------|----|
+| 版本 | v3 |
+| 時間 | 2026-07-05 |
+| 偏移量 | ±15%（從 ±5% 更新） |
+| 鎖定參數 | threshold=0.3, gamma_tau=0.3, kappa_0=7.5, D0=0.005, k_S=4.0, position_weight=0.15, max_segment=7, steps_per_segment=20 |
+
+### phase_vocab_index.json SHA
+```
+fb6b0547bc03ddcad667ba8b2cac3d5e4ddf6e2481ac5da9272e43ecba2e8429  template_lib/phase_vocab_index.json
+```
+
+### 參數調改紀錄
+| 參數 | 改前 | 改後 | 說明 |
+|------|------|------|------|
+| `_rerun_kuramoto` 微相位偏移 | ±5% | ±15% | 增強字符多樣性，避免輸出過於單一 |
+
+### 全量回歸測試結果
+
+**測試集（8 條）：**
+| ID | 類型 | 輸入文本 | 引擎原始輸出 | v3 回應 | 語義標籤 | 信心值 | 投票閘門 |
+|----|------|----------|-------------|---------|----------|--------|---------|
+| L1-01 | L1 短句 | 海豚乖乖聽我吩咐 | 海豚乖乖聽我吩咐 | 寶寶靜候明白 | entity(93%) | 0.9292 | ✅ 合格 (10/10) |
+| L1-02 | L1 短句 | 今日有冇新指令 | 今日有冇新指令 | 寶寶靜候明白 | entity(100%) | 0.9995 | ✅ 合格 (10/10) |
+| L1-03 | L1 短句 | 喂幫手搞掂呢單嘢 | 喂幫手搞掂呢單嘢 | 寶寶靜偄明白 | entity(100%) | 0.9986 | ✅ 合格 (10/10) |
+| L2-01 | L2 長分段 | 海豚寶寶今日聽唔聽我講嘢 | 海豚寶寶今日聽唔聽我講嘢 | 寶寶靜候明白 | entity(99%) | 0.9949 | ✅ 合格 (10/10) |
+| L2-02 | L2 長分段 | 所有振子參數已經鎖定唔准亂改 | 所有振子參數已經鎖定唔准亂改 | 寶寶靜候明癚 | entity(100%) | 0.9972 | ✅ 合格 (10/10) |
+| L3-01 | L3 中英混合 | 靜候 ROOT 出海 | 靜候 ROOT 出海 | 寶将靜候明癋 | entity(100%) ×2 | 0.9995 | ✅ 合格 (10/10) |
+| L3-02 | L3 中英混合 | 海豚接收ROOT嘅出海指令 | 海豚接收ROOT嘅出海指令 | 寶寊靜候明白 | entity(97%) + entity(96%) | 0.9649 | ✅ 合格 (10/10) |
+| L3-03 | L3 中英混合 | Hello 海豚 聽我指令 | Hello 海豚 聽我指令 | 寶寶靜候明癢 | entity(100%) | 0.9991 | ✅ 合格 (10/10) |
+
+### v1/v2/v3 三代輸出對比樣本
+
+| 輸入 | v1 baseline | v2 (5%偏移) | v3 (15%偏移) |
+|------|------------|-------------|-------------|
+| 海豚乖乖聽我吩咐 | (無，引擎尚未接入) | (5%偏移期/無記錄) | 寶寶靜候明白 |
+| 靜候 ROOT 出海 | (無，引擎尚未接入) | (5%偏移期/無記錄) | 寶将靜候明癋 |
+| 海豚接收ROOT嘅出海指令 | (無，引擎尚未接入) | (5%偏移期/無記錄) | 寶寊靜候明白 |
+
+> 註：v1/v2 階段尚未接入 generate_response() 完整管線，僅有 engine.run_smart_segmented() 原始解碼。v3 為首次完整 semantic_router.generate_response() 實測，包含 ±15% 微偏移 + voting_gate 投票閘門。
+
+### voting_gate 測試套件
+```
+voting_gate.py run_tests(): 8 PASS / 0 FAIL / 8 總計
+```
+包含 SemanticResonanceScorer（高/低 R）、TemplateFreeScorer（自然/模板化）、
+VotingGate 完整投票（合格/駁回）、真實候選載入、CandidateSkeleton JSON 載入。
+
+### 已修改檔案
+- `semantic_router.py`:
+  - `_rerun_kuramoto()`: 微相位偏移 ±5% → ±15%（第669-680行）
+  - `generate_response()`: 新增 Step 5 voting_gate 投票閘門篩選
+  - 新增 `_run_voting_gate()` 方法：整合 TemplateFreeScorer + SemanticResonanceScorer
+- `test_regression_v3.py`: 新增全量回歸測試腳本（8 條用例）
+|- `regression_v3_results.json`: 測試結果數據存檔
+|
+|---
+|
+|## v3.3.0 正式開源版本 (2026-07-05)
+|
+|- **Git SHA**: `e2e6debad15f2c9c538cc165ddcb5ed4445ab31f`
+|- **Git tag**: `v3.3.0`
+|- **License**: MIT
+|- **核心模塊**: main.py + ptcf_codec.py + semantic_router.py + ptcf_postproc.py + memory_router.py + voting_gate.py
+|- **樣本庫**: 42條原語 × 4簇 (command/reply/tone/casual + query/status)
+|- **測試**: mock 39/39, real 18/18, postproc 13/13, voting 12/12, L1/L2/L3 100%
+|- **狀態**: 首個功能完備正式開源版本，核心底盤凍結

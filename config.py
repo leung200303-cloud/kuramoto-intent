@@ -5,7 +5,7 @@ config.py — PTCF 統一參數載入與管理
 支援 load() / apply(engine) / to_dict() / from_dict()。
 
 黃金參數列表（源於 R8 規格書 §5.4 + 實測調優）：
-  threshold=0.3, gamma_tau=0.3, kappa_0=7.0,
+  threshold=0.3, gamma_tau=0.3, kappa_0=7.5,
   D0=0.005, k_S=4.0, tail_boost（後半0.05, 尾1/4 0.10）
 
 用法：
@@ -137,7 +137,7 @@ class PTCFConfig:
 
         Args:
             **kwargs: 要覆蓋嘅參數名=值對。
-                      例如 PTCFConfig(kappa_0=7.0, D0=0.005)
+                      例如 PTCFConfig(kappa_0=7.5, D0=0.005)
         """
         for key, value in self.__class__.__annotations__.items():
             if hasattr(self.__class__, key):

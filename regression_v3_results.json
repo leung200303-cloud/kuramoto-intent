@@ -1,0 +1,384 @@
+[
+  {
+    "case_id": "L1-01",
+    "category": "L1 短句",
+    "input_text": "海豚乖乖聽我吩咐",
+    "decoded_text": "海豚乖乖聽我吩咐",
+    "response": "寶寶靜候明白",
+    "semantic_labels": "entity(93%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9292,
+        "band": "alpha",
+        "n_osc": 6
+      }
+    ],
+    "confidence": 0.9292,
+    "elapsed": 0.14,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L1-02",
+    "category": "L1 短句",
+    "input_text": "今日有冇新指令",
+    "decoded_text": "今日有冇新指令",
+    "response": "寶寶靜候明白",
+    "semantic_labels": "entity(100%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9995,
+        "band": "alpha",
+        "n_osc": 7
+      }
+    ],
+    "confidence": 0.9995,
+    "elapsed": 0.05,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L1-03",
+    "category": "L1 短句",
+    "input_text": "喂幫手搞掂呢單嘢",
+    "decoded_text": "喂幫手搞掂呢單嘢",
+    "response": "寶寶靜偄明白",
+    "semantic_labels": "entity(100%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9986,
+        "band": "alpha",
+        "n_osc": 8
+      }
+    ],
+    "confidence": 0.9986,
+    "elapsed": 0.08,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L2-01",
+    "category": "L2 長分段",
+    "input_text": "海豚寶寶今日聽唔聽我講嘢",
+    "decoded_text": "海豚寶寶今日聽唔聽我講嘢",
+    "response": "寶寶靜候明白",
+    "semantic_labels": "entity(99%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9949,
+        "band": "alpha",
+        "n_osc": 10
+      }
+    ],
+    "confidence": 0.9949,
+    "elapsed": 0.09,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L2-02",
+    "category": "L2 長分段",
+    "input_text": "所有振子參數已經鎖定唔准亂改",
+    "decoded_text": "所有振子參數已經鎖定唔准亂改",
+    "response": "寶寶靜候明癚",
+    "semantic_labels": "entity(100%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9972,
+        "band": "alpha",
+        "n_osc": 11
+      }
+    ],
+    "confidence": 0.9972,
+    "elapsed": 0.09,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L3-01",
+    "category": "L3 中英混合",
+    "input_text": "靜候 ROOT 出海",
+    "decoded_text": "靜候 ROOT 出海",
+    "response": "寶将靜候明癋",
+    "semantic_labels": "entity(100%) + entity(100%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9995,
+        "band": "alpha",
+        "n_osc": 9
+      }
+    ],
+    "confidence": 0.9995,
+    "elapsed": 0.1,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 1.0,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 1.0,
+          "total_chars": 6,
+          "unique_chars": 6,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L3-02",
+    "category": "L3 中英混合",
+    "input_text": "海豚接收ROOT嘅出海指令",
+    "decoded_text": "海豚接收ROOT嘅出海指令",
+    "response": "寶寊靜候明白",
+    "semantic_labels": "entity(97%) + entity(96%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9706,
+        "band": "alpha",
+        "n_osc": 3
+      },
+      {
+        "label": "entity",
+        "confidence": 0.9592,
+        "band": "alpha",
+        "n_osc": 4
+      }
+    ],
+    "confidence": 0.9649,
+    "elapsed": 0.08,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 1.0,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 1.0,
+          "total_chars": 6,
+          "unique_chars": 6,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  },
+  {
+    "case_id": "L3-03",
+    "category": "L3 中英混合",
+    "input_text": "Hello 海豚 聽我指令",
+    "decoded_text": "Hello 海豚 聽我指令",
+    "response": "寶寶靜候明癢",
+    "semantic_labels": "entity(100%)",
+    "semantic_labels_raw": [
+      {
+        "label": "entity",
+        "confidence": 0.9991,
+        "band": "alpha",
+        "n_osc": 13
+      }
+    ],
+    "confidence": 0.9991,
+    "elapsed": 0.1,
+    "voting_score": {
+      "template_free": {
+        "score": 5,
+        "detail": {
+          "char_diversity": 0.8333,
+          "bigram_entropy": 1.0,
+          "trigram_entropy": 1.0,
+          "avg_ngram_entropy": 1.0,
+          "pattern_penalty": 0.0,
+          "raw_naturalness": 0.9167,
+          "total_chars": 6,
+          "unique_chars": 5,
+          "diversity_criterion": "自然 (> 0.5)"
+        }
+      },
+      "semantic_resonance": {
+        "score": 5,
+        "detail": {
+          "weighted_R": 0.95,
+          "adjusted_R": 1.0,
+          "stability_bonus": 0.0,
+          "recovery_bonus": 0.075,
+          "R_criterion": "優秀 (R ≥ 0.9)",
+          "n_samples": 1
+        }
+      },
+      "total_score": 10,
+      "verdict": "✅ 合格"
+    }
+  }
+]

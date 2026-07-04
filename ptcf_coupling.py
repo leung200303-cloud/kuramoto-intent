@@ -1425,6 +1425,8 @@ class MemoryRootNode:
     semantic_signature: list[float] = field(default_factory=list)
     paradox_contribution: float = 0.0
     value_score: float = 0.0
+    # 語言隔離標籤（§4.3 LanguageIsolatedMemoryTree）
+    language_tag: str = "unknown"
 
     def __post_init__(self):
         if not self.root_id:

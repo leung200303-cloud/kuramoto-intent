@@ -1,0 +1,18 @@
+{
+  "input": "海豚服從我指令",
+  "output": "海 (矛盾:(矛盾:豚)) 豚 服 從 從 我 指 令",
+  "recovery": "1/7",
+  "recovery_pct": 14.3,
+  "R": 1.0,
+  "S": 0.0,
+  "Delta": 2.5011,
+  "confidence": 1.0,
+  "contradictions": 2,
+  "tag": "仍需改進 ⚠️",
+  "before": {
+    "recovery_pct": 14.3,
+    "R": 0.8823,
+    "S": 2.9924,
+    "contradictions": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "sample_20260705_008",
+  "input": "海豚聽唔聽明我講乜",
+  "output": "豚 唔 明 講",
+  "recovery": "0/9",
+  "recovery_pct": 0.0,
+  "confidence": 0.7357,
+  "phase_sync_score": 0.93,
+  "scene_tag": "pure_cantonese_medium",
+  "level_tag": "困难",
+  "timestamp": "2026-07-05T02:55:55",
+  "engine_version": "v1.00"
+}

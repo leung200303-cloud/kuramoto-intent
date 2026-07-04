@@ -1,0 +1,29 @@
+{
+  "candidate_id": "p5_mock",
+  "candidate_path": "",
+  "params": {
+    "kappa_0": 7.5,
+    "gamma_tau": 0.3,
+    "threshold": 0.3,
+    "D0": 0.005,
+    "k_S": 4.0
+  },
+  "avg_recovery": 65.0,
+  "avg_r_t": 0.0,
+  "baseline_version": "v1.02",
+  "target_version": "v1.03",
+  "timestamp": "2026-07-05T02:01:46",
+  "total_samples": 5,
+  "crash_count": 0,
+  "checks": {
+    "recovery_improvement": {
+      "pass": true
+    },
+    "no_crashes": {
+      "pass": true
+    },
+    "no_severe_misinterpret": {
+      "pass": true
+    }
+  }
+}

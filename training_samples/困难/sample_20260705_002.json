@@ -1,0 +1,13 @@
+{
+  "id": "sample_20260705_002",
+  "input": "海豚即刻聽我吩咐",
+  "output": "海 即 刻 聽 吩 (矛盾:(矛盾:咐))",
+  "recovery": "1/8",
+  "recovery_pct": 12.5,
+  "confidence": 0.9854,
+  "phase_sync_score": 1.0,
+  "scene_tag": "pure_cantonese_short",
+  "level_tag": "困难",
+  "timestamp": "2026-07-05T02:55:47",
+  "engine_version": "v1.00"
+}

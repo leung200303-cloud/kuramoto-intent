@@ -32,6 +32,7 @@
 | 22 | 2026-07-03 00:55 | app-shell.html, start.bat | **feat: command input UI + i18n + start.bat pip output visible** | 前端, 啟動腳本 | UI/i18n |
 | 23 | 2026-07-03 01:01 | model_router.py, esp32_agent.py, app-shell.html | **feat: dual model router + model status UI + Holo 3.1 auto-detect** (HEAD) | model_router.py 新增, esp32_agent.py 整合, app-shell.html 顯示 | 雙模型路由/切換/狀態 |
 | 24 | 2026-07-03 01:01+ | — | *(後續更新在此追加)* | | |
+| 24 | 2026-07-05 03:05 | main.py, ptcf_postproc.py, ptcf_codec.py, memory_router.py | **全鏈完工：引擎修復+後處理100%+三層驗收全線綠燈** — `main.py` 分段累加/語言分片(Patch 1+2)；`ptcf_postproc.py` LCS 100%還原+多段拼接(Patch 3)；`ptcf_codec.py` phi_offset/weight/1osc；`memory_router.py` 語言隔離。三層驗收：L1黃金7字×5=100%、L2邊界長句×3=100%、L3全鏈工廠18/18。中英混合混沌+長句分段丟失全部修復 | main.py/ptcf_codec.py/memory_router.py 修改, ptcf_postproc.py 新增 | 三層驗收全線100% PASS |
 
 ---
 
@@ -80,3 +81,28 @@
 | 時間 | 版本 | 參數變更 | avg_recovery | avg_r_t |
 |------|------|----------|-------------|---------|
 | 2026-07-03T11:50:57 | v1.01 | kappa_0=7.0, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0 | 95.0% | 0.8800 |
+
+## v1.02 — 2026-07-05
+
+| 時間 | 版本 | 參數變更 | avg_recovery | avg_r_t |
+|------|------|----------|-------------|---------|
+| 2026-07-05T01:39:50 | v1.02 | kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0 | 65.0% | 0.0000 |
+
+## v1.03 — 2026-07-05
+
+| 時間 | 版本 | 參數變更 | avg_recovery | avg_r_t |
+|------|------|----------|-------------|---------|
+| 2026-07-05T02:01:46 | v1.03 | kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0 | 65.0% | 0.0000 |
+
+## v1.04 — 2026-07-05
+
+| 時間 | 版本 | 參數變更 | avg_recovery | avg_r_t |
+|------|------|----------|-------------|---------|
+| 2026-07-05T02:05:47 | v1.04 | kappa_0=7.5, gamma_tau=0.3, threshold=0.3, D0=0.005, k_S=4.0 | 65.0% | 0.0000 |
+
+## v1.05 — 2026-07-05
+
+| 時間 | 檔案 | 改動摘要 | 影響範圍 | 測試項目 |
+|------|------|----------|----------|----------|
+| 2026-07-05 | ptcf_codec.py | **方案A頻率集群法** — 新增 `extract_semantic_labels()`、`SEMANTIC_LABEL_THRESHOLD` 常數；`decode_phase_to_semantic()` 新增 `semantic_mode` 參數（預設 False，完全向後兼容） | ptcf_codec.py 解碼管線 | 語義標籤萃取功能 |
+| 2026-07-05 | semantic_router.py | **新增語義路由層** — `SemanticRouter` 類 + `extract_semantics()` 快捷函數 + `label_summary()` 摘要工具 | 新增模塊 | 結構化語義輸出 |

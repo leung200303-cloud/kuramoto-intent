@@ -1,0 +1,19 @@
+{
+  "id": "sample_20260705_013",
+  "input": "海豚聽唔聽明我講乜",
+  "output": "海豚聽我講乜",
+  "recovery": 0.3333,
+  "recovery_pct": 33.3,
+  "level_tag": "困难",
+  "scene_tag": "mock",
+  "confidence": 0.833,
+  "phase_sync_score": 0.7667,
+  "segment_text": "海豚聽唔聽明我講乜",
+  "segment_len": 9,
+  "threshold": 0.3,
+  "gamma_tau": 0.3,
+  "contradict_count": 0,
+  "timestamp": 1783188346.2245176,
+  "batch_id": "p5_mock_test",
+  "model_version": "Holo-3.1-4B.Q8_0.gguf"
+}

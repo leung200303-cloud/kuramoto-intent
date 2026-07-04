@@ -1,0 +1,19 @@
+{
+  "id": "sample_20260705_015",
+  "input": "Hello 海豚 聽我指令",
+  "output": "Hello 聽指令",
+  "recovery": 0.4545,
+  "recovery_pct": 45.5,
+  "level_tag": "边界",
+  "scene_tag": "mock",
+  "confidence": 0.845,
+  "phase_sync_score": 0.7909,
+  "segment_text": "Hello 海豚 聽我指令",
+  "segment_len": 13,
+  "threshold": 0.3,
+  "gamma_tau": 0.3,
+  "contradict_count": 0,
+  "timestamp": 1783188346.2275398,
+  "batch_id": "p5_mock_test",
+  "model_version": "Holo-3.1-4B.Q8_0.gguf"
+}

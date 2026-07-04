@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ptcf-hermes-dolphin"
+version = "3.2.0"
+description = "PTCF Kuramoto Oscillator Engine — Native Cantonese Semantic Extraction & Response"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/nousresearch/hermes-agent"
+
+[tool.setuptools.packages.find]
+include = ["ptcf_*"]
