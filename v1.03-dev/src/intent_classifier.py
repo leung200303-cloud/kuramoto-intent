@@ -153,6 +153,17 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:how does|how do|how is|how are).{0,20}(?:p1|p2|ptcf|kuramoto|field|system).{0,10}(?:work|cooperate|function)",
             r"(?:why is|why does|why).{0,20}(?:better|faster|more efficient).{0,10}(?:than|vs)",
             r"(?:is it|is the system|are you).{0,10}(?:ready|stable|working|open source)",
+            # ── fuzzy-fix: 50輪壓測高頻缺失 clarification pattern ──
+            r"^唔係好明$|唔係好明[㗎㩒嘅]?",
+            r"^點解噉嘅?$|^點解噉",
+            r"^係但$",
+            r"再[行走做]一次|再做[一]?次|重[做來]一次",
+            # 普通話 clarification 高頻句
+            r"改了这么多次.{0,15}(?:稳定吗|好了吗|怎么样了?)",
+            r"(?:可以)?用一句话(?:概括|总结|说明).{0,15}",
+            r"(?:现在)?(?:这个|该|这套)?(?:系统|方案|架构).{0,10}(?:稳定吗|准备好了吗|好了没|什么状态)",
+            # 英文 clarification 高頻句
+            r"what'?s the difference between.{0,30}",
             # ── v1.03-wild-fix: 口語感嘆/確認/放棄句 ──
             # 粵語語氣詞結尾：㗎、囉、喇、囉、噉、㖞
             r"[㗎囉喇噉㖞咋]$",
@@ -228,6 +239,12 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:暂停|冻结|停止|关闭|重启|复位|切换|开启|启动).{0,15}(?:进程|模块|场|线程|后台|运算|系统)",
             r"只保留.{0,15}(?:p1|p2|识别场|推理场|核心)",
             r"(?:暂停|停止|关闭).{0,10}(?:后台|辅助|非必要|冗余)",
+            # ── fuzzy-fix: 高頻缺失 device_control ──
+            r"切[换換]到.{0,10}(?:深度|耦合|模式|场|場)",   # 「切换到深度耦合模式」
+            r"关闭.{0,8}非必要.{0,8}(?:后台|运算|进程)",    # 「关闭非必要的后台运算」
+            r"停止.{0,8}非必要.{0,8}(?:後台|運算|進程|後臺)",
+            # 長句 device：「根據之前定義...而家要佢以高算力模式運行」— 含明確執行指令
+            r"(?:根據|根据).{0,20}(?:定義|定义|之前).{0,20}(?:而家要|现在要|要佢|要它).{0,20}(?:運行|运行|啟動|启动|執行|执行)",
             # ── trilingual-fix: 英文 device_control ──
             r"(?:freeze|halt|stop|pause|suspend|disable|shut down).{0,20}(?:module|process|field|thread|oscillator|background)",
             r"(?:keep|maintain|preserve).{0,10}(?:only|just|p1|p2|active|running).{0,15}(?:field|module|process)",
@@ -275,6 +292,14 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:remember|memorize|note down|save|store|record|keep in mind).{0,30}",
             r"(?:my name is|call me|i'm called|please remember).{0,20}",
             r"(?:save|store|write down|log).{0,10}(?:this|the|my|these).{0,20}(?:config|setting|parameter|preference|name)",
+            # ── fuzzy-fix: 50輪壓測高頻缺失 memory_write ──
+            r"備份.{0,20}(?:數據|配置|設定|壓測|今日)",
+            r"(?:存储|存入|存下)[：:].{0,30}",           # 「存储：我的风格...」
+            r"将.{0,15}(?:标记|命名|设为|存为).{0,20}",  # 「将黄金配置标记为...」
+            r"(?:登记|记录).{0,15}(?:成功|设置|配置|今日|测试)",
+            r"记住我不[喜欢想要好].{0,20}",              # 「记住我不喜欢重复解释」
+            r"(?:记住|备注|存储|登记|备份).{0,5}[：:].{0,30}",  # 「存储：XXX」格式
+            r"帮我把.{0,30}(?:记录|保存|存储|记下).{0,10}(?:来|下|好)",
         ],
         "label_triggers": ["entity:name", "control:set", "relation:memory"],
         "priority": 40,
@@ -283,7 +308,8 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
         "intent": "memory_read",
         "description": "讀取已儲存記憶",
         "patterns": [
-            r"我係邊個|我叫[乜咩]|我個名[係]?|我係誰|我[嘅既]名",
+            r"我係邊個|我叫[乜咩]名?|我個名[係]?|我係誰|我[嘅既]名",
+            r"我叫咩名|我叫乜名|[我你佢]叫[乜咩]名",
             r"recall|之前講過|記得嗎|記得我|what is my|who am i",
             r"我有咩記憶|我講過咩|查[詢下]?|翻出|睇[下吓]|搵[下吓返]|檢查找出",
             r"係[咩邊句邊個乜]|叫咩(?!名)|檢查|調出|話我知|講出|列出",
@@ -334,9 +360,12 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:怎么|如何|为什么|为啥).{0,15}(?:比.{0,10}好|优势|优于)",
             r"(?:kuramoto|ptcf|kappa|threshold|gamma|振子|相位).{0,20}(?:是什么|怎么|多少|设置|参数)",
             r"(?:命中率|准确率|成功率|延迟|速度).{0,10}(?:是多少|是什么|多少|怎么样)",
+            r"(?:压测|测试|实验)[的]?(?:结果|数据|成绩|命中率)(?:是什么|是多少|怎么样)?",
+            r"(?:threshold|kappa|gamma).{0,5}(?:设为|设置为|=).{0,10}(?:有什么|什么|科学依据|依据)",
             # ── trilingual-fix: 英文 memory_read ──
             r"(?:what was|what is|what's|tell me|show me|recall|retrieve).{0,30}(?:parameter|config|setting|result|rate|latency)",
-            r"(?:what was|what were).{0,20}(?:set|used|configured|defined).{0,10}(?:earlier|before|last time|previously)",
+            r"(?:what was|what were).{0,20}(?:set|used|configured|defined|applied).{0,10}(?:earlier|before|last time|previously|in the last)",
+            r"what were the (?:parameters|settings|configs).{0,20}(?:used|set|applied).{0,20}",
             r"(?:kappa|threshold|gamma|ptcf|kuramoto|p1|p2).{0,20}(?:parameter|value|setting|rate|result)",
             r"(?:accuracy|hit rate|latency|performance|result).{0,10}(?:of|for|in).{0,20}(?:test|run|round)",
             r"(?:difference|distinction|comparison).{0,10}(?:between|of).{0,20}(?:mode|model|system)",
@@ -658,6 +687,9 @@ class IntentClassifier:
                         "暫停", "凍結", "復位", "歸航", "重連", "切換", "離線",
                         "串口", "com", "hid", "模塊", "線路", "校驗",
                         "開啟.*場", "啟動.*場", "場.*模式", "深度耦合",
+                        # fuzzy-fix: 普通話硬件控制詞
+                        "暂停", "冻结", "复位", "切换", "停止.*后台", "关闭.*后台",
+                        "关闭.*非必要", "停止.*非必要", "非必要.*运算", "非必要.*进程",
                     ]
                     has_strong_device = competing == "設備控制相位簇" and any(
                         re.search(p, text_lower) for p in strong_device_words
@@ -670,6 +702,28 @@ class IntentClassifier:
                         scores.get("clarification_needed", 0),
                         competing_score + boost,
                     )
+
+        # ── fuzzy-fix: 「what's the difference between」誤觸 social_greeting ──
+        # what's 係 social_greeting 嘅 pattern，需要優先把含「difference/comparison/the X」的 what's 轉去 read
+        whats_query_patterns = [
+            r"what'?s the (?:difference|comparison|distinction|gap|advantage|benefit).{0,40}",
+            r"what'?s (?:the|your|its).{0,5}(?:accuracy|rate|latency|performance|result|setting|parameter|config|value)",
+        ]
+        has_whats_query = any(re.search(p, text_lower, re.IGNORECASE) for p in whats_query_patterns)
+        if has_whats_query:
+            scores["memory_read"] = max(scores.get("memory_read", 0), 0.45)
+            scores["social_greeting"] = max(0.0, scores.get("social_greeting", 0) - 0.3)
+
+        # ── fuzzy-fix: 「記住我唔prefer...」被 clarification 奪分問題 ──
+        # 「記住我唔prefer重複解釋」— 「唔prefer」含 prefer 係 wild-fix 嘅偏好記憶
+        pref_write_patterns = [
+            r"記住我唔\s*prefer",
+            r"記住我不(?:想|喜欢|希望|要)",
+        ]
+        has_pref_write = any(re.search(p, text_lower, re.IGNORECASE) for p in pref_write_patterns)
+        if has_pref_write:
+            scores["memory_write"] = max(scores.get("memory_write", 0), 0.5)
+            scores["clarification_needed"] = max(0.0, scores.get("clarification_needed", 0) - 0.3)
 
         # ── trilingual-fix: 「run 咗/過 test 結果」— 已完成查詢，唔係 device ──
         # 「run 咗嘅 48-item test 結果係幾多 accuracy」— 過去式 run，詢問結果 → memory_read
