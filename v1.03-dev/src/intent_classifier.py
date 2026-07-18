@@ -256,6 +256,10 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:freeze|halt|stop|pause|suspend|disable|shut down).{0,20}(?:module|process|field|thread|oscillator|background)",
             r"(?:keep|maintain|preserve).{0,10}(?:only|just|p1|p2|active|running).{0,15}(?:field|module|process)",
             r"(?:freeze|stop|pause).{0,20}(?:auxiliary|non-essential|background|idle)",
+            # ── github-demo-fix: English device control verbs ──
+            r"(?:start|stop|pause|resume|activate|deactivate|trigger|reset|halt).{0,20}(?:conveyor|belt|arm|robot|motor|device|machine|sensor|pump|valve)",
+            r"(?:emergency|urgent|immediate).{0,10}(?:stop|halt|shutdown|pause)",
+            r"(?:turn on|turn off|power on|power off|switch on|switch off).{0,15}(?:device|machine|motor|system|conveyor)",
             # ── phase2a-fix: 安全門/防護門 觸發保護停機 → device_control ──
             r"(?:安全門|防護門|防護罩|安全鎖).{0,12}(?:開啟|打開|觸發|斷開|啟動)",
             r"(?:安全門|防護門).{0,8}(?:暫停|停止|保護|停機)",

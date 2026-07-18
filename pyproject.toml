@@ -1,21 +1,61 @@
 [build-system]
-requires = ["setuptools>=68.0"]
-build-backend = "setuptools.build_meta"
+requires = ["setuptools>=61"]
+build-backend = "setuptools.backends.legacy:build"
 
 [project]
-name = "ptcf-hermes-dolphin"
-version = "3.2.0"
-description = "PTCF Kuramoto Oscillator Engine — Native Cantonese Semantic Extraction & Response"
+name = "kuramoto-intent"
+version = "1.03.0"
+description = "Dual Kuramoto Multi-Modal Coupled Field Engine for industrial intent classification"
 readme = "README.md"
-license = {file = "LICENSE"}
-requires-python = ">=3.11"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+keywords = ["kuramoto", "intent-classification", "multimodal", "edge-ai", "industrial", "cantonese", "nlp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
 dependencies = [
-    "numpy>=1.24",
-    "scikit-learn>=1.3",
+    "numpy>=1.21",
+]
+
+[project.optional-dependencies]
+vision = [
+    "Pillow>=9.0",
+    "opencv-python>=4.5",
+    "clip-anytorch>=2.5",
+    "torch>=2.0",
+    "torchvision>=0.15",
+]
+audio = [
+    "numpy>=1.21",  # pure numpy, no extra deps
+]
+full = [
+    "kuramoto-intent[vision]",
+    "kuramoto-intent[audio]",
+]
+dev = [
+    "pytest>=7.0",
+    "numpy>=1.21",
+    "Pillow>=9.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/nousresearch/hermes-agent"
+Homepage = "https://github.com/your-org/kuramoto-intent"
+Documentation = "https://github.com/your-org/kuramoto-intent/tree/main/docs"
+Repository = "https://github.com/your-org/kuramoto-intent"
+Issues = "https://github.com/your-org/kuramoto-intent/issues"
+
+[project.scripts]
+kuramoto-demo = "demo:main"
 
 [tool.setuptools.packages.find]
-include = ["ptcf_*"]
+where = ["v1.03-dev"]
+include = ["src*", "audio_phase*", "image_phase*"]
+
+[tool.setuptools.package-dir]
+"" = "v1.03-dev/src"
