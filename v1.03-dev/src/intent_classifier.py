@@ -256,6 +256,13 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:freeze|halt|stop|pause|suspend|disable|shut down).{0,20}(?:module|process|field|thread|oscillator|background)",
             r"(?:keep|maintain|preserve).{0,10}(?:only|just|p1|p2|active|running).{0,15}(?:field|module|process)",
             r"(?:freeze|stop|pause).{0,20}(?:auxiliary|non-essential|background|idle)",
+            # ── phase2a-fix: 安全門/防護門 觸發保護停機 → device_control ──
+            r"(?:安全門|防護門|防護罩|安全鎖).{0,12}(?:開啟|打開|觸發|斷開|啟動)",
+            r"(?:安全門|防護門).{0,8}(?:暫停|停止|保護|停機)",
+            # ── phase2a-fix: 設備異常 + 緊急停機 → device_control ──
+            r"(?:設備|系統|機台|電機|電源|溫度|壓力|電流).{0,8}(?:異常|超標|過載|故障).{0,10}(?:緊急|立即|馬上).{0,6}(?:停機|停止|關停|保護)",
+            r"(?:設備|系統|機台).{0,8}(?:異常|超標|過載|故障).{0,10}(?:停機|停止|關停)",
+            r"(?:溫度|電流|壓力|振動).{0,6}(?:異常|超標|過載).{0,10}(?:停機|緊急|告警|停止)",
             # ── audio-poc-fix: 動詞前置工業指令（停止/啟動/緊急 + 設備名）──
             r"(?:停止|關停|緊急停止|立即停止|馬上停止).{0,12}(?:傳送帶|輸送帶|流水線|機械臂|設備|機台|系統|運行)",
             r"(?:^|[，。！？\s])(?:啟動|開啟|啟用|打開).{0,12}(?:傳送帶|輸送帶|流水線|機械臂|設備|機台|系統)",
@@ -395,6 +402,9 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             # ── audio-poc-fix-boost: 讀取+記錄 防止 write 搶先 ──
             r"讀取.{0,15}(?:記錄|巡檢|日誌|數據|結果|歷史)",
             r"(?:翻出|調出|查看|顯示).{0,10}(?:記錄|巡檢|告警|歷史|日誌)",
+            # ── phase2a-fix: 技術參數顯示查詢 → memory_read ──
+            r"(?:顯示|展示|輸出|打印|print).{0,10}(?:Kuramoto|kuramoto|振子|相位|參數|param|config|配置|設定)",
+            r"(?:顯示|展示|show).{0,15}(?:結果|數值|數據|報告|狀態|圖表)",
             # ── audio-poc-fix: 工業狀態查詢 ──
             r"(?:系統|設備|機台|傳送帶|機械臂).{0,8}(?:運行狀態|狀態如何|狀況如何|運行情況|運行情況)",
             r"(?:讀取|調出|查看|顯示).{0,10}(?:最近|上次|歷史|巡檢|告警|記錄)",
