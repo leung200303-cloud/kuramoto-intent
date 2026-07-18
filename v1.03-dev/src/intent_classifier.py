@@ -703,6 +703,18 @@ class IntentClassifier:
                         competing_score + boost,
                     )
 
+        # ── three-layer-fix: 「之前呢個X的Y係幾多」→ memory_read（唔係 write）──
+        # 「之前呢個面板嘅R值係幾多」含「呢個」觸發 write，但句末「係幾多/係點/係幾」係查詢詞
+        prior_ref_query_patterns = [
+            r"之前(?:嗰|呢|嗰幅|呢幅|嗰個|呢個).{0,20}(?:係幾多|係點|係幾|係咩|有幾|係唔係|點樣)",
+            r"之前.{0,10}(?:面板|參數|數值|設定|配置|R值|S值|相位|狀態).{0,15}(?:係幾多|係點|係咩|有幾)",
+            r"(?:之前|上一幅|上一次|剛才).{0,15}(?:R值|S值|亮度|邊緣|同步度|張力).{0,10}(?:係幾多|係點|是多少)",
+        ]
+        has_prior_ref_query = any(re.search(p, text_lower, re.IGNORECASE) for p in prior_ref_query_patterns)
+        if has_prior_ref_query:
+            scores["memory_read"]  = max(scores.get("memory_read", 0), 0.45)
+            scores["memory_write"] = max(0.0, scores.get("memory_write", 0) - 0.25)
+
         # ── fuzzy-fix: 「what's the difference between」誤觸 social_greeting ──
         # what's 係 social_greeting 嘅 pattern，需要優先把含「difference/comparison/the X」的 what's 轉去 read
         whats_query_patterns = [
