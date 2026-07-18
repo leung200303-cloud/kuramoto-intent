@@ -138,7 +138,7 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"一句話概括|核心競爭優勢|簡單講[吓下]",
             r"點解[比較].{0,10}(?:好[嘅的]|優勝|厲害)",
             r"係咪可以.{0,5}(?:概括|總結|解釋|講解)",
-            r"(?:系統|方案|架構|產品).{0,10}(?:係點|點運作|係咪|準備好|狀態)",
+            r"(?:系統|方案|架構|產品).{0,10}(?:係點|點運作|係咪|準備好)",
             # ── trilingual-fix: 普通話 clarification_needed ──
             r"(?:可以|能)(?:解释|讲解|说明|介绍).{0,20}(?:下|一下|嘛|吗)",
             r"(?:为什么|为啥|怎么).{0,15}(?:比.{0,10}好|优于|强)",
@@ -256,6 +256,15 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"(?:freeze|halt|stop|pause|suspend|disable|shut down).{0,20}(?:module|process|field|thread|oscillator|background)",
             r"(?:keep|maintain|preserve).{0,10}(?:only|just|p1|p2|active|running).{0,15}(?:field|module|process)",
             r"(?:freeze|stop|pause).{0,20}(?:auxiliary|non-essential|background|idle)",
+            # ── audio-poc-fix: 動詞前置工業指令（停止/啟動/緊急 + 設備名）──
+            r"(?:停止|關停|緊急停止|立即停止|馬上停止).{0,12}(?:傳送帶|輸送帶|流水線|機械臂|設備|機台|系統|運行)",
+            r"(?:^|[，。！？\s])(?:啟動|開啟|啟用|打開).{0,12}(?:傳送帶|輸送帶|流水線|機械臂|設備|機台|系統)",
+            r"(?:緊急|立即|馬上).{0,8}(?:停止|暫停|停機|關停).{0,15}(?:設備|機台|系統|所有|全部)",
+            # ── audio-poc-fix2: 補充缺失工業 pattern ──
+            r"(?:傳送帶|輸送帶|流水線).{0,10}(?:速度|穩定|確認|校正|調整)",
+            r"(?:調整|校正|修正).{0,12}(?:傳送帶|輸送帶|速度|頻率|參數)",
+            r"(?:電流表|電壓表|壓力表|溫度表|流量表|振動傳感器).{0,10}(?:超標|偏高|異常|告警|需調整)",
+            r"(?:傳感器|感應器).{0,8}(?:數值|讀數).{0,8}(?:偏高|偏低|異常|超標)",
         ],
         "label_triggers": ["entity:device", "entity:action", "operation:control",
                            "control:on", "control:off", "control:set"],
@@ -265,7 +274,8 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
         "intent": "memory_write",
         "description": "儲存資訊到記憶",
         "patterns": [
-            r"記[住低得下]|記住我[叫鍾中]|記得|存低|登記|寫[入低]|記入|記錄|預設|註冊|標記",
+            r"記[住低得下]|記住我[叫鍾中]|記得|存低|登記|寫[入低]|記入|預設|註冊|標記",
+            r"(?:^|[^取查看調翻讀])記錄",
             r"store|remember|save",
             r"我叫[^好唔]|我個名叫|我[嘅既]名[叫係]|save\s+my\s+name|remember\s+that",
             r"我鍾意|我中意|我鍾意",
@@ -273,7 +283,10 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"存[低入落]|留[低落]|記[落低入]|寫[落低入]|登[記入]|錄[入落低]",
             r"幫我[記存留登]|你[記存留登]|麻煩[記存留登]",
             r"將.{0,15}[記存寫入登]|把.{0,15}[記存寫入登]",
-            r"備[忘註]|存檔|存記|記[冊錄簿]",
+            # ── audio-poc-fix: 寫入指令庫/清單 強 memory_write ──
+            r"(?:將|把).{0,20}(?:寫入|記入|存入|存低).{0,10}(?:指令|清單|庫|列表)",
+
+            r"備[忘註]|存檔|存記|記[冊簿]",
             # T8 fix: 偏好/習慣係寫入，唔係查詢
             r"我偏好|我習慣[用]|我鍾意用|我慣用|我[嘅]?偏好[係是]",
             # wild-fix T23: 「記住我唔鍾意/唔想/唔要...」— 偏好寫入（優先於 clarification）
@@ -379,9 +392,17 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             # trilingual T11: 「run 咗嘅 test 結果係幾多 accuracy」— 已完成測試的結果查詢
             r"(?:run|跑)[咗過了].{0,10}(?:test|測試|suite).{0,15}(?:結果|accuracy|命中率|幾多)",
             r"(?:跑完|run完|執行完).{0,10}(?:test|測試).{0,15}(?:結果|成績|accuracy|命中率)",
+            # ── audio-poc-fix-boost: 讀取+記錄 防止 write 搶先 ──
+            r"讀取.{0,15}(?:記錄|巡檢|日誌|數據|結果|歷史)",
+            r"(?:翻出|調出|查看|顯示).{0,10}(?:記錄|巡檢|告警|歷史|日誌)",
+            # ── audio-poc-fix: 工業狀態查詢 ──
+            r"(?:系統|設備|機台|傳送帶|機械臂).{0,8}(?:運行狀態|狀態如何|狀況如何|運行情況|運行情況)",
+            r"(?:讀取|調出|查看|顯示).{0,10}(?:最近|上次|歷史|巡檢|告警|記錄)",
+            r"(?:查詢|查看|調出).{0,10}(?:系統|設備|當前).{0,8}(?:狀態|運行|情況|參數)",
+            r"(?:運行|系統).{0,5}(?:狀態|情況|情況).{0,5}(?:如何|點樣|怎樣|係點)",
         ],
         "label_triggers": ["entity:person", "relation:memory", "relation:identity", "operation:query"],
-        "priority": 40,
+        "priority": 45,  # audio-poc-fix: memory_read > memory_write
     },
     "社交問候相位簇": {
         "intent": "social_greeting",
@@ -798,6 +819,15 @@ class IntentClassifier:
             elif has_write_tail and "memory_write" in scores:
                 scores["memory_write"] = min(scores["memory_write"] + 0.1, 1.0)
 
+        # ── audio-poc-fix: 寫入動詞 tiebreak —— 打平時 memory_write 優先 ──
+        mw = scores.get("memory_write", 0)
+        dc = scores.get("device_control", 0)
+        if abs(mw - dc) < 0.05:  # 打平
+            write_verb_pattern = r"(?:寫入|記入|存入|存低|記低|登記).{0,15}(?:指令|清單|庫|列表|記錄|規則)"
+            if re.search(write_verb_pattern, text_lower):
+                scores["memory_write"] = mw + 0.05
+                scores["device_control"] = max(0.0, dc - 0.05)
+
         return scores
 
     def _score_by_labels(
@@ -914,8 +944,13 @@ class IntentClassifier:
             scores["clarification_needed"] = scores.get("clarification_needed", 0.0) + 0.6
             scores["unknown"] = scores.get("unknown", 0.0) + 0.4
 
-        # 中等共振 → 可信度較高
-        if 0.3 <= R <= 0.7:
+        # 中等共振 → 可信度較高（只有攜帶視覺/音頻 label 時才加 band_power boost）
+        # audio-poc-fix: 純文字分類唔應被 band_power 默認值 (beta=0.5) 影響意圖選擇
+        has_multimodal_labels = any(
+            lbl.get("label", "").startswith(("visual:", "audio:", "entity:device", "operation:control"))
+            for lbl in semantic_labels
+        )
+        if 0.3 <= R <= 0.7 and has_multimodal_labels:
             bp_max = max(bp for bp in band_power.values())
             if band_power.get("beta", 0) == bp_max:
                 scores["device_control"] = scores.get("device_control", 0.0) + 0.3

@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from image_phase.phase_mapper import PhaseMapper, PhaseMapResult
 from image_phase.multimodal_coupler import MultimodalCoupler, CoupledFieldState
-from audio_sampler import AudioSampleResult
+from audio_phase.audio_sampler import AudioSampleResult
 
 
 @dataclass
