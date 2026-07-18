@@ -139,6 +139,20 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"點解[比較].{0,10}(?:好[嘅的]|優勝|厲害)",
             r"係咪可以.{0,5}(?:概括|總結|解釋|講解)",
             r"(?:系統|方案|架構|產品).{0,10}(?:係點|點運作|係咪|準備好|狀態)",
+            # ── trilingual-fix: 普通話 clarification_needed ──
+            r"(?:可以|能)(?:解释|讲解|说明|介绍).{0,20}(?:下|一下|嘛|吗)",
+            r"(?:为什么|为啥|怎么).{0,15}(?:比.{0,10}好|优于|强)",
+            r"(?:系统|方案|架构|产品).{0,10}(?:准备好了吗|是什么状态|怎么样了|稳定吗)",
+            r"(?:p1|p2|双场|两个场).{0,10}(?:怎么|如何|是怎样).{0,10}(?:合作|配合|运作|工作)",
+            r"(?:准备好开源|可以开源|开源了吗|准备好了吗)",
+            # ── trilingual-fix: 英粵混雜 clarification（can you + 粵語動詞）──
+            r"can you\s+(?:解釋|講解|說明|示範).{0,20}",
+            r"could you\s+(?:解釋|講解|說明).{0,20}",
+            # ── trilingual-fix: 英文 clarification_needed ──
+            r"(?:can you|could you|please).{0,10}(?:explain|describe|clarify|elaborate).{0,20}(?:how|what|why|p1|p2)",
+            r"(?:how does|how do|how is|how are).{0,20}(?:p1|p2|ptcf|kuramoto|field|system).{0,10}(?:work|cooperate|function)",
+            r"(?:why is|why does|why).{0,20}(?:better|faster|more efficient).{0,10}(?:than|vs)",
+            r"(?:is it|is the system|are you).{0,10}(?:ready|stable|working|open source)",
             # ── v1.03-wild-fix: 口語感嘆/確認/放棄句 ──
             # 粵語語氣詞結尾：㗎、囉、喇、囉、噉、㖞
             r"[㗎囉喇噉㖞咋]$",
@@ -210,6 +224,14 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"開返[上次嗰個]?|開個[程式軟件]|開返[程式軟件]",
             r"開code|開project",
             r"畫圖[工具程式]|瀏覽器|上網",
+            # ── trilingual-fix: 普通話 device_control ──
+            r"(?:暂停|冻结|停止|关闭|重启|复位|切换|开启|启动).{0,15}(?:进程|模块|场|线程|后台|运算|系统)",
+            r"只保留.{0,15}(?:p1|p2|识别场|推理场|核心)",
+            r"(?:暂停|停止|关闭).{0,10}(?:后台|辅助|非必要|冗余)",
+            # ── trilingual-fix: 英文 device_control ──
+            r"(?:freeze|halt|stop|pause|suspend|disable|shut down).{0,20}(?:module|process|field|thread|oscillator|background)",
+            r"(?:keep|maintain|preserve).{0,10}(?:only|just|p1|p2|active|running).{0,15}(?:field|module|process)",
+            r"(?:freeze|stop|pause).{0,20}(?:auxiliary|non-essential|background|idle)",
         ],
         "label_triggers": ["entity:device", "entity:action", "operation:control",
                            "control:on", "control:off", "control:set"],
@@ -244,6 +266,15 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             # biz-fix T20: 「修改X，加入Y作為補充」— 含修改+加入 → write
             r"修改.{0,20}[，,].{0,15}(?:加入|增加|補充|更新|添加)",
             r"(?:加入|增加|補充).{0,15}(?:作為補充|到[配置設定記憶]|入[配置設定])",
+            # ── trilingual-fix: 普通話 memory_write ──
+            r"帮[我]?(?:记住|记录|记下|保存|存储|登记|备注).{0,30}",
+            r"(?:记住|记录|记下|保存|存储|登记|备注).{0,30}(?:名字|参数|配置|设定|规则|偏好|习惯)",
+            r"(?:把|将).{0,20}(?:记[住下]|存[入下]|保存|登记)",
+            r"(?:我叫|我的名字|我名字叫|名字是).{0,15}(?:[$]|$|，|。)",
+            # ── trilingual-fix: 英文 memory_write ──
+            r"(?:remember|memorize|note down|save|store|record|keep in mind).{0,30}",
+            r"(?:my name is|call me|i'm called|please remember).{0,20}",
+            r"(?:save|store|write down|log).{0,10}(?:this|the|my|these).{0,20}(?:config|setting|parameter|preference|name)",
         ],
         "label_triggers": ["entity:name", "control:set", "relation:memory"],
         "priority": 40,
@@ -296,6 +327,22 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             # biz-fix T13: 「開啟日誌，查返執行記錄」— audit/log 查詢 → read
             r"(?:開啟|調出|查看).{0,10}(?:audit|log|日誌|記錄).{0,10}(?:查|睇|翻|調)",
             r"(?:audit|log|日誌|執行記錄).{0,15}(?:查返|睇返|翻返|調出)",
+            # ── trilingual-fix: 普通話 memory_read ──
+            r"(?:之前|刚才|上次)[说讲]的.{0,20}(?:是什么|怎么|多少|有没有|参数|设置|结果)",
+            r"(?:什么|啥).{0,10}(?:参数|设置|设定|配置|结果|命中率|准确率)",
+            r"(?:打开|开启|开).{0,15}(?:模式|灵敏度).{0,15}(?:区别|有什么|怎么|有何)",
+            r"(?:怎么|如何|为什么|为啥).{0,15}(?:比.{0,10}好|优势|优于)",
+            r"(?:kuramoto|ptcf|kappa|threshold|gamma|振子|相位).{0,20}(?:是什么|怎么|多少|设置|参数)",
+            r"(?:命中率|准确率|成功率|延迟|速度).{0,10}(?:是多少|是什么|多少|怎么样)",
+            # ── trilingual-fix: 英文 memory_read ──
+            r"(?:what was|what is|what's|tell me|show me|recall|retrieve).{0,30}(?:parameter|config|setting|result|rate|latency)",
+            r"(?:what was|what were).{0,20}(?:set|used|configured|defined).{0,10}(?:earlier|before|last time|previously)",
+            r"(?:kappa|threshold|gamma|ptcf|kuramoto|p1|p2).{0,20}(?:parameter|value|setting|rate|result)",
+            r"(?:accuracy|hit rate|latency|performance|result).{0,10}(?:of|for|in).{0,20}(?:test|run|round)",
+            r"(?:difference|distinction|comparison).{0,10}(?:between|of).{0,20}(?:mode|model|system)",
+            # trilingual T11: 「run 咗嘅 test 結果係幾多 accuracy」— 已完成測試的結果查詢
+            r"(?:run|跑)[咗過了].{0,10}(?:test|測試|suite).{0,15}(?:結果|accuracy|命中率|幾多)",
+            r"(?:跑完|run完|執行完).{0,10}(?:test|測試).{0,15}(?:結果|成績|accuracy|命中率)",
         ],
         "label_triggers": ["entity:person", "relation:memory", "relation:identity", "operation:query"],
         "priority": 40,
@@ -623,6 +670,19 @@ class IntentClassifier:
                         scores.get("clarification_needed", 0),
                         competing_score + boost,
                     )
+
+        # ── trilingual-fix: 「run 咗/過 test 結果」— 已完成查詢，唔係 device ──
+        # 「run 咗嘅 48-item test 結果係幾多 accuracy」— 過去式 run，詢問結果 → memory_read
+        run_result_patterns = [
+            r"(?:run|跑)[咗過了].{0,10}(?:test|測試|suite|case).{0,15}(?:結果|accuracy|命中率|幾多|係點)",
+            r"(?:跑完|run完|執行完).{0,10}(?:test|測試).{0,15}(?:結果|成績|accuracy|命中率)",
+            r"^run\s+[咗過].{0,30}",   # 句首 run + 過去式助詞 → 查詢，唔係指令
+        ]
+        has_run_result = any(re.search(p, text_lower, re.IGNORECASE) for p in run_result_patterns)
+        if has_run_result and "device_control" in scores:
+            # 強制 memory_read 壓過 device_control
+            scores["memory_read"] = max(scores.get("memory_read", 0), scores["device_control"] + 0.3)
+            scores["device_control"] = max(0.0, scores["device_control"] - 0.5)
 
         # ── biz-fix: 演算法查詢句 device_control 保護 ──
         # 「啟動X之後，振子收斂速度係幾快」— X係演算法術語，句末係查詢 → read，唔係 device
