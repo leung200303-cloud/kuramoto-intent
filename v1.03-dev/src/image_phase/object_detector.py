@@ -272,7 +272,7 @@ class FullPerceptionPipeline:
         # semantic_labels 格式：IntentClassifier 期待 List[dict] 或 List[str]
         # 統一轉成 List[dict] {"label": str, "score": float}
         label_dicts = [
-            {"label": o.label, "score": o.confidence}
+            {"label": o.label, "confidence": o.confidence}
             for o in objects
         ]
         intent_result = self.classifier.classify(

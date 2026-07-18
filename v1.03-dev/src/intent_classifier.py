@@ -235,6 +235,13 @@ _SEMANTIC_PHASE_CLUSTERS: Dict[str, Dict[str, any]] = {
             r"開返[上次嗰個]?|開個[程式軟件]|開返[程式軟件]",
             r"開code|開project",
             r"畫圖[工具程式]|瀏覽器|上網",
+            # ── visual-closure: 工業視覺閉環控制句 ──
+            r"(?:工件|零件|物料|元件).{0,10}(?:偏移|移位|位移|錯位|異常|超出)",
+            r"(?:傳送帶|輸送帶|流水線).{0,10}(?:偏移|移位|調整|校正|停止|故障)",
+            r"(?:儀表|面板|指示燈|警示燈).{0,8}(?:異常|告警|轉紅|警報|超標)",
+            r"(?:人員|工人|人).{0,5}(?:闖入|進入|靠近|踏入).{0,8}(?:安全|禁區|設備|範圍)",
+            r"(?:機械臂|手臂|機器人).{0,8}(?:調整|校正|移動|復位|停止)",
+            r"(?:需要|立即|馬上|要).{0,5}(?:調整|校正|暫停|停止|告警|處理)",
             # ── trilingual-fix: 普通話 device_control ──
             r"(?:暂停|冻结|停止|关闭|重启|复位|切换|开启|启动).{0,15}(?:进程|模块|场|线程|后台|运算|系统)",
             r"只保留.{0,15}(?:p1|p2|识别场|推理场|核心)",
@@ -828,6 +835,52 @@ class IntentClassifier:
                     # 權重 = 0.9 + priority/500（高優先級簇得更高權重，低優先級至少 0.9）
                     weight = 0.9 + priority / 500.0
                     scores[intent] = max(scores.get(intent, 0.0), conf * weight)
+                continue
+
+            # Step 1B: CLIP 自然語言 visual label 映射
+            # 覆蓋 CLIPDetector 默認標籤庫 + 常見工業視覺場景
+            _CLIP_VISUAL_LABEL_MAP = {
+                # 設備控制類（視覺觸發）
+                "conveyor belt":                 {"device_control": 0.7},
+                "obstacle blocking the path":    {"device_control": 0.85},
+                "person standing in the way":    {"device_control": 0.9},
+                "vehicle approaching":           {"device_control": 0.85},
+                "box on the ground":             {"device_control": 0.65},
+                "warning indicator light":       {"device_control": 0.8},
+                "robot arm":                     {"device_control": 0.75},
+                "factory floor":                 {"device_control": 0.5},
+                # 記憶寫入類（異常記錄）
+                "industrial control panel":      {"memory_write": 0.5, "device_control": 0.5},
+                "circuit board":                 {"memory_write": 0.5, "device_control": 0.4},
+                # 查詢類（環境狀態讀取）
+                "clear open path":               {"memory_read": 0.5},
+                "bright well lit environment":   {"memory_read": 0.4},
+                "dark low light environment":    {"device_control": 0.5, "memory_write": 0.4},
+                "cluttered workspace":           {"device_control": 0.6, "memory_write": 0.4},
+                # 屏幕/文字類（查詢）
+                "computer screen with text":     {"memory_read": 0.6},
+                "computer screen with charts":   {"memory_read": 0.6},
+                # 人員/門口（控制/記錄）
+                "hand holding an object":        {"device_control": 0.5},
+                "door or entrance":              {"device_control": 0.4},
+                # 中文標籤（CLIPDetector label_zh 也會傳入）
+                "工業控制面板":    {"memory_write": 0.5, "device_control": 0.5},
+                "傳送帶":          {"device_control": 0.7},
+                "路徑障礙物":      {"device_control": 0.85},
+                "前方人員":        {"device_control": 0.9},
+                "警示燈":          {"device_control": 0.8},
+                "機械臂":          {"device_control": 0.75},
+                "地面箱子":        {"device_control": 0.65},
+                "低光暗環境":      {"device_control": 0.5, "memory_write": 0.4},
+                "雜亂工作區":      {"device_control": 0.6, "memory_write": 0.4},
+                "文字屏幕":        {"memory_read": 0.6},
+                "圖表屏幕":        {"memory_read": 0.6},
+                "空曠路徑":        {"memory_read": 0.5},
+            }
+            clip_weights = _CLIP_VISUAL_LABEL_MAP.get(label, {})
+            if clip_weights:
+                for intent, w in clip_weights.items():
+                    scores[intent] = max(scores.get(intent, 0.0), w * conf)
                 continue
 
             # Step 2: Fallback 到 _LABEL_TO_INTENT_WEIGHTS 精確映射
