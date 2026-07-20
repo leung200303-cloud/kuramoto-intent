@@ -1,4 +1,4 @@
-# kuramoto-intent
+﻿# kuramoto-intent
 
 **Dual Kuramoto Multi-Modal Coupled Field Engine — Industrial Intent Classification**
 
@@ -98,7 +98,7 @@ We model it with Kuramoto oscillators — the same mathematics behind firefly sy
 ## Quick Start
 
 ```bash
-git clone https://github.com/your-org/kuramoto-intent
+git clone https://github.com/leung200303-cloud/kuramoto-intent
 cd kuramoto-intent
 pip install -e .
 ```
@@ -351,7 +351,7 @@ MIT
 @software{kuramoto_intent_2026,
   title   = {kuramoto-intent: Dual Kuramoto Multi-Modal Coupled Field Engine},
   year    = {2026},
-  note    = {https://github.com/your-org/kuramoto-intent},
+  note    = {https://github.com/leung200303-cloud/kuramoto-intent},
   version = {v1.0-alpha}
 }
 ```
