@@ -28,6 +28,11 @@ INTENT_PROTOTYPES_V2 = {
         '記錄設備狀態', '幫我記錄設備狀態',
         '幫我記住這個', '記住這件事', '存一下', '記好',
         '保存這個', '存檔', '儲存這個', '存好', '寫入記憶',
+        # 「保存這個內容」補強
+        '保存內容', '儲存這個內容', '把內容保存', '存低呢個',
+        '存低', '記存', '寫低', '記落', '記番落嚟',
+        'store this', 'keep this', 'remember this',
+        '把這個保存下來', '保存一下', '先存住', '記錄這個',
     ],
     'memory_read': [
         '之前講過咩', '查一下記憶', '我之前有無講過', '幫我查返',
@@ -47,6 +52,11 @@ INTENT_PROTOTYPES_V2 = {
         '執行', '運行', '啟動系統', '切換', '調節',
         '上一個指令', '執行上一條', '跑上一個', '再執行一次',
         '執行這個', '執行指令', '立即執行',
+        # 「執行上一個指令」補強
+        '再做多次', '重複上次操作', '再跑一次', '執行上次',
+        '上次嘅指令', '上一條指令', '照上次做', '再嚟一次',
+        'run again', 'execute again', 'repeat last command',
+        '繼續執行', '執行命令', '運行指令', '跑指令',
     ],
     'query_identity': [
         '你係咩', '你叫咩名', '你係AI嗎', '介紹一下自己',
@@ -105,13 +115,20 @@ class EnsembleClassifier:
         regex_conf = regex_res.conf if hasattr(regex_res, 'conf') else 0.0
         regex_ms = round((time.perf_counter() - t0) * 1000)
 
-        # ── 特殊修正：regex 誤將「你係/你叫/你係咩」判為 memory_read ──
         import re as _re
+        # ── 修正1：regex 誤將「你係/你叫/你係咩」判為 memory_read ──
         if regex_intent == 'memory_read' and _re.search(
             r'你係[咩什麼邊個]|你叫[咩什麼]|你[係是](?:咩|什麼|AI|ai|機器|系統)',
             text
         ):
             regex_intent = 'query_identity'
+
+        # ── 修正2：含明確「保存/儲存/存低」動詞 → memory_write（regex 返 unknown 時）──
+        if regex_intent == 'unknown' and _re.search(
+            r'保存|儲存|存低|存入|記錄下來|存檔|寫入|save|store|keep',
+            text
+        ):
+            regex_intent = 'memory_write'
 
         used_fallback = False
         if regex_intent not in FALLBACK_TRIGGERS:
